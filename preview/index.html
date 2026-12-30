@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<meta name="description" content="하루엔소쿠 미리보기(스테이징) 허브 — 종합상황실 · 원가율 레시피 · 주문수집기 UI">
+<title>하루엔소쿠 미리보기 허브</title>
+<style>
+:root {
+  --ground: #f4f5f7;
+  --card: #ffffff;
+  --fill: #f1f2f5;
+  --text: #111214;
+  --quiet: #6b7280;
+  --faint: #9ca3af;
+  --line: #e6e8ec;
+  --crimson: #c8233c;
+  --crimson-soft: #fdecee;
+  --amber-bg: #fef3c7;
+  --amber-fg: #92400e;
+  --ok-bg: #e8f7ee;
+  --ok-fg: #15803d;
+  --new-bg: #dbeafe;
+  --new-fg: #1d4ed8;
+  --shadow: 0 2px 10px rgb(0 0 0 / .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1b1d22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #f4f5f7;
+    --quiet: #b6bac4;
+    --faint: #7e8490;
+    --line: #2c3038;
+    --crimson: #ff6b81;
+    --crimson-soft: rgb(255 107 129 / .14);
+    --amber-bg: rgb(254 243 199 / .14);
+    --amber-fg: #fcd34d;
+    --ok-bg: rgb(22 163 74 / .18);
+    --ok-fg: #6ee7a0;
+    --new-bg: rgb(59 130 246 / .2);
+    --new-fg: #93c5fd;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Pretendard", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: inherit; }
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+}
+.head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; padding: 0 2px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  background: var(--amber-bg); color: var(--amber-fg);
+  font-size: 11.5px; font-weight: 800; letter-spacing: .01em;
+  padding: 3px 9px; border-radius: 999px;
+}
+h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.head p { margin: 0; font-size: 12.5px; color: var(--quiet); }
+
+.cards { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--shadow); overflow: hidden;
+  transition: border-color .15s ease-out;
+}
+@media (hover: hover) { .card:hover { border-color: var(--crimson); } }
+.card-link {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px;
+  text-decoration: none; color: inherit; transition: background .12s ease-out;
+}
+.card-link:active { background: var(--fill); }
+.card-link:focus-visible { outline: 2px solid var(--crimson); outline-offset: -2px; border-radius: 16px; }
+.card-emoji {
+  flex: none; width: 46px; height: 46px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; background: var(--fill);
+}
+.card-main { min-width: 0; flex: 1; }
+.card-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.card-title { font-size: 16.5px; font-weight: 800; letter-spacing: -.01em; }
+.badge { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge.same { background: var(--ok-bg); color: var(--ok-fg); }
+.badge.new { background: var(--new-bg); color: var(--new-fg); }
+.card-desc { margin-top: 4px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+.card-path {
+  display: inline-block; margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--quiet);
+  background: var(--fill); border-radius: 7px; padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 16px 11px; border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.orig-link { font-size: 12px; font-weight: 700; color: var(--quiet); text-decoration: none; padding: 4px 2px; }
+.orig-link:hover { text-decoration: underline; }
+.orig-link.muted { font-weight: 600; color: var(--faint); }
+.go { font-size: 12.5px; font-weight: 800; color: var(--crimson); white-space: nowrap; text-decoration: none; padding: 4px 2px; }
+
+.howto { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); }
+.howto h2 { margin: 0 0 8px; font-size: 13.5px; font-weight: 800; }
+.howto ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.howto li { display: flex; align-items: flex-start; gap: 9px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+.howto li b { color: var(--text); font-weight: 700; }
+.step-no {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--crimson-soft); color: var(--crimson);
+  font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; background: var(--fill); border-radius: 5px; padding: 1px 5px; color: var(--text);
+}
+.safety {
+  margin: 12px 0 0; padding: 0 4px; font-size: 11.5px; color: var(--faint); line-height: 1.55; text-align: center;
+}
+.bottom-links { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--quiet); }
+.bottom-links a { text-decoration: underline; padding: 6px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <span class="eyebrow">👀 미리보기 · 스테이징</span>
+    <h1>하루엔소쿠 미리보기 허브</h1>
+    <p>본판은 손대지 않고, 여기서 먼저 바꿔 보고 마음에 들면 한 번에 본판에 반영해요. · 하루엔소쿠 부평역점</p>
+  </header>
+
+  <nav class="cards" aria-label="미리보기 3종">
+    <!-- 1. 종합상황실 -->
+    <section class="card" aria-label="종합상황실 미리보기">
+      <a class="card-link" href="./dashboard/">
+        <div class="card-emoji" aria-hidden="true">📊</div>
+        <div class="card-main">
+          <div class="card-title-row">
+            <span class="card-title">종합상황실 미리보기</span>
+            <span class="badge same">본판 v1.0 동일</span>
+          </div>
+          <div class="card-desc">실시간 직통 본판(<code>/</code>)에 영향 없이 UI·계산식 시안을 확인해요. 토큰·실데이터는 본판과 같은 연결 그대로예요.</div>
+          <span class="card-path">/preview/dashboard/</span>
+        </div>
+      </a>
+      <div class="card-foot">
+        <a class="orig-link" href="../">본판 바로가기 → 종합상황실 (/)</a>
+        <a class="go" href="./dashboard/">열기 →</a>
+      </div>
+    </section>
+
+    <!-- 2. 원가율 레시피 -->
+    <section class="card" aria-label="원가율 레시피 미리보기">
+      <a class="card-link" href="./cost/">
+        <div class="card-emoji" aria-hidden="true">📋</div>
+        <div class="card-main">
+          <div class="card-title-row">
+            <span class="card-title">원가율 레시피 미리보기</span>
+            <span class="badge same">본판 v1.0 동일</span>
+          </div>
+          <div class="card-desc">저장소를 <code>rc_preview_</code>로 완전 분리했어요. 여기서 아무리 편집·초기화해도 본판(<code>/cost/</code>) 데이터는 안전해요.</div>
+          <span class="card-path">/preview/cost/</span>
+        </div>
+      </a>
+      <div class="card-foot">
+        <a class="orig-link" href="../cost/">본판 바로가기 → 원가율 레시피 (/cost/)</a>
+        <a class="go" href="./cost/">열기 →</a>
+      </div>
+    </section>
+
+    <!-- 3. 주문수집기 UI 시뮬레이터 -->
+    <section class="card" aria-label="주문수집기 UI 미리보기">
+      <a class="card-link" href="./collector/">
+        <div class="card-emoji" aria-hidden="true">🖥️</div>
+        <div class="card-main">
+          <div class="card-title-row">
+            <span class="card-title">주문수집기 UI 미리보기</span>
+            <span class="badge new">초기 세팅</span>
+          </div>
+          <div class="card-desc">포스 PC 주문수집기 <code>v2.8.14</code> 종합상황실 화면 시뮬레이터예요. 100% 더미(샘플) 데이터 전용이고, 실시간 정산 금액 계산기가 들어 있어요.</div>
+          <span class="card-path">/preview/collector/</span>
+        </div>
+      </a>
+      <div class="card-foot">
+        <span class="orig-link muted">본판은 포스 PC의 주문수집기 v2.8.14 프로그램 (웹 페이지 아님)</span>
+        <a class="go" href="./collector/">열기 →</a>
+      </div>
+    </section>
+  </nav>
+
+  <section class="howto" aria-label="사용법">
+    <h2>이렇게 써요 (3줄)</h2>
+    <ol>
+      <li><span class="step-no">1</span><span>채팅으로 <b>“미리보기에서 ~ 바꿔 줘”</b> 라고 말해요.</span></li>
+      <li><span class="step-no">2</span><span>여기서 <b>10~30초</b> 만에 바뀐 모습을 바로 확인해요.</span></li>
+      <li><span class="step-no">3</span><span><b>“오케이 확정, 본판 반영해”</b> 라고 하면 딱 <b>1번</b> 일괄 배포! (그 전까지 본판은 그대로)</span></li>
+    </ol>
+  </section>
+
+  <div class="bottom-links">
+    <a href="../">본판 · 종합상황실</a>
+    <a href="../cost/">본판 · 원가율 레시피</a>
+  </div>
+  <p class="safety">미리보기 채널은 항상 최신본으로 열려요(서비스워커 캐시 제외). 개인정보·비밀값은 담지 않았어요.</p>
+</div>
+</body>
+</html>
