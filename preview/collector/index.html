@@ -106,9 +106,9 @@ a{ color:inherit; }
 #hourlyCanvas{ width:100%; height:132px; display:block; margin-top:2px; flex:1; }
 
 .ticker-rows{ margin-top:4px; display:flex; flex-direction:column; gap:2px; }
-.tick{ display:grid; grid-template-columns:30px 48px minmax(0,1fr) auto; gap:4px; align-items:baseline; font-size:10.5px; }
+.tick{ display:grid; grid-template-columns:30px 58px minmax(0,1fr) auto; gap:4px; align-items:baseline; font-size:10.5px; }
 .tick .t-time{ color:var(--sub); }
-.tick .t-ch{ font-weight:800; }
+.tick .t-ch{ font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tick .t-no{ color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tick .t-amt{ text-align:right; font-weight:800; color:var(--red); white-space:nowrap; }
 .tick-empty{ font-size:10.5px; color:var(--quiet); padding-top:3px; }
@@ -159,7 +159,7 @@ a{ color:inherit; }
 /* ===== 주문 표 ===== */
 .tablecard{ background:#FFFFFF; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
 .thead, .trow{
-  display:grid; grid-template-columns:44px 86px 76px 58px minmax(140px,1fr) 64px 52px 64px 46px 54px 72px;
+  display:grid; grid-template-columns:44px 86px 76px 54px minmax(140px,1fr) 64px 52px 64px 46px 64px 68px;
   gap:5px; align-items:center; padding:0 10px;
 }
 .thead{ background:var(--head-bg); color:#374151; font-size:10.5px; font-weight:800; height:26px; border-bottom:1px solid var(--line); }
