@@ -1,0 +1,2370 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f59e0b">
+<meta name="description" content="주식 모의투자 자동매매 종합상황실 미리보기 (한국장 5억 · 미국장 $100,000 · 가상 시뮬레이션 예시 데이터)">
+<title>📈 주식 모의투자 종합상황실 · 미리보기</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="../icons/icon-512.png?v=2">
+<link rel="shortcut icon" type="image/png" href="../icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="../icons/icon-192.png?v=2">
+<link rel="manifest" href="../manifest.json?v=2">
+<style>
+:root{
+  --bg:#edf0f4; --card:#ffffff; --soft:#f6f8fb; --line:#e2e7ee; --line2:#eef2f6;
+  --ink:#0f172a; --muted:#5b6676; --faint:#8d98a8;
+  --up:#d92d3a; --down:#1f5fd1; --upbg:#fdecec; --downbg:#eaf1fd;
+  --amber:#f59e0b; --amberbg:#fff5e0; --amberink:#9a5a00; --green:#16a34a; --greenbg:#e7f6ec;
+  --navy:#0f172a; --shadow:0 1px 2px rgba(15,23,42,.05), 0 6px 18px rgba(15,23,42,.05);
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Pretendard",system-ui,sans-serif;
+  font-size:13.5px; line-height:1.45; word-break:keep-all; overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums;
+}
+button{font-family:inherit}
+a{color:inherit}
+
+/* 상단 주황 띠 */
+.strip{
+  position:sticky; top:0; z-index:50;
+  background:linear-gradient(90deg,#b45309,#d97706 55%,#f59e0b);
+  color:#fff; font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+  padding:calc(7px + env(safe-area-inset-top)) 12px 7px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.strip .s-left{display:inline-flex; align-items:center; gap:6px; min-width:0}
+.strip .s-left span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.strip a{
+  flex:none; text-decoration:none; background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:3px 10px; font-size:11.5px;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:16px 14px 56px}
+
+.head{padding:2px 2px 10px}
+.head h1{margin:0; font-size:22px; font-weight:900; letter-spacing:-.03em; line-height:1.25}
+.head .sub{margin:5px 0 0; font-size:12.5px; color:var(--muted)}
+.notice{
+  margin-top:10px; display:flex; align-items:flex-start; gap:8px;
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:9px 12px; font-size:12px; color:var(--muted); box-shadow:var(--shadow);
+}
+.notice b{color:var(--ink)}
+
+/* 탭 */
+.tabs{
+  position:sticky; top:calc(31px + env(safe-area-inset-top)); z-index:40;
+  display:flex; gap:6px; padding:8px 0 10px; background:linear-gradient(var(--bg) 78%, rgba(237,240,244,0));
+  overflow-x:auto; scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none; border:1px solid var(--line); background:var(--card); color:var(--muted);
+  font-size:13px; font-weight:800; padding:9px 16px; border-radius:999px; cursor:pointer;
+  transition:background .12s, color .12s, border-color .12s;
+}
+.tab[aria-selected="true"]{background:var(--navy); color:#fff; border-color:var(--navy)}
+.tab:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
+.panel[hidden]{display:none}
+
+/* 시장 카드 */
+.mcard{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); overflow:hidden; margin-bottom:14px;
+}
+.mcard-top{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:11px 14px; border-bottom:1px solid var(--line); background:var(--soft);
+}
+.mt-left{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+.mt-left .flag{font-size:18px; line-height:1}
+.mt-left .mname{font-size:16px; font-weight:900; letter-spacing:-.02em}
+.mt-left .mdate{font-size:12px; color:var(--muted); font-weight:700}
+.pill{font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px; white-space:nowrap}
+.pill.paper{background:var(--amberbg); color:var(--amberink); border:1px solid #f8d998}
+.pill.closed{background:#e8ecf2; color:#4b5563}
+.pill.open{background:var(--greenbg); color:var(--green)}
+.mt-right{font-size:11.5px; color:var(--muted); font-weight:700}
+
+.mgrid{display:grid; grid-template-columns:minmax(205px,.95fr) minmax(0,1.35fr) minmax(0,1.05fr) minmax(0,1.15fr)}
+.mcell{padding:12px 14px 13px; min-width:0}
+.mcell + .mcell{border-left:1px solid var(--line2)}
+.sect-title{font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:.01em; margin-bottom:8px; display:flex; align-items:baseline; gap:5px; flex-wrap:wrap}
+.sect-title span{font-weight:600; color:var(--faint); font-size:10.5px}
+
+.msum .today-label{font-size:11.5px; color:var(--muted); font-weight:700}
+.msum .big{font-size:30px; font-weight:900; letter-spacing:-.03em; line-height:1.15; margin-top:2px}
+.msum .bigpct{font-size:15px; font-weight:800; margin-top:1px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.statlist{margin-top:10px; border-top:1px dashed var(--line); padding-top:8px; display:flex; flex-direction:column; gap:5px}
+.statline{display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:11.5px}
+.statline span{color:var(--muted)}
+.statline b{font-weight:800; font-size:12px; text-align:right}
+.statline b.up{color:var(--up)} .statline b.down{color:var(--down)}
+
+.mchart canvas{width:100%; display:block}
+.chart-mini{margin-top:4px; font-size:11px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap}
+.chart-mini b{font-weight:800}
+
+.trade-list{display:flex; flex-direction:column; gap:7px}
+.trade{
+  display:grid; grid-template-columns:34px minmax(0,1fr) auto; column-gap:7px; row-gap:2px; align-items:center;
+  padding:6px 8px; border-radius:10px; background:var(--soft); border:1px solid var(--line2);
+}
+.trade .time{font-size:10.5px; color:var(--faint); font-weight:700}
+.trade .tname{font-size:12px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.trade .chip{font-size:10px; font-weight:800; border-radius:999px; padding:1px 7px; white-space:nowrap; justify-self:end}
+.chip.buy{background:var(--upbg); color:var(--up)}
+.chip.sell{background:var(--downbg); color:var(--down)}
+.trade .tdetail{grid-column:1 / -1; display:flex; justify-content:space-between; gap:8px; font-size:11px; color:var(--muted)}
+.trade .tpnl{font-weight:800}
+.empty{font-size:11.5px; color:var(--faint); padding:6px 0}
+
+.mhold .hold-head, .mhold .hold-row{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,.85fr) minmax(0,.75fr); gap:6px; align-items:baseline}
+.hold-head{font-size:10.5px; color:var(--faint); font-weight:700; padding:0 2px 4px; border-bottom:1px solid var(--line2)}
+.hold-head span:nth-child(2), .hold-head span:nth-child(3){text-align:right}
+.hold-row{padding:5px 2px; border-bottom:1px dashed var(--line2); font-size:12px}
+.hold-row:last-child{border-bottom:0}
+.hold-row .hname{font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.hold-row .hname small{font-weight:600; color:var(--faint); font-size:10.5px; margin-left:3px}
+.hold-row .hprice{text-align:right; font-weight:700; font-size:11.5px}
+.hold-row .hpnl{text-align:right; font-weight:800; font-size:12px}
+.hold-row .hpnl small{display:block; font-weight:700; font-size:10px; color:var(--faint)}
+.hold-row.inv .hname::after{content:" 헤지"; font-size:9.5px; font-weight:800; color:var(--amberink); background:var(--amberbg); border-radius:6px; padding:0 4px; margin-left:3px}
+
+.mfoot{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:9px 14px 10px; border-top:1px solid var(--line); background:var(--soft);
+}
+.mfoot .foot-label{font-size:11px; font-weight:800; color:var(--muted); margin-right:2px}
+.dots{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.dot{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--ink)}
+.dot i{width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px rgba(22,163,74,.14); display:inline-block}
+.dot.off i{background:#9ca3af; box-shadow:none}
+.dot.off{color:var(--faint)}
+
+/* 하루 손익 기록 */
+.summary-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:14px}
+.sumcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:13px 14px}
+.sumcard h3{margin:0 0 10px; font-size:14px; font-weight:900; display:flex; align-items:center; gap:6px}
+.sumcard h3 small{font-weight:700; color:var(--faint); font-size:10.5px}
+.kv-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
+.kv{background:var(--soft); border:1px solid var(--line2); border-radius:11px; padding:8px 10px}
+.kv .k{font-size:10.5px; color:var(--muted); font-weight:700}
+.kv .v{font-size:15px; font-weight:900; letter-spacing:-.02em; margin-top:1px}
+.kv .s{font-size:10.5px; color:var(--faint); font-weight:700; margin-top:1px}
+
+.cmpcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:13px 14px; margin-bottom:14px}
+.cmpcard h3{margin:0 0 2px; font-size:14px; font-weight:900}
+.cmpcard .sub{font-size:11px; color:var(--muted); margin-bottom:6px}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--muted); font-weight:700; margin:4px 0 2px}
+.legend i{display:inline-block; width:18px; height:0; border-top:2.5px solid; vertical-align:middle; margin-right:5px}
+.legend i.dash{border-top-style:dashed; border-color:#94a3b8}
+
+.tablecard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+.tablecard .thead{display:grid; grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr); padding:9px 12px; background:var(--soft); border-bottom:1px solid var(--line); font-size:11px; font-weight:800; color:var(--muted)}
+.trow{display:grid; grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr); padding:9px 12px; border-bottom:1px solid var(--line2); align-items:center}
+.trow:last-child{border-bottom:0}
+.trow .d{font-size:12px; font-weight:800}
+.trow .d small{display:block; font-size:10px; font-weight:700; color:var(--faint)}
+.tcell .pnl{font-size:13.5px; font-weight:900; letter-spacing:-.01em}
+.tcell .pct{font-size:11px; font-weight:800; margin-left:4px}
+.tcell .cnt{font-size:10.5px; color:var(--faint); font-weight:700; margin-top:1px}
+.trow .note{font-size:10.5px; color:var(--muted); line-height:1.35}
+.trow.total{background:var(--soft); border-top:2px solid var(--line)}
+.trow.total .pnl{font-size:14px}
+.trow.total .d{font-size:12.5px}
+
+/* 복기 · 진화 */
+.sect-h{font-size:15px; font-weight:900; margin:18px 2px 8px; letter-spacing:-.02em}
+.sect-h:first-child{margin-top:0}
+.sect-h small{font-weight:700; color:var(--faint); font-size:11px; margin-left:6px}
+.vs{display:flex; flex-direction:column; gap:10px}
+.vs-row{display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1.15fr); gap:8px; align-items:stretch}
+.vs-row .bad, .vs-row .fix{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:11px 13px; box-shadow:var(--shadow)}
+.vs-row .bad{border-left:4px solid #cbd5e1}
+.vs-row .fix{border-left:4px solid var(--amber)}
+.vs-row .arrow{display:flex; align-items:center; justify-content:center; color:var(--faint); font-weight:900; font-size:16px}
+.vs-row .tag{font-size:10px; font-weight:800; letter-spacing:.02em; border-radius:999px; padding:1px 7px; display:inline-block; margin-bottom:4px}
+.vs-row .bad .tag{background:#eef2f6; color:#475569}
+.vs-row .fix .tag{background:var(--amberbg); color:var(--amberink)}
+.vs-row .t{font-size:13px; font-weight:900; letter-spacing:-.01em}
+.vs-row .d{font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.45}
+.vs-row .d b{color:var(--ink)}
+
+.simcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px 14px 12px}
+.simcard h3{margin:0; font-size:15px; font-weight:900; letter-spacing:-.02em}
+.simcard .sub{font-size:11.5px; color:var(--muted); margin:3px 0 12px}
+.sim-ctrl{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; margin-bottom:12px}
+.sw{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; cursor:pointer; user-select:none; flex-wrap:wrap}
+.sw input{position:absolute; opacity:0; width:0; height:0}
+.sw .ui{flex:none; width:38px; height:22px; border-radius:999px; background:#cbd5e1; position:relative; transition:background .15s}
+.sw .ui::after{content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw input:checked + .ui{background:var(--green)}
+.sw input:checked + .ui::after{transform:translateX(16px)}
+.sw input:focus-visible + .ui{outline:2px solid var(--amber); outline-offset:2px}
+.sw small{font-weight:600; color:var(--faint); font-size:10.5px; flex-basis:100%}
+.rng label{display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; margin-bottom:4px}
+.rng label b{color:var(--amberink); background:var(--amberbg); border-radius:7px; padding:0 7px; font-size:12px}
+.rng input[type=range]{width:100%; accent-color:#d97706; margin:0}
+
+.sim-out{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.tile{background:var(--soft); border:1px solid var(--line2); border-radius:12px; padding:9px 10px}
+.tile .k{font-size:10.5px; color:var(--muted); font-weight:700}
+.tile .v{font-size:16px; font-weight:900; letter-spacing:-.02em; margin-top:1px; line-height:1.2}
+.tile .v.sm{font-size:13px}
+.tile .s{font-size:10.5px; color:var(--faint); font-weight:700}
+.sim-us{margin-top:8px; font-size:11.5px; color:var(--muted); font-weight:700}
+.sim-us b{color:var(--ink)}
+.sim-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; flex-wrap:wrap}
+.sim-note{font-size:10.5px; color:var(--faint); font-weight:700}
+.btn{border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:11.5px; font-weight:800; padding:6px 12px; border-radius:999px; cursor:pointer}
+.btn:active{background:var(--soft)}
+#sim-chart{width:100%; display:block; margin-top:6px}
+
+.evo{display:flex; flex-direction:column; gap:6px}
+.evo-item{display:grid; grid-template-columns:62px minmax(0,1fr); gap:9px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 11px}
+.evo-item .ed{font-size:11.5px; font-weight:900}
+.evo-item .ed small{display:block; font-weight:700; color:var(--faint); font-size:10px}
+.evo-item .es{font-size:12px; font-weight:800}
+.evo-item .er{display:flex; gap:5px; flex-wrap:wrap; margin-top:4px}
+.evo-item .er span{font-size:10px; font-weight:800; background:var(--amberbg); color:var(--amberink); border-radius:7px; padding:1px 6px}
+.evo-item .er span.plain{background:var(--soft); color:var(--faint)}
+
+/* 풋터 */
+.foot{margin-top:18px; padding:12px 14px; background:var(--card); border:1px solid var(--line); border-radius:14px; font-size:11.5px; color:var(--muted); line-height:1.6}
+.foot b{color:var(--ink)}
+.foot .dis{display:flex; gap:8px; align-items:flex-start; padding:9px 11px; background:var(--amberbg); border:1px solid #f6d9a0; border-radius:11px; color:var(--amberink); font-weight:800; margin-bottom:8px}
+.foot-links{margin-top:10px; display:flex; gap:12px; flex-wrap:wrap}
+.foot-links a{font-weight:800; color:var(--muted)}
+
+@media (max-width:1020px){
+  .mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .mcell + .mcell{border-left:0}
+  .mcell:nth-child(2){border-left:1px solid var(--line2)}
+  .mcell:nth-child(n+3){border-top:1px solid var(--line2)}
+  .mcell:nth-child(4){border-left:1px solid var(--line2)}
+}
+@media (max-width:680px){
+  .wrap{padding:12px 10px 48px}
+  .head h1{font-size:19px}
+  .mgrid{grid-template-columns:minmax(0,1fr)}
+  .mcell + .mcell{border-left:0; border-top:1px solid var(--line2)}
+  .summary-grid{grid-template-columns:minmax(0,1fr)}
+  .vs-row{grid-template-columns:minmax(0,1fr); }
+  .vs-row .arrow{display:none}
+  .sim-ctrl{grid-template-columns:minmax(0,1fr)}
+  .sim-out{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .thead{display:none}
+  .trow{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr); row-gap:4px}
+  .trow .note{grid-column:1 / -1; padding-left:0}
+  .trow .d{grid-row:span 2}
+  .msum .big{font-size:27px}
+  .tab{padding:8px 13px; font-size:12.5px}
+}
+</style>
+</head>
+<body>
+
+<div class="strip" role="banner">
+  <span class="s-left">🧪 <span>미리보기 · 모의투자 가상 돈 · 시뮬레이션 예시 데이터</span></span>
+  <a href="../">← 허브</a>
+</div>
+
+<div class="wrap">
+  <header class="head">
+    <h1>📈 주식 모의투자 종합상황실</h1>
+    <p class="sub">한국장 5억 원 · 미국장 $100,000 · 2026-12-30(수) 15:30 기준 · 매형 ‘인사이트 종합상황실’과 같은 4단 구성 + 복기·진화</p>
+    <div class="notice">🔔 <span><b>2026-12-30(수)은 올해 마지막 거래일 폐장</b> · 12/31~01/01 휴장 · 다음 개장 <b>2027-01-04(월) 10:00</b> (15:30 마감)</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button class="tab" role="tab" id="tabbtn-live" aria-controls="panel-live" aria-selected="true" data-tab="live">종합상황실</button>
+    <button class="tab" role="tab" id="tabbtn-daily" aria-controls="panel-daily" aria-selected="false" data-tab="daily">하루 손익 기록</button>
+    <button class="tab" role="tab" id="tabbtn-review" aria-controls="panel-review" aria-selected="false" data-tab="review">복기 · 진화</button>
+  </nav>
+
+  <main>
+    <section class="panel" id="panel-live" role="tabpanel" aria-labelledby="tabbtn-live"></section>
+    <section class="panel" id="panel-daily" role="tabpanel" aria-labelledby="tabbtn-daily" hidden></section>
+    <section class="panel" id="panel-review" role="tabpanel" aria-labelledby="tabbtn-review" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <div class="dis">⚠️ <span>시뮬레이션 가상 예시이며 실제 수익을 보장하지 않아요. 모의투자로 검증한 뒤 판단합니다.</span></div>
+    <div>이 화면의 숫자는 <b>paper-trader</b> 엔진이 고정 시드로 만든 12영업일(2026-12-14 ~ 12-30) 가상 시뮬레이션 결과예요. 매형 ‘인사이트 종합상황실’ 실측 기록(−9,917,519원 / −$658.76)은 비교 기준선으로만 썼어요. 수수료·세금: KR 매도 0.20% + 수수료 0.015%×2 · US 수수료 0.25%×2 + SEC Fee·TAF 반영.</div>
+    <div class="foot-links">
+      <a href="../">← 미리보기 허브</a>
+    </div>
+  </footer>
+</div>
+
+<script type="application/json" id="dash-data">{
+  "generated_at": "2026-12-30T23:35:01+09:00",
+  "as_of": "2026-12-30 (수) 15:30 KST · 올해 마지막 거래일 폐장",
+  "disclaimer": "모의투자 · 가상 돈 · 시뮬레이션 예시 데이터입니다. 실제 수익을 보장하지 않아요.",
+  "initial": {
+    "KR": 500000000,
+    "US": 100000
+  },
+  "strategy": {
+    "stop_loss_pct": 3.5,
+    "take_profit_r": 1.8,
+    "min_rr_ratio": 1.8,
+    "daily_loss_limit_pct": 1.0,
+    "max_position_pct": 10,
+    "max_open_positions": 10,
+    "inverse_hedge_regime_only": true,
+    "inverse_max_weight_pct": 15,
+    "loss_streak_scale_down": true,
+    "loss_streak_threshold": 3,
+    "scale_down_levels": [
+      0.5,
+      0.25
+    ],
+    "max_daily_entries": 4,
+    "max_hold_days": 10,
+    "min_expected_value_pct": 0.35,
+    "expected_move_atr_mult": 1.5,
+    "min_momentum_pct": 1.0,
+    "atr_period": 14,
+    "regime_ma_period": 20,
+    "regime_vol_lookback": 10
+  },
+  "costs": {
+    "KR": {
+      "fee_each": 0.00015,
+      "sell_tax": 0.002,
+      "round_trip_pct": 0.23
+    },
+    "US": {
+      "fee_each": 0.0025,
+      "sec_fee": 2.78e-05,
+      "taf": 0.000166,
+      "round_trip_pct": 0.5028
+    }
+  },
+  "calendar": {
+    "KR": {
+      "closed": [
+        "2026-12-25",
+        "2026-12-31",
+        "2027-01-01"
+      ],
+      "last_trading_day": "2026-12-30",
+      "next_open": "2027-01-04T10:00:00+09:00"
+    },
+    "US": {
+      "closed": [
+        "2026-12-25",
+        "2027-01-01"
+      ],
+      "next_open": "2026-12-31T22:30:00+09:00"
+    }
+  },
+  "programs": [
+    {
+      "key": "collector",
+      "name": "수집기",
+      "on": true,
+      "note": "지수·종목·환율 모의 시세 수집 (평일 09:40)"
+    },
+    {
+      "key": "swing",
+      "name": "며칠 보유 매매기",
+      "on": true,
+      "note": "모멘텀 상위 종목, 최대 10영업일 보유"
+    },
+    {
+      "key": "etf",
+      "name": "ETF 매매기",
+      "on": true,
+      "note": "레짐 위험회피일 때만 KODEX 인버스 · 최대 15%"
+    },
+    {
+      "key": "precheck",
+      "name": "장 전 점검",
+      "on": true,
+      "note": "휴장일·데이터 신선도·잔고·한도 점검"
+    },
+    {
+      "key": "daily",
+      "name": "일일점검",
+      "on": true,
+      "note": "장마감 복기 리포트 + 진화 로그 기록"
+    }
+  ],
+  "markets": {
+    "KR": {
+      "key": "KR",
+      "label": "한국장",
+      "currency": "KRW",
+      "initial": 500000000.0,
+      "date": "2026-12-30",
+      "as_of": "2026-12-30 15:30 KST",
+      "today_pnl": 3996105.54,
+      "today_pct": 0.78,
+      "cum_pnl": 14332772.73,
+      "cum_pct": 2.87,
+      "account_total": 514332772.73,
+      "trades_today": {
+        "buys": 2,
+        "sells": 1
+      },
+      "holdings_count": 7,
+      "hourly": [
+        {
+          "t": "10:00",
+          "pnl": 229605.0,
+          "equity": 510566272.19
+        },
+        {
+          "t": "10:30",
+          "pnl": 290686.37,
+          "equity": 510627353.56
+        },
+        {
+          "t": "11:00",
+          "pnl": 393159.99,
+          "equity": 510729827.18
+        },
+        {
+          "t": "11:30",
+          "pnl": 545723.08,
+          "equity": 510882390.27
+        },
+        {
+          "t": "12:00",
+          "pnl": 768305.09,
+          "equity": 511104972.28
+        },
+        {
+          "t": "12:30",
+          "pnl": 1075162.98,
+          "equity": 511411830.17
+        },
+        {
+          "t": "13:00",
+          "pnl": 1473726.16,
+          "equity": 511810393.35
+        },
+        {
+          "t": "13:30",
+          "pnl": 1963994.64,
+          "equity": 512300661.83
+        },
+        {
+          "t": "14:00",
+          "pnl": 2370189.71,
+          "equity": 512706856.9
+        },
+        {
+          "t": "14:30",
+          "pnl": 2878268.14,
+          "equity": 513214935.33
+        },
+        {
+          "t": "15:00",
+          "pnl": 3426678.24,
+          "equity": 513763345.43
+        },
+        {
+          "t": "15:30",
+          "pnl": 3996105.54,
+          "equity": 514332772.73
+        }
+      ],
+      "recent_trades": [
+        {
+          "date": "2026-12-30",
+          "time": "10:30",
+          "slot": 1,
+          "side": "buy",
+          "code": "373220",
+          "name": "LG에너지솔루션",
+          "qty": 108,
+          "price": 471880.0,
+          "pnl": null,
+          "pnl_pct": null,
+          "reason": "모멘텀 +10.2% · 기대값 +3.08%p",
+          "seq": 1
+        },
+        {
+          "date": "2026-12-30",
+          "time": "10:30",
+          "slot": 1,
+          "side": "buy",
+          "code": "012450",
+          "name": "한화에어로스페이스",
+          "qty": 96,
+          "price": 530955.0,
+          "pnl": null,
+          "pnl_pct": null,
+          "reason": "모멘텀 +3.9% · 기대값 +2.86%p",
+          "seq": 2
+        },
+        {
+          "date": "2026-12-30",
+          "time": "14:00",
+          "slot": 8,
+          "side": "sell",
+          "code": "005490",
+          "name": "POSCO홀딩스",
+          "qty": 157,
+          "price": 336997.58,
+          "pnl": 3014474.8,
+          "pnl_pct": 6.06,
+          "reason": "목표가 익절",
+          "seq": 0
+        }
+      ],
+      "holdings": [
+        {
+          "code": "012450",
+          "name": "한화에어로스페이스",
+          "qty": 96,
+          "avg": 530955.0,
+          "price": 552440.0,
+          "chg_pct": 4.25,
+          "pnl": 2062560.0,
+          "pnl_pct": 4.05,
+          "is_inverse": false,
+          "sector": "방산"
+        },
+        {
+          "code": "000660",
+          "name": "SK하이닉스",
+          "qty": 259,
+          "avg": 194455.0,
+          "price": 198660.0,
+          "chg_pct": 0.92,
+          "pnl": 1089095.0,
+          "pnl_pct": 2.16,
+          "is_inverse": false,
+          "sector": "반도체"
+        },
+        {
+          "code": "035420",
+          "name": "NAVER",
+          "qty": 214,
+          "avg": 233095.0,
+          "price": 237375.0,
+          "chg_pct": 2.26,
+          "pnl": 915920.0,
+          "pnl_pct": 1.84,
+          "is_inverse": false,
+          "sector": "인터넷"
+        },
+        {
+          "code": "005930",
+          "name": "삼성전자",
+          "qty": 673,
+          "avg": 74240.0,
+          "price": 75530.0,
+          "chg_pct": -0.72,
+          "pnl": 868170.0,
+          "pnl_pct": 1.74,
+          "is_inverse": false,
+          "sector": "반도체"
+        },
+        {
+          "code": "005380",
+          "name": "현대차",
+          "qty": 204,
+          "avg": 246830.0,
+          "price": 250740.0,
+          "chg_pct": 0.48,
+          "pnl": 797640.0,
+          "pnl_pct": 1.58,
+          "is_inverse": false,
+          "sector": "자동차"
+        },
+        {
+          "code": "373220",
+          "name": "LG에너지솔루션",
+          "qty": 108,
+          "avg": 471880.0,
+          "price": 473770.0,
+          "chg_pct": 0.63,
+          "pnl": 204120.0,
+          "pnl_pct": 0.4,
+          "is_inverse": false,
+          "sector": "2차전지"
+        },
+        {
+          "code": "034020",
+          "name": "두산에너빌리티",
+          "qty": 631,
+          "avg": 39450.0,
+          "price": 39545.0,
+          "chg_pct": -0.53,
+          "pnl": 59945.0,
+          "pnl_pct": 0.24,
+          "is_inverse": false,
+          "sector": "원전"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "pnl": 0.0,
+          "pct": 0.0,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-15",
+          "pnl": -1093694.7,
+          "pct": -0.22,
+          "buys": 1,
+          "sells": 0,
+          "note": "레짐 위험회피 → 인버스 15% 캡 헤지"
+        },
+        {
+          "date": "2026-12-16",
+          "pnl": -158918.39,
+          "pct": -0.03,
+          "buys": 0,
+          "sells": 1,
+          "note": "레짐 해제 → 인버스 청산"
+        },
+        {
+          "date": "2026-12-17",
+          "pnl": -375874.41,
+          "pct": -0.08,
+          "buys": 1,
+          "sells": 0,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-18",
+          "pnl": 1655884.69,
+          "pct": 0.33,
+          "buys": 3,
+          "sells": 0,
+          "note": "신규 3종목 진입(종목당 최대 10%) · 3연패 → 신규 비중 50%로 축소"
+        },
+        {
+          "date": "2026-12-21",
+          "pnl": 452358.12,
+          "pct": 0.09,
+          "buys": 2,
+          "sells": 0,
+          "note": "신규 2종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-22",
+          "pnl": 3457153.66,
+          "pct": 0.69,
+          "buys": 1,
+          "sells": 1,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-23",
+          "pnl": 550679.17,
+          "pct": 0.11,
+          "buys": 2,
+          "sells": 0,
+          "note": "신규 2종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-24",
+          "pnl": -525449.31,
+          "pct": -0.1,
+          "buys": 0,
+          "sells": 1,
+          "note": ""
+        },
+        {
+          "date": "2026-12-28",
+          "pnl": 3380880.35,
+          "pct": 0.67,
+          "buys": 1,
+          "sells": 1,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-29",
+          "pnl": 2993648.01,
+          "pct": 0.59,
+          "buys": 0,
+          "sells": 1,
+          "note": ""
+        },
+        {
+          "date": "2026-12-30",
+          "pnl": 3996105.54,
+          "pct": 0.78,
+          "buys": 2,
+          "sells": 1,
+          "note": "신규 2종목 진입(종목당 최대 10%)"
+        }
+      ],
+      "stats": {
+        "profit_days": 7,
+        "days": 12,
+        "win_rate": 66.7,
+        "pf": 4.85,
+        "mdd_pct": 0.33,
+        "trades": 6,
+        "best_day": {
+          "date": "2026-12-30",
+          "pnl": 3996105.54,
+          "pct": 0.78
+        },
+        "worst_day": {
+          "date": "2026-12-15",
+          "pnl": -1093694.7,
+          "pct": -0.22
+        },
+        "breaker_count": 0,
+        "total_fees": 132752.31,
+        "total_taxes": 566659.42
+      },
+      "regime_today": {
+        "risk_off": false
+      },
+      "equity_path": [
+        500000000.0,
+        500000000.0,
+        498906305.3,
+        498747386.91,
+        498371512.5,
+        500027397.19,
+        500479755.32,
+        503936908.98,
+        504487588.14,
+        503962138.83,
+        507343019.18,
+        510336667.19,
+        514332772.73
+      ]
+    },
+    "US": {
+      "key": "US",
+      "label": "미국장",
+      "currency": "USD",
+      "initial": 100000.0,
+      "date": "2026-12-30",
+      "as_of": "2026-12-30 05:00 KST",
+      "today_pnl": 276.03,
+      "today_pct": 0.27,
+      "cum_pnl": 2693.7,
+      "cum_pct": 2.69,
+      "account_total": 102693.7,
+      "trades_today": {
+        "buys": 1,
+        "sells": 1
+      },
+      "holdings_count": 6,
+      "hourly": [
+        {
+          "t": "22:30",
+          "pnl": -32.36,
+          "equity": 102385.3
+        },
+        {
+          "t": "23:00",
+          "pnl": -25.03,
+          "equity": 102392.64
+        },
+        {
+          "t": "23:30",
+          "pnl": 8.37,
+          "equity": 102426.03
+        },
+        {
+          "t": "00:00",
+          "pnl": 42.92,
+          "equity": 102460.58
+        },
+        {
+          "t": "00:30",
+          "pnl": 79.1,
+          "equity": 102496.77
+        },
+        {
+          "t": "01:00",
+          "pnl": 117.32,
+          "equity": 102534.98
+        },
+        {
+          "t": "01:30",
+          "pnl": 157.84,
+          "equity": 102575.51
+        },
+        {
+          "t": "02:00",
+          "pnl": 200.82,
+          "equity": 102618.48
+        },
+        {
+          "t": "02:30",
+          "pnl": 91.07,
+          "equity": 102508.73
+        },
+        {
+          "t": "03:00",
+          "pnl": 118.87,
+          "equity": 102536.53
+        },
+        {
+          "t": "03:30",
+          "pnl": 152.53,
+          "equity": 102570.2
+        },
+        {
+          "t": "04:00",
+          "pnl": 190.92,
+          "equity": 102608.59
+        },
+        {
+          "t": "04:30",
+          "pnl": 232.63,
+          "equity": 102650.29
+        },
+        {
+          "t": "05:00",
+          "pnl": 276.03,
+          "equity": 102693.7
+        }
+      ],
+      "recent_trades": [
+        {
+          "date": "2026-12-30",
+          "time": "23:00",
+          "slot": 1,
+          "side": "buy",
+          "code": "NVDA",
+          "name": "NVIDIA",
+          "qty": 56,
+          "price": 181.97,
+          "pnl": null,
+          "pnl_pct": null,
+          "reason": "모멘텀 +4.8% · 기대값 +3.50%p",
+          "seq": 1
+        },
+        {
+          "date": "2026-12-30",
+          "time": "02:30",
+          "slot": 8,
+          "side": "sell",
+          "code": "AVGO",
+          "name": "Broadcom",
+          "qty": 6,
+          "price": 1752.58,
+          "pnl": 571.9,
+          "pnl_pct": 5.78,
+          "reason": "목표가 익절",
+          "seq": 0
+        }
+      ],
+      "holdings": [
+        {
+          "code": "TSLA",
+          "name": "Tesla",
+          "qty": 25,
+          "avg": 393.59,
+          "price": 409.06,
+          "chg_pct": -0.38,
+          "pnl": 386.75,
+          "pnl_pct": 3.93,
+          "is_inverse": false,
+          "sector": "자동차"
+        },
+        {
+          "code": "AAPL",
+          "name": "Apple",
+          "qty": 37,
+          "avg": 269.85,
+          "price": 277.38,
+          "chg_pct": -0.54,
+          "pnl": 278.61,
+          "pnl_pct": 2.79,
+          "is_inverse": false,
+          "sector": "하드웨어"
+        },
+        {
+          "code": "CRM",
+          "name": "Salesforce",
+          "qty": 73,
+          "avg": 137.24,
+          "price": 139.76,
+          "chg_pct": -0.33,
+          "pnl": 183.96,
+          "pnl_pct": 1.84,
+          "is_inverse": false,
+          "sector": "소프트웨어"
+        },
+        {
+          "code": "MU",
+          "name": "Micron",
+          "qty": 90,
+          "avg": 112.55,
+          "price": 113.84,
+          "chg_pct": 2.51,
+          "pnl": 116.1,
+          "pnl_pct": 1.15,
+          "is_inverse": false,
+          "sector": "반도체"
+        },
+        {
+          "code": "NVDA",
+          "name": "NVIDIA",
+          "qty": 56,
+          "avg": 181.97,
+          "price": 183.47,
+          "chg_pct": 1.22,
+          "pnl": 84.0,
+          "pnl_pct": 0.82,
+          "is_inverse": false,
+          "sector": "반도체"
+        },
+        {
+          "code": "MSFT",
+          "name": "Microsoft",
+          "qty": 19,
+          "avg": 509.82,
+          "price": 513.71,
+          "chg_pct": -1.08,
+          "pnl": 73.91,
+          "pnl_pct": 0.76,
+          "is_inverse": false,
+          "sector": "소프트웨어"
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-14",
+          "pnl": -80.39,
+          "pct": -0.08,
+          "buys": 2,
+          "sells": 0,
+          "note": "신규 2종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-15",
+          "pnl": -150.58,
+          "pct": -0.15,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-16",
+          "pnl": 334.37,
+          "pct": 0.34,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-17",
+          "pnl": 236.83,
+          "pct": 0.24,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-18",
+          "pnl": 102.19,
+          "pct": 0.1,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-21",
+          "pnl": 176.47,
+          "pct": 0.18,
+          "buys": 1,
+          "sells": 0,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-22",
+          "pnl": 22.85,
+          "pct": 0.02,
+          "buys": 1,
+          "sells": 0,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-23",
+          "pnl": 674.3,
+          "pct": 0.67,
+          "buys": 1,
+          "sells": 1,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-24",
+          "pnl": -58.4,
+          "pct": -0.06,
+          "buys": 1,
+          "sells": 0,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-28",
+          "pnl": 816.83,
+          "pct": 0.81,
+          "buys": 1,
+          "sells": 1,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-29",
+          "pnl": 343.19,
+          "pct": 0.34,
+          "buys": 1,
+          "sells": 0,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        },
+        {
+          "date": "2026-12-30",
+          "pnl": 276.03,
+          "pct": 0.27,
+          "buys": 1,
+          "sells": 1,
+          "note": "신규 1종목 진입(종목당 최대 10%)"
+        }
+      ],
+      "stats": {
+        "profit_days": 9,
+        "days": 12,
+        "win_rate": 100.0,
+        "pf": null,
+        "mdd_pct": 0.23,
+        "trades": 3,
+        "best_day": {
+          "date": "2026-12-28",
+          "pnl": 816.83,
+          "pct": 0.81
+        },
+        "worst_day": {
+          "date": "2026-12-15",
+          "pnl": -150.58,
+          "pct": -0.15
+        },
+        "breaker_count": 0,
+        "total_fees": 303.07,
+        "total_taxes": 0.91
+      },
+      "regime_today": {
+        "risk_off": false
+      },
+      "equity_path": [
+        100000.0,
+        99919.61,
+        99769.03,
+        100103.4,
+        100340.23,
+        100442.42,
+        100618.89,
+        100641.74,
+        101316.04,
+        101257.65,
+        102074.48,
+        102417.66,
+        102693.7
+      ]
+    }
+  },
+  "benchmark": {
+    "KR": {
+      "initial": 500000000,
+      "cum_pnl": -9917519,
+      "cum_pct": -1.98,
+      "profit_days": 6,
+      "best_day": {
+        "date": "2026-12-30",
+        "pnl": 2690483,
+        "pct": 0.55
+      },
+      "worst_day": {
+        "date": "2026-12-15",
+        "pnl": -11188561,
+        "pct": -2.24,
+        "note": "매매 없음 · 보유 하락"
+      },
+      "history": [
+        {
+          "date": "2026-12-14",
+          "pnl": -239005,
+          "pct": -0.05,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-15",
+          "pnl": -11188561,
+          "pct": -2.24,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음 · 보유 하락"
+        },
+        {
+          "date": "2026-12-16",
+          "pnl": -2586112,
+          "pct": -0.53,
+          "buys": 0,
+          "sells": 0,
+          "note": "매매 없음"
+        },
+        {
+          "date": "2026-12-17",
+          "pnl": -1267641,
+          "pct": -0.26,
+          "buys": 11,
+          "sells": 11,
+          "note": ""
+        },
+        {
+          "date": "2026-12-18",
+          "pnl": -1176537,
+          "pct": -0.24,
+          "buys": 10,
+          "sells": 11,
+          "note": ""
+        },
+        {
+          "date": "2026-12-21",
+          "pnl": 886025,
+          "pct": 0.18,
+          "buys": 5,
+          "sells": 4,
+          "note": ""
+        },
+        {
+          "date": "2026-12-22",
+          "pnl": 379491,
+          "pct": 0.08,
+          "buys": 5,
+          "sells": 5,
+          "note": ""
+        },
+        {
+          "date": "2026-12-23",
+          "pnl": 816832,
+          "pct": 0.17,
+          "buys": 8,
+          "sells": 11,
+          "note": ""
+        },
+        {
+          "date": "2026-12-24",
+          "pnl": -1814014,
+          "pct": -0.37,
+          "buys": 9,
+          "sells": 5,
+          "note": "강제매도"
+        },
+        {
+          "date": "2026-12-28",
+          "pnl": 1600148,
+          "pct": 0.33,
+          "buys": 5,
+          "sells": 0,
+          "note": ""
+        },
+        {
+          "date": "2026-12-29",
+          "pnl": 1981372,
+          "pct": 0.41,
+          "buys": 1,
+          "sells": 2,
+          "note": "개별 +390만 vs 인버스 -406만"
+        },
+        {
+          "date": "2026-12-30",
+          "pnl": 2690483,
+          "pct": 0.55,
+          "buys": 0,
+          "sells": 2,
+          "note": ""
+        }
+      ],
+      "month_card_top": null
+    },
+    "US": {
+      "initial": 100000,
+      "cum_pnl": -658.76,
+      "cum_pct": -0.66,
+      "profit_days": 3,
+      "best_day": {
+        "date": "2026-12-29",
+        "pnl": 56.3,
+        "pct": 0.06
+      },
+      "worst_day": {
+        "date": "2026-12-18",
+        "pnl": -237.3,
+        "pct": -0.24
+      },
+      "history": [
+        {
+          "date": "2026-12-14",
+          "pnl": -12.4,
+          "pct": -0.01,
+          "buys": 2,
+          "sells": 1,
+          "note": ""
+        },
+        {
+          "date": "2026-12-15",
+          "pnl": -95.3,
+          "pct": -0.1,
+          "buys": 1,
+          "sells": 1,
+          "note": ""
+        },
+        {
+          "date": "2026-12-16",
+          "pnl": -128.45,
+          "pct": -0.13,
+          "buys": 2,
+          "sells": 2,
+          "note": ""
+        },
+        {
+          "date": "2026-12-17",
+          "pnl": -64.2,
+          "pct": -0.06,
+          "buys": 3,
+          "sells": 2,
+          "note": ""
+        },
+        {
+          "date": "2026-12-18",
+          "pnl": -237.3,
+          "pct": -0.24,
+          "buys": 4,
+          "sells": 5,
+          "note": ""
+        },
+        {
+          "date": "2026-12-21",
+          "pnl": -58.7,
+          "pct": -0.06,
+          "buys": 2,
+          "sells": 1,
+          "note": ""
+        },
+        {
+          "date": "2026-12-22",
+          "pnl": -110.35,
+          "pct": -0.11,
+          "buys": 3,
+          "sells": 3,
+          "note": ""
+        },
+        {
+          "date": "2026-12-23",
+          "pnl": -31.6,
+          "pct": -0.03,
+          "buys": 2,
+          "sells": 2,
+          "note": ""
+        },
+        {
+          "date": "2026-12-24",
+          "pnl": 41.2,
+          "pct": 0.04,
+          "buys": 3,
+          "sells": 2,
+          "note": ""
+        },
+        {
+          "date": "2026-12-28",
+          "pnl": 22.15,
+          "pct": 0.02,
+          "buys": 1,
+          "sells": 1,
+          "note": ""
+        },
+        {
+          "date": "2026-12-29",
+          "pnl": 56.3,
+          "pct": 0.06,
+          "buys": 1,
+          "sells": 2,
+          "note": ""
+        },
+        {
+          "date": "2026-12-30",
+          "pnl": -40.11,
+          "pct": -0.04,
+          "buys": 0,
+          "sells": 1,
+          "note": ""
+        }
+      ],
+      "month_card_top": -662.4
+    }
+  },
+  "evolution": [
+    {
+      "date": "2026-12-14",
+      "seq": 1,
+      "KR": {
+        "pnl": 0.0,
+        "pct": 0.0,
+        "buys": 0,
+        "sells": 0,
+        "cum_pnl": 0.0,
+        "note": "매매 없음",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": -80.39,
+        "pct": -0.08,
+        "buys": 2,
+        "sells": 0,
+        "cum_pnl": -80.39,
+        "note": "신규 2종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.00% · US -0.08% · 누적 KR +0원 / US -80.39$"
+    },
+    {
+      "date": "2026-12-15",
+      "seq": 2,
+      "KR": {
+        "pnl": -1093694.7,
+        "pct": -0.22,
+        "buys": 1,
+        "sells": 0,
+        "cum_pnl": -1093694.7,
+        "note": "레짐 위험회피 → 인버스 15% 캡 헤지",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": -150.58,
+        "pct": -0.15,
+        "buys": 0,
+        "sells": 0,
+        "cum_pnl": -230.97,
+        "note": "매매 없음",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [
+        "KR 인버스 헤지 발동"
+      ],
+      "summary": "KR -0.22% · US -0.15% · 누적 KR -1,093,695원 / US -230.97$"
+    },
+    {
+      "date": "2026-12-16",
+      "seq": 3,
+      "KR": {
+        "pnl": -158918.39,
+        "pct": -0.03,
+        "buys": 0,
+        "sells": 1,
+        "cum_pnl": -1252613.09,
+        "note": "레짐 해제 → 인버스 청산",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 334.37,
+        "pct": 0.34,
+        "buys": 0,
+        "sells": 0,
+        "cum_pnl": 103.4,
+        "note": "매매 없음",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [
+        "KR 인버스 청산"
+      ],
+      "summary": "KR -0.03% · US +0.34% · 누적 KR -1,252,613원 / US +103.40$"
+    },
+    {
+      "date": "2026-12-17",
+      "seq": 4,
+      "KR": {
+        "pnl": -375874.41,
+        "pct": -0.08,
+        "buys": 1,
+        "sells": 0,
+        "cum_pnl": -1628487.5,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 236.83,
+        "pct": 0.24,
+        "buys": 0,
+        "sells": 0,
+        "cum_pnl": 340.23,
+        "note": "매매 없음",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR -0.08% · US +0.24% · 누적 KR -1,628,488원 / US +340.23$"
+    },
+    {
+      "date": "2026-12-18",
+      "seq": 5,
+      "KR": {
+        "pnl": 1655884.69,
+        "pct": 0.33,
+        "buys": 3,
+        "sells": 0,
+        "cum_pnl": 27397.19,
+        "note": "신규 3종목 진입(종목당 최대 10%) · 3연패 → 신규 비중 50%로 축소",
+        "breaker": false,
+        "scale": 0.5
+      },
+      "US": {
+        "pnl": 102.19,
+        "pct": 0.1,
+        "buys": 0,
+        "sells": 0,
+        "cum_pnl": 442.42,
+        "note": "매매 없음",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [
+        "KR 3연패 → 신규 비중 50% 축소"
+      ],
+      "summary": "KR +0.33% · US +0.10% · 누적 KR +27,397원 / US +442.42$"
+    },
+    {
+      "date": "2026-12-21",
+      "seq": 6,
+      "KR": {
+        "pnl": 452358.12,
+        "pct": 0.09,
+        "buys": 2,
+        "sells": 0,
+        "cum_pnl": 479755.31,
+        "note": "신규 2종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 176.47,
+        "pct": 0.18,
+        "buys": 1,
+        "sells": 0,
+        "cum_pnl": 618.89,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.09% · US +0.18% · 누적 KR +479,755원 / US +618.89$"
+    },
+    {
+      "date": "2026-12-22",
+      "seq": 7,
+      "KR": {
+        "pnl": 3457153.66,
+        "pct": 0.69,
+        "buys": 1,
+        "sells": 1,
+        "cum_pnl": 3936908.97,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 22.85,
+        "pct": 0.02,
+        "buys": 1,
+        "sells": 0,
+        "cum_pnl": 641.74,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.69% · US +0.02% · 누적 KR +3,936,909원 / US +641.74$"
+    },
+    {
+      "date": "2026-12-23",
+      "seq": 8,
+      "KR": {
+        "pnl": 550679.17,
+        "pct": 0.11,
+        "buys": 2,
+        "sells": 0,
+        "cum_pnl": 4487588.14,
+        "note": "신규 2종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 674.3,
+        "pct": 0.67,
+        "buys": 1,
+        "sells": 1,
+        "cum_pnl": 1316.04,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.11% · US +0.67% · 누적 KR +4,487,588원 / US +1,316.04$"
+    },
+    {
+      "date": "2026-12-24",
+      "seq": 9,
+      "KR": {
+        "pnl": -525449.31,
+        "pct": -0.1,
+        "buys": 0,
+        "sells": 1,
+        "cum_pnl": 3962138.83,
+        "note": "",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": -58.4,
+        "pct": -0.06,
+        "buys": 1,
+        "sells": 0,
+        "cum_pnl": 1257.64,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR -0.10% · US -0.06% · 누적 KR +3,962,139원 / US +1,257.64$"
+    },
+    {
+      "date": "2026-12-28",
+      "seq": 10,
+      "KR": {
+        "pnl": 3380880.35,
+        "pct": 0.67,
+        "buys": 1,
+        "sells": 1,
+        "cum_pnl": 7343019.18,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 816.83,
+        "pct": 0.81,
+        "buys": 1,
+        "sells": 1,
+        "cum_pnl": 2074.47,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.67% · US +0.81% · 누적 KR +7,343,019원 / US +2,074.47$"
+    },
+    {
+      "date": "2026-12-29",
+      "seq": 11,
+      "KR": {
+        "pnl": 2993648.01,
+        "pct": 0.59,
+        "buys": 0,
+        "sells": 1,
+        "cum_pnl": 10336667.19,
+        "note": "",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 343.19,
+        "pct": 0.34,
+        "buys": 1,
+        "sells": 0,
+        "cum_pnl": 2417.66,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.59% · US +0.34% · 누적 KR +10,336,667원 / US +2,417.66$"
+    },
+    {
+      "date": "2026-12-30",
+      "seq": 12,
+      "KR": {
+        "pnl": 3996105.54,
+        "pct": 0.78,
+        "buys": 2,
+        "sells": 1,
+        "cum_pnl": 14332772.73,
+        "note": "신규 2종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "US": {
+        "pnl": 276.03,
+        "pct": 0.27,
+        "buys": 1,
+        "sells": 1,
+        "cum_pnl": 2693.69,
+        "note": "신규 1종목 진입(종목당 최대 10%)",
+        "breaker": false,
+        "scale": 1.0
+      },
+      "rules": [],
+      "summary": "KR +0.78% · US +0.27% · 누적 KR +14,332,773원 / US +2,693.69$"
+    }
+  ],
+  "review": {
+    "KR": "KR 모의 성적 +14,332,773 (+2.87%) · 이익 난 날 7/12일 · 승률 66.7% · PF 4.85 · MDD -0.33% · 서킷브레이커 0회",
+    "US": "US 모의 성적 +2,694 (+2.69%) · 이익 난 날 9/12일 · 승률 100.0% · PF ∞ · MDD -0.23% · 서킷브레이커 0회"
+  },
+  "sim_result": {
+    "KR": {
+      "market": "KR",
+      "initial": 500000000.0,
+      "final": 514332772.73,
+      "cum_pnl": 14332772.73,
+      "cum_pct": 2.87,
+      "profit_days": 7,
+      "days": 12,
+      "trades": 6,
+      "win_rate": 66.7,
+      "pf": 4.85,
+      "loss_trades": 2,
+      "win_trades": 4,
+      "mdd_pct": 0.33,
+      "best_day": {
+        "date": "2026-12-30",
+        "pnl": 3996105.54,
+        "pct": 0.78
+      },
+      "worst_day": {
+        "date": "2026-12-15",
+        "pnl": -1093694.7,
+        "pct": -0.22
+      },
+      "breaker_count": 0,
+      "total_fees": 132752.31,
+      "total_taxes": 566659.42,
+      "exposure_note": "종목당 최대 10% · 일일 신규 4회 · 손절 -3.5% · 일일 한도 -1.0%"
+    },
+    "US": {
+      "market": "US",
+      "initial": 100000.0,
+      "final": 102693.7,
+      "cum_pnl": 2693.7,
+      "cum_pct": 2.69,
+      "profit_days": 9,
+      "days": 12,
+      "trades": 3,
+      "win_rate": 100.0,
+      "pf": null,
+      "loss_trades": 0,
+      "win_trades": 3,
+      "mdd_pct": 0.23,
+      "best_day": {
+        "date": "2026-12-28",
+        "pnl": 816.83,
+        "pct": 0.81
+      },
+      "worst_day": {
+        "date": "2026-12-15",
+        "pnl": -150.58,
+        "pct": -0.15
+      },
+      "breaker_count": 0,
+      "total_fees": 303.07,
+      "total_taxes": 0.91,
+      "exposure_note": "종목당 최대 10% · 일일 신규 4회 · 손절 -3.5% · 일일 한도 -1.0%"
+    }
+  },
+  "broker": {
+    "KR": "mock",
+    "US": "mock"
+  }
+}</script>
+<script type="application/json" id="sim-data">{"KR":{"dates":["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-28","2026-12-29","2026-12-30"],"names":["SK하이닉스","삼성전자","NAVER","한화에어로스페이스","두산에너빌리티","LG에너지솔루션","현대차","카카오","에코프로비엠","POSCO홀딩스"],"codes":["000660","005930","035420","012450","034020","373220","005380","035720","247540","005490"],"inverse":{"name":"KODEX 인버스","code":"114800"},"days":[{"d":"2026-12-14","idx":-0.25,"bars":[[178010,182695,177710,182190],[71105,71565,70675,71115],[212150,218000,211910,216430],[516580,518690,511830,512595],[38210,38240,37985,38065],[399540,406435,398230,404835],[242810,243140,239595,240550],[42195,42355,41255,41360],[167345,167920,164190,164885],[313375,315235,307820,308760]],"mom":[-6.81,-0.99,-7.49,-5.4,0.74,-1.93,-0.67,-7.35,-6.82,-3.39],"atr":[2.56,1.43,2.02,1.61,2.95,1.74,1.18,1.6,2.76,1.77],"inv":[2410.0,2420.0,2410.0,2420.0],"riskOff":false},{"d":"2026-12-15","idx":1.55,"bars":[[183550,188070,182730,187395],[70975,73115,70915,73020],[216740,219800,216160,219610],[508970,521095,507850,519995],[38065,39395,37805,39100],[405610,418330,405605,417380],[241480,245005,241370,244880],[41260,41940,41200,41920],[165640,169415,165620,168825],[308295,320675,308135,320505]],"mom":[-8.9,-2.29,-7.76,-5.86,-1.82,-3.07,0.48,-6.07,-9.38,-4.66],"atr":[2.54,1.45,2.16,1.48,2.72,1.58,1.23,1.68,2.86,1.91],"inv":[2425.0,2425.0,2390.0,2390.0],"riskOff":true},{"d":"2026-12-16","idx":0.55,"bars":[[187715,189575,187540,189110],[73255,74060,72885,73825],[219000,221225,217670,220725],[518995,520295,513190,515945],[39180,39870,38650,39740],[415725,420280,413145,416060],[244555,245625,243285,243355],[41930,43090,41925,42875],[169640,169710,163645,165045],[321020,321180,312215,313165]],"mom":[-6.37,-3.79,-5.16,-5.05,-5.17,-1.36,-2.43,-6.03,-8.12,-5.59],"atr":[2.59,1.61,2.08,1.63,2.9,1.68,1.25,1.75,2.81,2.02],"inv":[2390.0,2390.0,2375.0,2375.0],"riskOff":false},{"d":"2026-12-17","idx":-0.3,"bars":[[187570,187660,182385,182835],[73560,73585,73155,73380],[220980,225315,220935,225160],[516440,519310,501030,502750],[40080,40120,39335,39485],[415245,416725,412025,412175],[244100,244335,242805,243140],[43070,43215,42470,42570],[166925,167210,164495,165020],[312615,317300,311775,315480]],"mom":[-2.24,-1.84,-2.6,-2.04,0.43,4.14,0.79,-2.29,-3.8,-0.63],"atr":[2.42,1.68,2.13,1.65,2.66,1.72,1.29,1.91,2.89,2.09],"inv":[2375.0,2390.0,2375.0,2385.0],"riskOff":false},{"d":"2026-12-18","idx":0.2,"bars":[[182055,188035,180985,186980],[73395,74335,73175,74250],[224995,233135,224415,232895],[500525,502985,500020,500340],[39450,39500,38935,39140],[413550,422625,413460,422530],[243635,244500,241900,244240],[42535,42715,42380,42450],[166175,166525,164135,164385],[314355,318215,314130,318155]],"mom":[1.48,0.88,-1.47,-1.71,1.16,3.97,-0.26,2.26,-7.49,-4.19],"atr":[2.55,1.66,2.04,1.74,2.73,1.7,1.27,1.87,2.72,2.17],"inv":[2385.0,2385.0,2380.0,2380.0],"riskOff":false},{"d":"2026-12-21","idx":0.45,"bars":[[188450,190145,188100,190080],[74240,74465,74075,74095],[233095,234665,232670,234265],[501545,508720,498080,508455],[38950,39340,38895,39255],[424900,425535,421760,424275],[243900,245175,243225,244895],[42415,42510,41685,41785],[164490,164640,162830,163390],[317585,318420,315575,316575]],"mom":[1.03,1.96,3.75,-2.18,2.83,2.25,-0.21,2.21,-5.02,-1.39],"atr":[2.6,1.69,2.2,1.68,2.57,1.75,1.24,1.87,2.67,2.17],"inv":[2380.0,2380.0,2365.0,2370.0],"riskOff":false},{"d":"2026-12-22","idx":0.15,"bars":[[189325,193050,189270,192030],[74000,74095,73810,73945],[235045,237705,234750,237090],[509585,516105,507440,513785],[39160,39600,39095,39600],[424160,446085,422710,443065],[244825,247645,244070,247515],[41595,41650,41400,41470],[163625,164815,162935,164810],[317025,322390,315900,321615]],"mom":[4.75,4.28,8.83,-2.28,1.92,5.11,0.51,1.43,-2.33,1.81],"atr":[2.45,1.61,2.14,1.74,2.45,1.61,1.23,1.92,2.63,2.16],"inv":[2365.0,2370.0,2360.0,2360.0],"riskOff":false},{"d":"2026-12-23","idx":0.3,"bars":[[191335,192215,190990,192130],[73745,73900,73400,73735],[237665,240460,231800,232350],[514295,522065,512480,518880],[39415,39505,39255,39465],[442940,455025,440600,452810],[246830,252080,246725,250240],[41505,41630,41255,41595],[165530,166415,161910,161975],[320465,321725,320180,321035]],"mom":[4.33,4.19,8.24,-0.81,3.13,4.8,1.81,1.03,-0.91,2.53],"atr":[2.49,1.5,2.16,1.71,2.36,1.96,1.24,1.78,2.57,2.18],"inv":[2360.0,2360.0,2345.0,2350.0],"riskOff":false},{"d":"2026-12-24","idx":-0.1,"bars":[[192170,194160,192125,192920],[73835,73885,73695,73860],[232150,234790,231925,234080],[515060,515590,502620,504220],[39370,39495,39010,39075],[449470,451665,449260,451030],[248755,249575,246780,247430],[41530,41770,41160,41425],[162905,163490,161210,163295],[322380,323075,320470,321080]],"mom":[2.47,1.26,7.96,-1.19,1.27,6.15,1.08,-1.07,-2.38,0.35],"atr":[2.36,1.47,2.3,1.78,2.31,1.98,1.35,1.69,2.46,2.14],"inv":[2350.0,2350.0,2345.0,2345.0],"riskOff":false},{"d":"2026-12-28","idx":0.5,"bars":[[194455,197055,193375,195245],[73985,74840,73900,74785],[233335,233450,230620,231010],[506595,521125,502605,519600],[39210,39575,39130,39485],[446850,469610,443390,465805],[247635,248230,246020,246600],[41345,41830,40990,41805],[163195,164985,158845,160155],[320190,332165,318245,332115]],"mom":[1.6,-0.12,5.27,0.57,-0.69,8.83,2.83,-2.98,-1.86,2.51],"atr":[2.3,1.43,2.22,1.8,2.13,1.84,1.26,1.67,2.43,2.08],"inv":[2345.0,2345.0,2325.0,2325.0],"riskOff":false},{"d":"2026-12-29","idx":0.65,"bars":[[195275,196940,194735,196850],[75105,76490,74740,76075],[230860,232885,229585,232120],[517060,532750,515320,529930],[39450,40075,39440,39755],[467085,474475,463215,470800],[245185,250565,244790,249550],[41585,41670,41090,41225],[160115,164835,158125,164385],[333505,334510,332835,333675]],"mom":[5.52,0.65,3.96,0.29,-1.04,9.43,1.76,-2.68,-1.04,1.77],"atr":[2.28,1.35,2.19,1.95,1.85,2.2,1.18,1.69,2.38,2.33],"inv":[2325.0,2325.0,2300.0,2300.0],"riskOff":false},{"d":"2026-12-30","idx":0.5,"bars":[[198745,199105,198090,198660],[76385,76450,75450,75530],[230555,238760,229930,237375],[530955,557220,524935,552440],[39665,39720,39480,39545],[471880,474905,469675,473770],[248990,252180,248545,250740],[41025,41980,40995,41925],[164565,164745,163115,163400],[333905,340425,333330,340110]],"mom":[4.42,0.73,-0.81,3.85,0.88,10.24,0.96,-1.52,-2.57,4.39],"atr":[2.27,1.36,2.14,2.06,1.71,2.21,1.24,1.59,2.49,2.19],"inv":[2305.0,2305.0,2285.0,2285.0],"riskOff":false}]},"US":{"dates":["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-28","2026-12-29","2026-12-30"],"names":["Salesforce","Micron","Home Depot","NVIDIA","Tesla","Apple","Microsoft","Broadcom"],"codes":["CRM","MU","HD","NVDA","TSLA","AAPL","MSFT","AVGO"],"inverse":null,"days":[{"d":"2026-12-14","idx":-0.6,"bars":[[128.79,128.98,127.17,128.11],[105.77,106.72,104.87,106.0],[321.57,322.43,320.22,321.84],[176.71,179.46,174.73,178.83],[414.54,420.24,392.16,392.68],[258.87,259.37,252.03,252.76],[499.38,502.22,497.95,501.22],[1645.51,1658.4,1607.56,1609.86]],"mom":[1.51,4.83,-0.08,-0.46,-1.99,-1.84,-2.8,-3.77],"atr":[1.65,2.81,1.07,2.91,3.41,1.39,1.2,1.69],"inv":null,"riskOff":true},{"d":"2026-12-15","idx":-0.35,"bars":[[127.42,128.63,126.74,128.01],[105.18,105.19,103.29,104.48],[320.59,321.5,315.43,316.2],[179.79,181.1,176.26,176.83],[391.17,399.49,386.32,397.82],[253.21,256.64,252.42,256.35],[504.31,505.19,495.65,497.38],[1621.18,1629.35,1573.17,1584.16]],"mom":[0.66,-1.26,-1.88,-1.37,-8.0,-3.05,-4.19,-2.94],"atr":[1.53,2.72,1.07,3.04,3.82,1.47,1.1,1.83],"inv":null,"riskOff":true},{"d":"2026-12-16","idx":-0.5,"bars":[[127.98,129.34,127.8,128.8],[104.4,107.61,103.99,107.39],[315.97,319.07,315.71,318.33],[177.93,178.54,174.71,175.86],[397.03,399.97,375.62,378.83],[256.22,260.77,256.08,259.73],[499.42,499.53,496.44,497.08],[1582.38,1593.5,1581.63,1590.23]],"mom":[-2.04,1.94,-2.35,0.98,-12.97,-6.18,-2.69,-3.52],"atr":[1.49,2.48,1.14,2.97,3.79,1.48,1.14,1.93],"inv":null,"riskOff":true},{"d":"2026-12-17","idx":0.85,"bars":[[128.81,132.86,128.29,132.01],[107.6,107.61,107.28,107.28],[318.44,319.46,315.28,315.33],[174.94,178.2,174.78,176.94],[377.07,384.61,376.75,383.58],[258.95,266.58,258.0,265.08],[496.67,500.2,495.6,498.64],[1598.78,1617.98,1582.16,1615.03]],"mom":[-0.82,-1.04,-4.98,-0.77,-10.59,-3.5,-3.07,-4.36],"atr":[1.56,2.68,1.11,2.96,4.07,1.57,0.99,1.95],"inv":null,"riskOff":true},{"d":"2026-12-18","idx":0.3,"bars":[[132.45,132.87,131.61,131.86],[106.75,108.52,106.0,108.49],[314.68,314.77,312.2,312.5],[178.51,178.68,172.67,173.84],[385.78,386.84,375.1,375.95],[264.99,270.14,263.68,270.08],[499.47,506.41,498.49,506.06],[1619.79,1636.65,1604.59,1605.31]],"mom":[-2.04,-2.01,-3.15,-5.2,-9.93,-2.11,-2.84,-2.07],"atr":[1.75,2.5,1.12,2.69,4.03,1.71,1.03,2.06],"inv":null,"riskOff":false},{"d":"2026-12-21","idx":0.45,"bars":[[131.91,133.14,131.35,132.26],[108.67,109.53,108.47,109.27],[312.22,312.9,311.2,311.86],[174.52,175.22,170.75,171.31],[376.36,386.22,371.11,383.47],[269.85,273.78,269.72,272.48],[507.29,510.38,504.32,509.88],[1605.42,1662.21,1597.25,1658.45]],"mom":[2.13,-0.68,-3.77,-2.97,-10.34,1.66,-0.69,-0.84],"atr":[1.6,2.52,1.13,2.67,4.17,1.84,1.04,2.15],"inv":null,"riskOff":false},{"d":"2026-12-22","idx":-0.15,"bars":[[131.73,133.92,131.42,133.12],[110.43,111.16,109.89,110.63],[311.35,311.71,306.35,307.29],[171.49,172.45,171.35,172.26],[386.54,391.81,381.0,389.87],[273.22,273.63,270.76,271.65],[509.82,510.7,502.16,503.7],[1651.91,1668.4,1645.36,1653.41]],"mom":[2.69,3.12,-2.98,-1.4,-8.86,4.4,1.58,-2.23],"atr":[1.64,2.44,1.06,2.72,4.07,1.83,1.1,2.37],"inv":null,"riskOff":false},{"d":"2026-12-23","idx":0.6,"bars":[[132.95,137.29,132.4,137.02],[110.26,111.6,110.1,111.57],[306.82,307.58,304.72,305.43],[172.56,175.83,171.08,175.41],[385.05,392.59,384.05,390.72],[274.13,275.36,273.51,273.99],[504.05,508.99,502.04,508.4],[1648.71,1678.22,1647.52,1677.06]],"mom":[3.24,3.08,-3.1,-4.21,-2.35,7.8,1.73,3.02],"atr":[1.7,2.41,1.12,2.74,4.18,1.77,1.18,2.3],"inv":null,"riskOff":false},{"d":"2026-12-24","idx":0.35,"bars":[[137.24,139.33,137.18,138.79],[111.01,111.44,111.01,111.32],[306.36,310.28,305.51,308.71],[175.63,177.78,174.73,177.09],[392.73,393.88,390.96,391.27],[275.08,275.96,273.58,273.79],[510.62,510.87,506.47,509.5],[1674.55,1686.41,1642.79,1654.31]],"mom":[4.0,5.89,-2.82,-2.59,-2.0,5.97,1.27,4.37],"atr":[1.88,2.46,1.09,2.74,3.96,1.75,1.16,2.26],"inv":null,"riskOff":false},{"d":"2026-12-28","idx":0.55,"bars":[[139.65,141.03,138.98,139.46],[110.71,112.92,110.69,112.65],[307.8,310.82,307.43,309.99],[177.48,183.0,177.44,182.12],[393.59,399.42,386.2,399.2],[273.49,277.1,273.05,276.4],[507.46,520.28,505.74,517.1],[1664.5,1716.03,1662.48,1709.87]],"mom":[6.38,3.89,-4.05,-0.26,3.14,5.49,2.28,5.46],"atr":[1.97,2.23,1.17,2.64,3.74,1.73,1.15,2.3],"inv":null,"riskOff":false},{"d":"2026-12-29","idx":-0.25,"bars":[[139.85,141.13,139.09,140.22],[112.55,112.67,110.55,111.05],[309.92,314.5,309.42,312.7],[183.04,183.8,180.0,181.26],[401.49,413.11,398.76,410.6],[276.53,279.94,275.16,278.89],[519.7,521.94,519.24,519.3],[1721.86,1731.02,1706.05,1714.72]],"mom":[5.14,3.77,-2.1,0.09,2.0,3.29,2.18,2.43],"atr":[1.88,2.13,1.24,2.73,3.91,1.72,1.28,2.39],"inv":null,"riskOff":false},{"d":"2026-12-30","idx":0.45,"bars":[[140.36,140.42,139.75,139.76],[110.33,114.06,110.05,113.84],[312.74,313.31,307.8,308.39],[181.97,183.48,180.89,183.47],[409.09,409.81,407.07,409.06],[278.49,279.67,276.25,277.38],[520.63,520.91,512.84,513.71],[1722.97,1785.72,1718.94,1785.62]],"mom":[5.77,3.84,-0.8,4.76,6.19,2.34,2.18,6.51],"atr":[1.82,2.07,1.25,2.67,3.93,1.77,1.26,2.29],"inv":null,"riskOff":false}]}}</script>
+<script>
+(function(){
+  "use strict";
+  var DASH = JSON.parse(document.getElementById('dash-data').textContent);
+  var SIM = JSON.parse(document.getElementById('sim-data').textContent);
+  var nf = new Intl.NumberFormat('ko-KR');
+  var STRAT = DASH.strategy;
+  var DAYS = 12;
+
+  // ---------- 포맷 ----------
+  function sgn(v){ return v > 0 ? '+' : (v < 0 ? '-' : ''); }
+  function money(v, cur, signed){
+    var a = Math.abs(v);
+    if (cur === 'KRW') return (signed ? sgn(v) : '') + nf.format(Math.round(a)) + '원';
+    return (signed ? sgn(v) : '') + '$' + a.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+  function pct(v){
+    var r = Math.round(v * 100) / 100;
+    return (r > 0 ? '+' : '') + r.toFixed(2) + '%';
+  }
+  function pctAbs(v){ return Math.abs(v).toFixed(2) + '%'; }
+  function cls(v){ return v > 0 ? 'up' : (v < 0 ? 'down' : 'flat'); }
+  function price(v, cur){ return cur === 'KRW' ? nf.format(Math.round(v)) : '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  function shortDate(d){ var p = d.split('-'); return p[1] + '/' + p[2]; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+  function weekday(d){
+    var dt = new Date(d + 'T12:00:00+09:00');
+    return ['일','월','화','수','목','금','토'][dt.getDay()];
+  }
+  function mmddLong(d){ var p = d.split('-'); return Number(p[1]) + '월 ' + Number(p[2]) + '일 ' + weekday(d) + '요일'; }
+
+  // ---------- 캔버스 ----------
+  function prepCanvas(cv, h){
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 320;
+    cv.width = Math.max(1, Math.round(w * dpr));
+    cv.height = Math.round(h * dpr);
+    cv.style.height = h + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return {ctx: ctx, w: w, h: h};
+  }
+
+  // 시간별 손익 선그래프 (본전 점선)
+  function drawPnlChart(cv, data, cur, h){
+    h = h || 152;
+    var p = prepCanvas(cv, h), ctx = p.ctx, W = p.w, H = p.h;
+    var padL = 6, padR = 6, padT = 20, padB = 20;
+    var vals = data.map(function(d){ return d.pnl; });
+    var lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0]));
+    if (hi === lo) { hi = lo + 1; }
+    var span = hi - lo; lo -= span * 0.12; hi += span * 0.12;
+    var x = function(i){ return padL + (W - padL - padR) * (data.length < 2 ? 0.5 : i / (data.length - 1)); };
+    var y = function(v){ return padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo)); };
+    var y0 = y(0);
+    // 본전 점선
+    ctx.save();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+    ctx.restore();
+    var last = vals[vals.length - 1];
+    var col = last >= 0 ? '#d92d3a' : '#1f5fd1';
+    var colSoft = last >= 0 ? 'rgba(217,45,58,0.16)' : 'rgba(31,95,209,0.16)';
+    // 영역 채움 (본전선까지)
+    ctx.beginPath();
+    ctx.moveTo(x(0), y0);
+    for (var i = 0; i < data.length; i++) ctx.lineTo(x(i), y(vals[i]));
+    ctx.lineTo(x(data.length - 1), y0);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, padT, 0, H - padB);
+    g.addColorStop(0, colSoft); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fill();
+    // 선
+    ctx.beginPath();
+    for (var j = 0; j < data.length; j++){ var px = x(j), py = y(vals[j]); if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    // 점
+    for (var k = 0; k < data.length; k++){
+      ctx.beginPath(); ctx.arc(x(k), y(vals[k]), 2.2, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    }
+    // 마지막 값 라벨
+    ctx.font = '800 11px -apple-system, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = col;
+    var lbl = money(last, cur, true);
+    var tw = ctx.measureText(lbl).width;
+    var lx = x(data.length - 1) - tw; if (lx < padL) lx = padL;
+    var ly = y(last) - 8; if (ly < 12) ly = y(last) + 15;
+    ctx.fillText(lbl, lx, ly);
+    // x축 라벨 (처음/중간/끝)
+    ctx.font = '700 10px -apple-system, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = '#8d98a8';
+    var idxs = [0, Math.floor((data.length - 1) / 3), Math.floor((data.length - 1) * 2 / 3), data.length - 1];
+    for (var n = 0; n < idxs.length; n++){
+      var ii = idxs[n], s = data[ii].t;
+      var w2 = ctx.measureText(s).width;
+      var tx = x(ii) - w2 / 2;
+      if (tx < padL) tx = padL;
+      if (tx + w2 > W - padR) tx = W - padR - w2;
+      ctx.fillText(s, tx, H - 5);
+    }
+    // 최고/최저 보조 라벨
+    ctx.font = '700 10px -apple-system, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = '#8d98a8';
+    ctx.fillText('최고 ' + money(Math.max.apply(null, vals), cur, true), padL + 2, 11);
+  }
+
+  // 누적 비교 그래프 (여러 시리즈)
+  function drawLines(cv, labels, series, h, opts){
+    h = h || 170; opts = opts || {};
+    var p = prepCanvas(cv, h), ctx = p.ctx, W = p.w, H = p.h;
+    var padL = 8, padR = 8, padT = 12, padB = 20;
+    var all = [];
+    series.forEach(function(s){ all = all.concat(s.data); });
+    all.push(0);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (hi === lo) hi = lo + 1;
+    var span = hi - lo; lo -= span * 0.1; hi += span * 0.1;
+    var n = labels.length;
+    var x = function(i){ return padL + (W - padL - padR) * (n < 2 ? 0.5 : i / (n - 1)); };
+    var y = function(v){ return padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo)); };
+    // 본전선
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y(0)); ctx.lineTo(W - padR, y(0)); ctx.stroke(); ctx.restore();
+    // 격자 (최대/최소)
+    ctx.font = '700 10px -apple-system, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = '#8d98a8';
+    ctx.fillText(pct(hi) , W - padR - 44, padT + 8);
+    ctx.fillText(pct(lo), W - padR - 44, H - padB - 3);
+    series.forEach(function(s){
+      ctx.save();
+      ctx.beginPath();
+      for (var i = 0; i < s.data.length; i++){ var px = x(i), py = y(s.data[i]); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (s.dash) ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.restore();
+      if (s.fill){
+        ctx.beginPath();
+        ctx.moveTo(x(0), y(0));
+        for (var j = 0; j < s.data.length; j++) ctx.lineTo(x(j), y(s.data[j]));
+        ctx.lineTo(x(s.data.length - 1), y(0)); ctx.closePath();
+        ctx.fillStyle = s.fill; ctx.fill();
+      }
+      var li = s.data.length - 1;
+      ctx.beginPath(); ctx.arc(x(li), y(s.data[li]), 3, 0, Math.PI * 2); ctx.fillStyle = s.color; ctx.fill();
+    });
+    // x 라벨
+    ctx.font = '700 10px -apple-system, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = '#8d98a8';
+    [0, Math.floor((n - 1) / 3), Math.floor((n - 1) * 2 / 3), n - 1].forEach(function(ii){
+      var s = labels[ii], w2 = ctx.measureText(s).width, tx = x(ii) - w2 / 2;
+      if (tx < padL) tx = padL;
+      if (tx + w2 > W - padR) tx = W - padR - w2;
+      ctx.fillText(s, tx, H - 5);
+    });
+  }
+
+  // ---------- 종합상황실 ----------
+  function tradeItem(t, cur){
+    var isBuy = t.side === 'buy';
+    var chip = isBuy ? '<span class="chip buy">샀어요</span>' : '<span class="chip sell">팔았어요</span>';
+    var detail = '';
+    if (isBuy){
+      detail = '<div class="tdetail"><span>' + nf.format(t.qty) + '주 · ' + price(t.price, cur) + '</span><span>' + esc(t.reason || '') + '</span></div>';
+    } else {
+      var pc = t.pnl > 0 ? 'up' : (t.pnl < 0 ? 'down' : 'flat');
+      detail = '<div class="tdetail"><span>' + nf.format(t.qty) + '주 · ' + price(t.price, cur) + ' · ' + esc(t.reason || '') + '</span>' +
+               '<span class="tpnl ' + pc + '">' + money(t.pnl, cur, true) + ' (' + pct(t.pnl_pct) + ')</span></div>';
+    }
+    return '<div class="trade ' + t.side + '">' +
+      '<span class="time">' + esc(t.time) + '</span>' +
+      '<span class="tname">' + esc(t.name) + '</span>' + chip + detail + '</div>';
+  }
+
+  function holdingRow(h, cur){
+    var pc = cls(h.pnl_pct);
+    return '<div class="hold-row' + (h.is_inverse ? ' inv' : '') + '">' +
+      '<span class="hname">' + esc(h.name) + '<small>' + nf.format(h.qty) + '주</small></span>' +
+      '<span class="hprice">' + price(h.price, cur) + '</span>' +
+      '<span class="hpnl ' + pc + '">' + pct(h.pnl_pct) + '<small>오늘 ' + pct(h.chg_pct) + '</small></span>' +
+      '</div>';
+  }
+
+  function marketCard(key){
+    var m = DASH.markets[key];
+    var cur = m.currency;
+    var isKR = key === 'KR';
+    var flag = isKR ? '🇰🇷' : '🇺🇸';
+    var d = m.date.split('-');
+    var dateTxt = Number(d[1]) + '월 ' + Number(d[2]) + '일 (' + weekday(m.date) + ')';
+    var todayCls = cls(m.today_pnl);
+    var todayLabel = isKR ? '오늘 수익 (수수료·세금 뺀 실손익)' : '오늘 수익 (미국 시간 · 수수료 뺀 실손익)';
+    var tradesCount = '산 ' + m.trades_today.buys + '번 · 판 ' + m.trades_today.sells + '번';
+    var pc = m.cum_pct > 0 ? 'up' : (m.cum_pct < 0 ? 'down' : 'flat');
+
+    var tradesHtml = m.recent_trades.length ? m.recent_trades.map(function(t){ return tradeItem(t, cur); }).join('')
+      : '<div class="empty">오늘 사고판 것이 없어요.</div>';
+    var holdHtml = m.holdings.length ? ('<div class="hold-head"><span>종목</span><span>현재가</span><span>수익률</span></div>' +
+      m.holdings.map(function(h){ return holdingRow(h, cur); }).join('')) : '<div class="empty">들고 있는 종목이 없어요.</div>';
+    var dots = DASH.programs.map(function(pg){
+      return '<span class="dot' + (pg.on ? '' : ' off') + '" title="' + esc(pg.note) + '"><i></i>' + esc(pg.name) + '</span>';
+    }).join('');
+
+    var el = document.createElement('article');
+    el.className = 'mcard'; el.setAttribute('data-mkt', key);
+    el.innerHTML =
+      '<div class="mcard-top">' +
+        '<div class="mt-left"><span class="flag" aria-hidden="true">' + flag + '</span>' +
+          '<span class="mname">' + esc(m.label) + '</span>' +
+          '<span class="mdate">' + dateTxt + '</span>' +
+          '<span class="pill paper">모의투자 · 가상 돈</span>' +
+          '<span class="pill closed">폐장</span></div>' +
+        '<div class="mt-right">' + esc(m.as_of) + ' 기준 · 초기자본 ' + money(m.initial, cur) + '</div>' +
+      '</div>' +
+      '<div class="mgrid">' +
+        '<section class="mcell msum">' +
+          '<div class="today-label">' + todayLabel + '</div>' +
+          '<div class="big ' + todayCls + '">' + money(m.today_pnl, cur, true) + '</div>' +
+          '<div class="bigpct ' + todayCls + '">' + pct(m.today_pct) + '</div>' +
+          '<div class="statlist">' +
+            '<div class="statline"><span>초기자본 대비 누적</span><b class="' + pc + '">' + money(m.cum_pnl, cur, true) + ' (' + pct(m.cum_pct) + ')</b></div>' +
+            '<div class="statline"><span>계좌 총액</span><b>' + money(m.account_total, cur) + '</b></div>' +
+            '<div class="statline"><span>오늘 사고판 횟수</span><b>' + tradesCount + '</b></div>' +
+            '<div class="statline"><span>들고 있는 종목</span><b>' + m.holdings_count + '개</b></div>' +
+          '</div>' +
+        '</section>' +
+        '<section class="mcell mchart">' +
+          '<div class="sect-title">시간별 손익 <span>수수료·세금 뺀 뒤 · ' + (isKR ? '10:00~15:30' : '22:30~05:00 KST') + '</span></div>' +
+          '<canvas id="chart-' + key + '" aria-label="' + esc(m.label) + ' 시간별 손익 선그래프"></canvas>' +
+          '<div class="chart-mini"><span>전일 종가 대비 <b class="' + todayCls + '">' + pct(m.today_pct) + '</b></span>' +
+            '<span>최고 <b class="' + cls(Math.max.apply(null, m.hourly.map(function(x){return x.pnl;}))) + '">' + money(Math.max.apply(null, m.hourly.map(function(x){return x.pnl;})), cur, true) + '</b></span>' +
+            '<span>최저 <b class="' + cls(Math.min.apply(null, m.hourly.map(function(x){return x.pnl;}))) + '">' + money(Math.min.apply(null, m.hourly.map(function(x){return x.pnl;})), cur, true) + '</b></span></div>' +
+        '</section>' +
+        '<section class="mcell mtrades">' +
+          '<div class="sect-title">방금 사고판 것 <span>' + esc(dateTxt) + '</span></div>' +
+          '<div class="trade-list">' + tradesHtml + '</div>' +
+        '</section>' +
+        '<section class="mcell mhold">' +
+          '<div class="sect-title">들고 있는 종목 <span>현재가 기준 · 실시간 손익</span></div>' +
+          holdHtml +
+        '</section>' +
+      '</div>' +
+      '<div class="mfoot"><span class="foot-label">자동매매 프로그램</span><div class="dots">' + dots + '</div></div>';
+    return el;
+  }
+
+  function renderLive(){
+    var panel = document.getElementById('panel-live');
+    panel.innerHTML = '';
+    ['KR', 'US'].forEach(function(key){ panel.appendChild(marketCard(key)); });
+    ['KR', 'US'].forEach(function(key){
+      var cv = document.getElementById('chart-' + key);
+      if (cv) drawPnlChart(cv, DASH.markets[key].hourly, DASH.markets[key].currency, 152);
+    });
+  }
+
+  // ---------- 하루 손익 기록 ----------
+  function cumulativePct(hist, initial){
+    var s = 0; return hist.map(function(h){ s += h.pnl; return s / initial * 100; });
+  }
+
+  function summaryCard(key){
+    var m = DASH.markets[key], b = DASH.benchmark[key], cur = m.currency, st = m.stats;
+    var flag = key === 'KR' ? '🇰🇷' : '🇺🇸';
+    var best = st.best_day, worst = st.worst_day;
+    var bBest = b.best_day, bWorst = b.worst_day;
+    return '<div class="sumcard">' +
+      '<h3>' + flag + ' ' + esc(m.label) + ' <small>우리 개선 전략 vs 매형 벤치마크</small></h3>' +
+      '<div class="kv-grid">' +
+        '<div class="kv"><div class="k">이익 난 날</div><div class="v">' + st.profit_days + '일 <span class="s">/ ' + st.days + '일</span></div><div class="s">매형 ' + b.profit_days + '일 / ' + b.history.length + '일</div></div>' +
+        '<div class="kv"><div class="k">가장 좋은 날</div><div class="v up">' + money(best.pnl, cur, true) + '</div><div class="s">' + shortDate(best.date) + ' (' + pct(best.pct) + ') · 매형 ' + money(bBest.pnl, cur, true) + ' (' + shortDate(bBest.date) + ')</div></div>' +
+        '<div class="kv"><div class="k">가장 나쁜 날</div><div class="v down">' + money(worst.pnl, cur, true) + '</div><div class="s">' + shortDate(worst.date) + ' (' + pct(worst.pct) + ') · 매형 ' + money(bWorst.pnl, cur, true) + ' (' + shortDate(bWorst.date) + ')</div></div>' +
+        '<div class="kv"><div class="k">초기자본 대비</div><div class="v ' + cls(m.cum_pct) + '">' + pct(m.cum_pct) + '</div><div class="s">' + money(m.cum_pnl, cur, true) + ' · 매형 ' + pct(b.cum_pct) + ' (' + money(b.cum_pnl, cur, true) + ')</div></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function cmpCard(key){
+    var m = DASH.markets[key], b = DASH.benchmark[key], cur = m.currency;
+    var dates = m.history.map(function(h){ return h.date; });
+    var ours = cumulativePct(m.history, m.initial);
+    var bench = cumulativePct(b.history, b.initial);
+    var flag = key === 'KR' ? '🇰🇷' : '🇺🇸';
+    var id = 'cmp-' + key;
+    return '<div class="cmpcard">' +
+      '<h3>' + flag + ' ' + esc(m.label) + ' 누적 수익률 비교</h3>' +
+      '<div class="sub">매형 벤치마크 누적 ' + money(b.cum_pnl, cur, true) + ' (' + pct(b.cum_pct) + ') vs 우리 개선 전략 ' + money(m.cum_pnl, cur, true) + ' (' + pct(m.cum_pct) + ')</div>' +
+      '<div class="legend"><span><i style="border-color:#d92d3a"></i>우리 개선 전략</span><span><i class="dash"></i>매형 벤치마크(실측)</span></div>' +
+      '<canvas id="' + id + '" aria-label="' + esc(m.label) + ' 누적 수익률 비교"></canvas>' +
+    '</div>';
+  }
+
+  function renderDaily(){
+    var panel = document.getElementById('panel-daily');
+    var kr = DASH.markets.KR, us = DASH.markets.US;
+    var html = '<div class="summary-grid">' + summaryCard('KR') + summaryCard('US') + '</div>';
+    html += cmpCard('KR') + cmpCard('US');
+    // 날짜별 표
+    html += '<div class="tablecard" role="table" aria-label="날짜별 손익 기록">' +
+      '<div class="thead"><span>날짜</span><span>🇰🇷 한국장 (우리 · 매형)</span><span>🇺🇸 미국장 (우리 · 매형)</span><span>메모</span></div>';
+    for (var i = 0; i < kr.history.length; i++){
+      var hk = kr.history[i], hu = us.history[i];
+      var bk = DASH.benchmark.KR.history[i], bu = DASH.benchmark.US.history[i];
+      var noteK = hk.note ? hk.note : '';
+      var noteU = hu.note && hu.note !== '매매 없음' ? hu.note : '';
+      var memo = [noteK, noteU].filter(Boolean).join(' · ');
+      html += '<div class="trow">' +
+        '<div class="d">' + shortDate(hk.date) + '<small>' + weekday(hk.date) + '요일</small></div>' +
+        '<div class="tcell"><span class="pnl ' + cls(hk.pnl) + '">' + money(hk.pnl, 'KRW', true) + '</span><span class="pct ' + cls(hk.pnl) + '">' + pct(hk.pct) + '</span>' +
+          '<div class="cnt">산 ' + hk.buys + '번 · 판 ' + hk.sells + '번 · <span style="color:#9aa5b5">매형 ' + money(bk.pnl, 'KRW', true) + ' (' + pct(bk.pct) + ')</span></div></div>' +
+        '<div class="tcell"><span class="pnl ' + cls(hu.pnl) + '">' + money(hu.pnl, 'USD', true) + '</span><span class="pct ' + cls(hu.pnl) + '">' + pct(hu.pct) + '</span>' +
+          '<div class="cnt">산 ' + hu.buys + '번 · 판 ' + hu.sells + '번 · <span style="color:#9aa5b5">매형 ' + money(bu.pnl, 'USD', true) + ' (' + pct(bu.pct) + ')</span></div></div>' +
+        '<div class="note">' + esc(memo || '—') + '</div>' +
+      '</div>';
+    }
+    // 합계
+    html += '<div class="trow total">' +
+      '<div class="d">합계<small>12영업일</small></div>' +
+      '<div class="tcell"><span class="pnl ' + cls(kr.cum_pnl) + '">' + money(kr.cum_pnl, 'KRW', true) + '</span><span class="pct ' + cls(kr.cum_pnl) + '">' + pct(kr.cum_pct) + '</span>' +
+        '<div class="cnt">매형 ' + money(DASH.benchmark.KR.cum_pnl, 'KRW', true) + ' (' + pct(DASH.benchmark.KR.cum_pct) + ')</div></div>' +
+      '<div class="tcell"><span class="pnl ' + cls(us.cum_pnl) + '">' + money(us.cum_pnl, 'USD', true) + '</span><span class="pct ' + cls(us.cum_pnl) + '">' + pct(us.cum_pct) + '</span>' +
+        '<div class="cnt">매형 ' + money(DASH.benchmark.US.cum_pnl, 'USD', true) + ' (' + pct(DASH.benchmark.US.cum_pct) + ')</div></div>' +
+      '<div class="note">수수료·세금 차감 후 실손익 기준 · 모의투자 가상 시뮬레이션</div>' +
+    '</div>';
+    html += '</div>';
+    html += '<div class="foot" style="margin-top:12px"><b>읽는 법</b> — 각 칸 첫 줄은 수수료·세금을 뺀 실손익과 등락률, 아래 회색 글씨는 같은 날 매형 ‘인사이트 종합상황실’ 실측 기록이에요. 12/11(금)은 매형 기록이 없어 표에서 12영업일(12/14~12/30)만 다뤄요. 12/25(금)은 크리스마스 휴장이에요.</div>';
+    panel.innerHTML = html;
+
+    ['KR', 'US'].forEach(function(key){
+      var m = DASH.markets[key], b = DASH.benchmark[key];
+      var cv = document.getElementById('cmp-' + key);
+      if (!cv) return;
+      var labels = m.history.map(function(h){ return shortDate(h.date); });
+      drawLines(cv, labels, [
+        {name: '매형', data: cumulativePct(b.history, b.initial), color: '#94a3b8', dash: true, width: 2},
+        {name: '우리', data: cumulativePct(m.history, m.initial), color: key === 'KR' ? '#d92d3a' : '#1f5fd1', width: 2.4, fill: key === 'KR' ? 'rgba(217,45,58,0.08)' : 'rgba(31,95,209,0.08)'}
+      ], 170);
+    });
+  }
+
+  // ---------- 리스크 시뮬레이터 (엔진과 같은 규칙·같은 시나리오) ----------
+  function simMarket(market, p){
+    var sim = SIM[market];
+    var M = DASH.markets[market];
+    var initial = DASH.initial[market];
+    var isKR = market === 'KR';
+    var feeRate = isKR ? DASH.costs.KR.fee_each : DASH.costs.US.fee_each;
+    var sellTax = isKR ? DASH.costs.KR.sell_tax : 0;
+    var secRate = isKR ? 0 : DASH.costs.US.sec_fee;
+    var taf = isKR ? 0 : DASH.costs.US.taf;
+    var secMin = 0.01;
+    var tpR = STRAT.take_profit_r, maxPos = STRAT.max_position_pct, maxEntries = STRAT.max_daily_entries;
+    var maxOpen = STRAT.max_open_positions, maxHold = STRAT.max_hold_days, invCap = STRAT.inverse_max_weight_pct;
+    var minEv = STRAT.min_expected_value_pct, atrMult = STRAT.expected_move_atr_mult, minMom = STRAT.min_momentum_pct;
+    var th = STRAT.loss_streak_threshold, levels = STRAT.scale_down_levels;
+    var roundTrip = (feeRate * 2 + sellTax + secRate) * 100;
+    var stop = p.stopLoss, dailyLimit = p.dailyLossLimit;
+    var codes = sim.codes, N = Math.min(DAYS, sim.days.length);
+
+    var cash = initial;
+    var pos = {};           // code -> {qty, entry, entryDay}
+    var streak = 0, peak = initial, mdd = 0;
+    var closed = [], out = [], cum = 0, breakerDays = 0;
+    var equityPct = [0];
+    var prevEquity = initial;
+
+    function sellProceeds(gross, qty){
+      var fee = gross * feeRate;
+      var tax = gross * sellTax;
+      var sec = secRate ? Math.max(gross * secRate, secMin) : 0;
+      var tafF = qty * taf;
+      return {fee: fee, tax: tax, sec: sec, taf: tafF, total: fee + tax + sec + tafF};
+    }
+    function buyFee(amt){ return amt * feeRate; }
+
+    for (var d = 0; d < N; d++){
+      var day = sim.days[d];
+      var idxOf = function(c){ return codes.indexOf(c); };
+      var barOf = function(c){ return c === 'INV' ? day.inv : day.bars[idxOf(c)]; };
+      var i;
+
+      var dayStart = prevEquity;
+      var buys = 0, sells = 0;
+      var soldToday = {};
+      var scale = (p.streakScale && streak >= th) ? levels[Math.min(streak - th, levels.length - 1)] : 1.0;
+
+      // 1) 인버스 헤지 (레짐 필터)
+      var hedgeOn = !p.regimeFilter || day.riskOff;
+      if (sim.inverse){
+        var ib = day.inv;
+        if (pos.INV && !hedgeOn){
+          var pq = pos.INV.qty, pe = pos.INV.entry;
+          var gross = pq * ib[0]; var sc = sellProceeds(gross, pq);
+          cash += gross - sc.total;
+          closed.push((ib[0] - pe) * pq - buyFee(pe * pq) - sc.total);
+          delete pos.INV; sells++;
+        }
+        if (pos.INV){
+          var pq2 = pos.INV.qty, pe2 = pos.INV.entry;
+          var sp2 = pe2 * (1 - stop / 100), tp2 = pe2 * (1 + stop / 100 * tpR);
+          var exPx = null;
+          if (ib[0] <= sp2) exPx = ib[0];
+          else if (ib[2] <= sp2) exPx = sp2;
+          else if (ib[1] >= tp2) exPx = tp2;
+          if (exPx !== null){
+            var g2 = pq2 * exPx; var s2 = sellProceeds(g2, pq2);
+            cash += g2 - s2.total;
+            closed.push((exPx - pe2) * pq2 - buyFee(pe2 * pq2) - s2.total);
+            delete pos.INV; sells++;
+          }
+        }
+        if (hedgeOn && !pos.INV){
+          var iq = Math.floor(dayStart * invCap / 100 / ib[0]);
+          if (iq > 0 && cash >= iq * ib[0]){
+            var amt = iq * ib[0], f = buyFee(amt);
+            cash -= amt + f;
+            pos.INV = {qty: iq, entry: ib[0], entryDay: d};
+            buys++;
+          }
+        }
+      }
+
+      // 2) 보유 종목 청산
+      for (var c1 in pos){
+        if (c1 === 'INV') continue;
+        var b = barOf(c1), e = pos[c1].entry, q = pos[c1].qty;
+        var sp = e * (1 - stop / 100), tp = e * (1 + stop / 100 * tpR);
+        var ex = null;
+        if (b[0] <= sp) ex = b[0];
+        else if (b[2] <= sp) ex = sp;
+        else if (b[1] >= tp) ex = tp;
+        if (ex === null && (d - pos[c1].entryDay) >= maxHold) ex = b[3];
+        if (ex === null) continue;
+        var g3 = q * ex; var s3 = sellProceeds(g3, q);
+        cash += g3 - s3.total;
+        closed.push((ex - e) * q - buyFee(e * q) - s3.total);
+        delete pos[c1]; soldToday[c1] = true; sells++;
+      }
+
+      // 3) 일일 손실 서킷브레이커 (장중 저가 기준)
+      var eqLow = cash;
+      for (var c2 in pos) eqLow += pos[c2].qty * barOf(c2)[2];
+      var breaker = ((dayStart - eqLow) / dayStart * 100) >= dailyLimit;
+      if (breaker) breakerDays++;
+
+      // 4) 신규 진입
+      if (!breaker){
+        var cands = [];
+        for (i = 0; i < codes.length; i++){
+          var code = codes[i];
+          if (pos[code] || soldToday[code]) continue;
+          var mom = day.mom[i], atr = day.atr[i];
+          if (mom < minMom) continue;
+          var evNet = atr * atrMult - roundTrip;
+          if (evNet < minEv) continue;
+          if (tpR < STRAT.min_rr_ratio) continue;
+          cands.push({i: i, mom: mom});
+        }
+        cands.sort(function(a, b2){ return b2.mom - a.mom; });
+        var slotsLeft = Math.max(0, maxEntries - buys);
+        var taken = 0;
+        for (var ci = 0; ci < cands.length; ci++){
+          if (taken >= slotsLeft || Object.keys(pos).length >= maxOpen) break;
+          var si = cands[ci].i, bx = day.bars[si], px = bx[0];
+          var budget = Math.min(dayStart * (maxPos * scale) / 100, cash * 0.98);
+          var qty = Math.floor(budget / px);
+          if (qty < 1) continue;
+          var amt2 = qty * px, f2 = buyFee(amt2);
+          if (amt2 + f2 > cash) continue;
+          cash -= amt2 + f2;
+          pos[codes[si]] = {qty: qty, entry: px, entryDay: d};
+          buys++; taken++;
+        }
+      }
+
+      // 5) 장 마감
+      var eq = cash;
+      for (var c3 in pos) eq += pos[c3].qty * barOf(c3)[3];
+      var pnl = eq - dayStart, pctv = pnl / dayStart * 100;
+      cum += pnl;
+      prevEquity = eq;
+      streak = pnl < 0 ? streak + 1 : 0;
+      peak = Math.max(peak, eq);
+      mdd = Math.max(mdd, (peak - eq) / peak * 100);
+      out.push({pnl: pnl, pct: pctv});
+      equityPct.push(cum / initial * 100);
+    }
+
+    var wins = closed.filter(function(x){ return x > 0; }).length;
+    var gp = closed.filter(function(x){ return x > 0; }).reduce(function(a, b3){ return a + b3; }, 0);
+    var gl = closed.filter(function(x){ return x <= 0; }).reduce(function(a, b4){ return a + b4; }, 0);
+    var pf = gl < 0 ? gp / Math.abs(gl) : null;
+    return {
+      cum: cum, cumPct: cum / initial * 100, mdd: mdd,
+      winRate: closed.length ? wins / closed.length * 100 : 0,
+      trades: closed.length, profitDays: out.filter(function(x){ return x.pnl > 0; }).length,
+      worstPct: Math.min.apply(null, out.map(function(x){ return x.pct; })),
+      pf: pf, breakerDays: breakerDays, equityPct: equityPct, days: out
+    };
+  }
+
+  function simParams(){
+    return {
+      regimeFilter: document.getElementById('sim-regime').checked,
+      streakScale: document.getElementById('sim-streak').checked,
+      stopLoss: parseFloat(document.getElementById('sim-stop').value),
+      dailyLossLimit: parseFloat(document.getElementById('sim-daily').value)
+    };
+  }
+
+  function renderSim(){
+    var p = simParams();
+    document.getElementById('sim-stop-v').textContent = '-' + p.stopLoss.toFixed(1) + '%';
+    document.getElementById('sim-daily-v').textContent = '-' + p.dailyLossLimit.toFixed(1) + '%';
+    var kr = simMarket('KR', p), us = simMarket('US', p);
+    var bKR = DASH.benchmark.KR.cum_pct;
+    var delta = kr.cumPct - bKR;
+    var set = function(id, html, c){ var el = document.getElementById(id); el.innerHTML = html; el.className = 'v ' + (c || ''); };
+    set('so-kr-cum', money(kr.cum, 'KRW', true), cls(kr.cum));
+    set('so-kr-pct', pct(kr.cumPct), cls(kr.cumPct));
+    set('so-kr-delta', (delta >= 0 ? '+' : '') + delta.toFixed(2) + '%p', cls(delta));
+    set('so-kr-mdd', '-' + kr.mdd.toFixed(2) + '%', '');
+    set('so-kr-win', kr.trades ? kr.winRate.toFixed(1) + '%' : '—', '');
+    set('so-kr-trades', kr.trades + '건', '');
+    set('so-kr-days', kr.profitDays + '일 / ' + DAYS + '일', '');
+    set('so-kr-worst', pct(kr.worstPct), cls(kr.worstPct));
+    document.getElementById('so-us').innerHTML = '🇺🇸 미국장: <b class="' + cls(us.cum) + '">' + money(us.cum, 'USD', true) + ' (' + pct(us.cumPct) + ')</b> · MDD -' + us.mdd.toFixed(2) + '% · 승률 ' + (us.trades ? us.winRate.toFixed(1) + '%' : '—') + ' · 거래 ' + us.trades + '건 · 이익일 ' + us.profitDays + '/' + DAYS + ' · 매형 대비 ' + ((us.cumPct - DASH.benchmark.US.cum_pct) >= 0 ? '+' : '') + (us.cumPct - DASH.benchmark.US.cum_pct).toFixed(2) + '%p' +
+      (kr.breakerDays ? ' · 서킷브레이커 ' + kr.breakerDays + '회' : '');
+
+    var cv = document.getElementById('sim-chart');
+    if (cv){
+      var labels = DASH.markets.KR.history.map(function(h){ return shortDate(h.date); });
+      var bench = cumulativePct(DASH.benchmark.KR.history, DASH.benchmark.KR.initial);
+      drawLines(cv, labels, [
+        {name: '매형', data: bench, color: '#94a3b8', dash: true, width: 2},
+        {name: '시뮬', data: kr.equityPct, color: kr.cum >= 0 ? '#d92d3a' : '#1f5fd1', width: 2.4, fill: kr.cum >= 0 ? 'rgba(217,45,58,0.08)' : 'rgba(31,95,209,0.08)'}
+      ], 150);
+    }
+  }
+
+  function renderReview(){
+    var panel = document.getElementById('panel-review');
+    var vs = [
+      {badTag: '약점 1', badT: '무조건 보유형 KODEX 인버스 물림', badD: '12/29 개별종목 <b>+390만 원</b>을 벌고도 인버스 <b>-406만 원</b>이 다 깎아먹음. 지수가 올라가는 날마다 인버스가 계속 손실.',
+       fixTag: '개선 규칙 1', fixT: '추세 레짐 필터 인버스 헤지', fixD: '지수 <b>20일선 하회 + 단기 변동성 확대</b>일 때만 인버스 진입. 상단 <b>15% 비중 캡</b> + <b>-3.5% 손절</b>. 레짐이 풀리면 다음 날 시가에 청산.'},
+      {badTag: '약점 2', badT: '손절 없이 버티기 → 한 방 대형 손실', badD: '12/15 <b>-11,188,561원 (-2.24%)</b>, 매매 없이 보유 하락만으로 하루에 -2.24%. 종목 비중 상한도 없음.',
+       fixTag: '개선 규칙 2·3', fixT: '손절·서킷브레이커·비중 캡·연패 축소', fixD: '<b>ATR/고정 손절 -3.5%</b> + 목표가 <b>R:R 1.8배(+6.3%)</b> · 일일 최대 손실 <b>-1.0% 서킷브레이커</b> · 종목당 최대 비중 <b>10%</b> · 시장별 <b>3연패 → 50% → 25%</b>로 신규 비중 축소.'},
+      {badTag: '약점 3', badT: '거래비용 & 과매매', badD: '12/17·12/18 하루 산 10~11번 · 판 11번. KR 매도세 0.20% + 수수료 0.015%×2, US 왕복 수수료·SEC Fee를 빼면 작은 수익은 손실.',
+       fixTag: '개선 규칙 4', fixT: '기대값 필터 + 일일 상한 + 자동 복기', fixD: '수수료·세금 차감 후 <b>기대값 양수</b>일 때만 진입 · <b>최소 손익비 R:R ≥ 1.8</b> · 하루 신규 <b>최대 4회</b> · 매일 장마감 <b>자동 복기 리포트</b>(승률·PF·MDD·전략별 기여도) + 진화 로그.'}
+    ];
+    var html = '<div class="sect-h">매형 전략의 약점 3가지 → 우리 개선 규칙 4가지<small>같은 12일(2026-12-14~12-30) 시장에서 A/B 비교</small></div><div class="vs">';
+    vs.forEach(function(v){
+      html += '<div class="vs-row">' +
+        '<div class="bad"><span class="tag">' + v.badTag + '</span><div class="t">' + v.badT + '</div><div class="d">' + v.badD + '</div></div>' +
+        '<div class="arrow" aria-hidden="true">→</div>' +
+        '<div class="fix"><span class="tag">' + v.fixTag + '</span><div class="t">' + v.fixT + '</div><div class="d">' + v.fixD + '</div></div>' +
+      '</div>';
+    });
+    html += '</div>';
+
+    // 리스크 시뮬레이터
+    html += '<div class="sect-h">🎛 리스크 시뮬레이터<small>값을 바꾸면 같은 12일 시장에서 즉시 다시 계산해요 (수수료·세금 반영)</small></div>' +
+      '<div class="simcard">' +
+        '<h3>규칙을 하나씩 꺼 보면 얼마나 달라질까?</h3>' +
+        '<div class="sub">체크박스·슬라이더를 움직이면 paper-trader 엔진과 같은 규칙으로 12영업일을 다시 돌려요. 기본값은 우리 개선 전략 그대로예요.</div>' +
+        '<div class="sim-ctrl">' +
+          '<label class="sw"><input type="checkbox" id="sim-regime" checked><span class="ui"></span>레짐 인버스 필터<small>끄면 인버스 15%를 항상 보유 = 매형의 ‘무조건 보유형’ 방식</small></label>' +
+          '<label class="sw"><input type="checkbox" id="sim-streak" checked><span class="ui"></span>연패 비중 축소<small>3연패 → 50%, 4연패 이상 → 25%</small></label>' +
+          '<div class="rng"><label for="sim-stop">손절률 <b id="sim-stop-v">-3.5%</b></label><input type="range" id="sim-stop" min="2" max="8" step="0.5" value="3.5" aria-label="손절률 (2~8%)"></div>' +
+          '<div class="rng"><label for="sim-daily">일일 손실한도 <b id="sim-daily-v">-1.0%</b></label><input type="range" id="sim-daily" min="0.5" max="3" step="0.25" value="1" aria-label="일일 손실한도 (0.5~3%)"></div>' +
+        '</div>' +
+        '<div class="sim-out">' +
+          '<div class="tile"><div class="k">한국장 누적 손익</div><div class="v" id="so-kr-cum"></div><div class="s">초기 5억 원 대비</div></div>' +
+          '<div class="tile"><div class="k">수익률</div><div class="v" id="so-kr-pct"></div><div class="s">12영업일</div></div>' +
+          '<div class="tile"><div class="k">매형 대비</div><div class="v" id="so-kr-delta"></div><div class="s">매형 -1.98% 기준</div></div>' +
+          '<div class="tile"><div class="k">최대 낙폭 (MDD)</div><div class="v" id="so-kr-mdd"></div><div class="s">고점 대비 최대 하락</div></div>' +
+          '<div class="tile"><div class="k">승률</div><div class="v" id="so-kr-win"></div><div class="s">청산 매매 기준</div></div>' +
+          '<div class="tile"><div class="k">거래(청산)</div><div class="v" id="so-kr-trades"></div><div class="s">손절·익절·만료</div></div>' +
+          '<div class="tile"><div class="k">이익 난 날</div><div class="v sm" id="so-kr-days"></div><div class="s">12일 중</div></div>' +
+          '<div class="tile"><div class="k">가장 나쁜 날</div><div class="v" id="so-kr-worst"></div><div class="s">일일 최대 손실</div></div>' +
+        '</div>' +
+        '<div class="sim-us" id="so-us"></div>' +
+        '<canvas id="sim-chart" aria-label="시뮬레이터 누적 수익률"></canvas>' +
+        '<div class="sim-foot"><span class="sim-note">가상 시세 · 모의투자 예시이며 수익을 보장하지 않아요.</span><button class="btn" id="sim-reset" type="button">기본값으로</button></div>' +
+      '</div>';
+
+    // 진화 로그
+    html += '<div class="sect-h">🧬 매일 자동 복기 로그 <small>evolution_log · 장마감마다 쌓임</small></div><div class="evo">';
+    DASH.evolution.slice().reverse().forEach(function(e){
+      var rules = e.rules.length ? e.rules.map(function(r){ return '<span>' + esc(r) + '</span>'; }).join('') : '<span class="plain">규칙 발동 없음 · 규칙대로 유지</span>';
+      html += '<div class="evo-item"><div class="ed">' + shortDate(e.date) + '<small>' + weekday(e.date) + '요일</small></div>' +
+        '<div><div class="es">' + esc(e.summary) + '</div><div class="er">' + rules + '</div></div></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="foot" style="margin-top:14px"><b>복기 요약</b> — 🇰🇷 ' + esc(DASH.review.KR) + ' / 🇺🇸 ' + esc(DASH.review.US) + '. 매일 장마감 후 이 리포트가 자동으로 남고, 규칙이 발동한 날은 진화 로그에 기록돼요.</div>';
+    panel.innerHTML = html;
+
+    ['sim-regime', 'sim-streak', 'sim-stop', 'sim-daily'].forEach(function(id){
+      var el = document.getElementById(id);
+      el.addEventListener('input', renderSim);
+      el.addEventListener('change', renderSim);
+    });
+    document.getElementById('sim-reset').addEventListener('click', function(){
+      document.getElementById('sim-regime').checked = true;
+      document.getElementById('sim-streak').checked = true;
+      document.getElementById('sim-stop').value = String(STRAT.stop_loss_pct);
+      document.getElementById('sim-daily').value = String(STRAT.daily_loss_limit_pct);
+      renderSim();
+    });
+    renderSim();
+  }
+
+  // ---------- 탭 전환 ----------
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function showTab(name){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    ['live', 'daily', 'review'].forEach(function(n){
+      document.getElementById('panel-' + n).hidden = (n !== name);
+    });
+    if (name === 'live') { ['KR', 'US'].forEach(function(k){ var cv = document.getElementById('chart-' + k); if (cv) drawPnlChart(cv, DASH.markets[k].hourly, DASH.markets[k].currency, 152); }); }
+    if (name === 'daily') renderDaily();
+    if (name === 'review') renderReview();
+    try { history.replaceState(null, '', name === 'live' ? '#' : '#' + name); } catch (e) {}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ showTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function(ev){
+      var idx = tabs.indexOf(t);
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){
+        var ni = (idx + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        tabs[ni].focus(); showTab(tabs[ni].getAttribute('data-tab'));
+      }
+    });
+  });
+
+  // ---------- 시작 ----------
+  renderLive();
+  var initialTab = (location.hash || '').replace('#', '');
+  if (initialTab === 'daily' || initialTab === 'review') showTab(initialTab);
+  else showTab('live');
+
+  var rzTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function(){
+      var active = tabs.filter(function(t){ return t.getAttribute('aria-selected') === 'true'; })[0];
+      if (!active) return;
+      var name = active.getAttribute('data-tab');
+      if (name === 'live') { ['KR', 'US'].forEach(function(k){ var cv = document.getElementById('chart-' + k); if (cv) drawPnlChart(cv, DASH.markets[k].hourly, DASH.markets[k].currency, 152); }); }
+      if (name === 'daily') renderDaily();
+      if (name === 'review') renderSim();
+    }, 120);
+  });
+})();
+</script>
+</body>
+</html>
