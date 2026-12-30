@@ -6,7 +6,8 @@
  *    절대 가로채지도, 캐시하지도 않는다 → 항상 브라우저가 네트워크로 직통 조회한다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.0.0';
+const SW_VERSION = '1.0.1';
+const BASE_PATH = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'haruensoku-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 
@@ -55,6 +56,7 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (url.origin !== self.location.origin) return;      // 모든 교차 출처(실시간 API 포함) 캐시 0 · 항상 네트워크 직통
   if (isLiveApiHost(url.hostname)) return;              // 이중 방어
+  if (url.pathname.startsWith(BASE_PATH + 'cost/')) return; // 원가율 레시피 서브 PWA 보호
   event.respondWith(handleAppShell(req, url));
 });
 
