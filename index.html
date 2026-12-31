@@ -15,6 +15,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="shortcut icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
 /* ===== 하루엔소쿠 종합상황실 PWA — 종합상황실 테마 (연회색 바탕 · 순백 플랫 패널 · 크림슨 KPI) ===== */
@@ -449,7 +450,7 @@ button, input, select { font: inherit; }
           · <b>쿠팡이츠 정산의 매장부담 할인 여부는 정산명세서 확인 전 추정치예요.</b> (정산명세서 4건 실측 0원 일치 · 첫주문 광고 10%는 건별 내역에서 1탭으로 켜고 끄기)
         </div>
       </details>
-      <p class="card-sub">화면이 켜져 있을 때만 20초마다 자동으로 갱신해요. 토큰과 API 주소는 이 기기 브라우저에만 저장되고, 어디에도 표시·기록되지 않습니다.</p>
+      <p class="card-sub">화면이 켜져 있을 때만 15초마다 자동으로 갱신해요. 토큰과 API 주소는 이 기기 브라우저에만 저장되고, 어디에도 표시·기록되지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -466,7 +467,7 @@ button, input, select { font: inherit; }
  * 외부 CSV/JSON 문자열은 화면에 넣기 전 반드시 esc() 로 이스케이프한다. */
 
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyUpmKUB1PI9z4ABCTkXS71iZ_fuYEqDWVXPUo3Nfe_uRJRd1FV1g0CVDjjjY4VL7vOkg/exec';
-const POLL_MS = 20000;
+const POLL_MS = 15000;
 
 /* 채널 수수료 규칙 — 미니앱 DEFAULT_CHANNELS 와 동일
  *  - 반올림 기본값: 중개 round, 부가세 round (미니앱 calcOrder 와 같음)
@@ -1159,8 +1160,16 @@ const state = {
   payload: null, fingerprint: '', all: null, allFor: '', dayCache: {},
   date: '', conn: 'idle', refreshing: false, dateManual: false,
   orderFilter: 'all', orderView: 'list', openIds: new Set(), firstAdMap: {},
-  lastCheck: null, lastFull: null, lastError: '', busy: false
+  lastCheck: null, lastFull: null, lastError: '', busy: false,
+  refreshStarted: 0, refreshRun: 0
 };
+
+/* v2.8.18: 자동 갱신 안전장치 상수 */
+const API_TIMEOUT_MS = 15000;        // apiGet 요청 타임아웃(AbortController 미지원 브라우저도 Promise.race 로 동일)
+const REFRESH_LOCK_MS = 25000;       // refreshing 잠금 고착 방지 — 이보다 오래되면 강제 해제
+const WAKE_DEBOUNCE_MS = 1500;       // visibilitychange · pageshow · focus · online 중복 웨이크 디바운스
+const WAKE_FORCE_AFTER_MS = 60000;   // 마지막 전체 조회(lastFull)가 이보다 오래됐으면 깨어날 때 refresh(true)
+const SW_UPDATE_EVERY_MS = 300000;   // 깨어날 때 서비스워커 새 버전 확인 주기(5분)
 
 function readStore(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function writeStore(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
@@ -1205,11 +1214,20 @@ function updateBusy() {
 async function apiGet(mode, token) {
   const base = state.apiUrl || DEFAULT_API_URL;
   const sep = base.indexOf('?') >= 0 ? '&' : '?';
-  const url = base + sep + 'token=' + encodeURIComponent(token) + '&mode=' + encodeURIComponent(mode);
+  // v2.8.18: &_t= 캐시버스터 — 프록시 · Apps Script · CDN 의 GET 응답 캐시를 매번 비껴간다 (같은 ms 연속 호출도 고유)
+  const url = base + sep + 'token=' + encodeURIComponent(token) + '&mode=' + encodeURIComponent(mode) + '&_t=' + Date.now() + '_' + (apiGet._seq = (apiGet._seq || 0) + 1);
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 15000) : null;
+  let timer = null;
+  const timeoutP = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { if (ctrl) ctrl.abort(); } catch (_) {}
+      const e = new Error('timeout'); e.code = 'timeout'; reject(e);
+    }, API_TIMEOUT_MS);
+  });
   try {
-    const res = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
+    const fetchP = fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
+    // v2.8.18: AbortController 가 없거나 요청이 멈춰도 15초 타임아웃 — 영원히 pending 으로 남지 않는다
+    const res = await Promise.race([fetchP, timeoutP]);
     if (res.status === 401 || res.status === 403) { const e = new Error('forbidden'); e.code = 'forbidden'; throw e; }
     if (!res.ok) { const e = new Error('http'); e.code = 'http'; throw e; }
     const text = await res.text();
@@ -1253,9 +1271,16 @@ function onTransientFailure(code) {
 
 /* refresh 반환값: 'ok' | 'forbidden' | 'retry' | 'busy' */
 async function refresh(force) {
-  if (state.refreshing) return 'busy';
+  const startNow = Date.now();
+  if (state.refreshing) {
+    // v2.8.18: 안전장치 — 요청이 25초를 넘겨도 안 끝나면(네트워크 멈춤 등) 잠금을 강제로 풀고 새로 조회한다
+    if (startNow - (state.refreshStarted || 0) < REFRESH_LOCK_MS) return 'busy';
+    state.refreshing = false;
+  }
   if (!state.token) { showView('auth'); return 'forbidden'; }
+  const myRun = state.refreshRun = (state.refreshRun || 0) + 1;
   state.refreshing = true;
+  state.refreshStarted = startNow;
   updateBusy();
   try {
     // 1) 이미 받은 데이터가 있고 강제 새로고침이 아니면: 가벼운 mode=list 로 변경 여부만 확인
@@ -1290,8 +1315,11 @@ async function refresh(force) {
     applyPayload(payload);
     return 'ok';
   } finally {
-    state.refreshing = false;
-    updateBusy();
+    if (state.refreshRun === myRun) {
+      state.refreshing = false;
+      state.refreshStarted = 0;
+      updateBusy();
+    }
   }
 }
 
@@ -1734,7 +1762,7 @@ function renderStatusAndFooter() {
   const cap = $('footCaption');
   if (cap) {
     const lc = state.lastCheck ? fmtKst(state.lastCheck.toISOString(), true).slice(11) : '-';
-    cap.textContent = '최근 확인 ' + lc + ' · Apps Script 실시간 직통 (사용량 0원 · 20초 자동 갱신)';
+    cap.textContent = '최근 확인 ' + lc + ' · Apps Script 실시간 직통 (사용량 0원 · 15초 자동 갱신)';
   }
   renderSettings();
 }
@@ -1856,6 +1884,9 @@ function stepDate(delta) {
 }
 
 /* ---------- Service Worker ---------- */
+let swReg = null;
+let lastSwUpdateAt = 0;
+let bootAt = 0;
 function registerSW() {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   const hadController = !!navigator.serviceWorker.controller;
@@ -1866,8 +1897,39 @@ function registerSW() {
       reloaded = true;
       try { location.reload(); } catch (_) {}
     });
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const regP = navigator.serviceWorker.register('./sw.js');
+    if (regP && typeof regP.then === 'function') {
+      regP.then((reg) => { swReg = reg || null; }).catch(() => {});
+    }
   } catch (_) {}
+}
+
+/* v2.8.18: 깨어날 때 5분에 한 번 서비스워커 새 버전을 확인 — 새 배포가 있으면 skipWaiting+clients.claim → controllerchange 1회 리로드 */
+function maybeUpdateSW() {
+  if (!swReg || typeof swReg.update !== 'function') return;
+  const now = Date.now();
+  if (lastSwUpdateAt && (now - lastSwUpdateAt) < SW_UPDATE_EVERY_MS) return;
+  lastSwUpdateAt = now;
+  try {
+    const p = swReg.update();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
+
+/* v2.8.18: 화면이 다시 보일 때(탭 전환 · bfcache 복귀 · 창 포커스 · 온라인 복구) 자동 갱신 — 1.5초 디바운스로 중복 이벤트를 합친다 */
+let wakeTimer = null;
+function onWake() {
+  if (!state.token) return;
+  if (wakeTimer) clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(() => {
+    wakeTimer = null;
+    if (document.visibilityState === 'hidden') return;
+    maybeUpdateSW();
+    if (state.view === 'boot') setBootMsg('실시간 상황실 연결 중…');
+    const lastFullMs = state.lastFull ? state.lastFull.getTime() : 0;
+    const stale = !lastFullMs || (Date.now() - lastFullMs > WAKE_FORCE_AFTER_MS) || state.conn !== 'ok';
+    refresh(stale);
+  }, WAKE_DEBOUNCE_MS);
 }
 
 /* ---------- 이벤트 바인딩 ---------- */
@@ -1916,13 +1978,19 @@ function bindEvents() {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.token) refresh(false);
+    if (document.visibilityState === 'visible') onWake();
   });
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('online', () => {
       if (state.view === 'boot') setBootMsg('실시간 상황실 연결 중…');
-      if (state.token) refresh(false);
+      onWake();
     });
+    window.addEventListener('pageshow', (e) => {
+      // 최초 로드의 pageshow(1회)는 boot() 가 이미 refresh(true) 를 하므로 건너뛴다 — bfcache 복귀(persisted)는 항상 웨이크
+      if (!(e && e.persisted) && bootAt && (Date.now() - bootAt) < 2000) return;
+      onWake();
+    });
+    window.addEventListener('focus', () => onWake());
     window.addEventListener('offline', () => {
       if (state.view === 'boot') setBootMsg('인터넷 연결 없음 — 연결되면 자동으로 불러와요');
     });
@@ -1931,6 +1999,7 @@ function bindEvents() {
 
 /* ---------- 시작 ---------- */
 function boot() {
+  bootAt = Date.now();
   state.token = readStore(TOK_KEY) || '';
   state.apiUrl = loadApiUrl();
   state.dateManual = !!readSession(DATE_KEY);
