@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "updated_at": "2027-01-01T00:40:00+09:00",
+  "summary_note": "2026-12-31 마감 51건 · 1,064,200원(단축 10:00~17:30) · 수집기 v2.8.20 · 마케팅실 v1.0.4 · 오류 자동수정 권한 ON",
+  "todos": [
+    {
+      "id": "coupang-switch",
+      "title": "쿠팡이츠 광고·할인 교체 — 신규 10% 끄기(OFF) → 전고객 5% 켜기(ON)",
+      "category": "marketing",
+      "priority": "now",
+      "due": "2027-01-01 오전",
+      "why": "12/31 확정 전략. 「신규 10%」 광고는 삭제하지 말고 끄기(OFF)만. 「전고객 5%」와 「딱 1인분 15%↑」, 「첫 주문 쿠폰 1,000원」 연장 유지로 교체하는 날이다. 배민 한그릇 15%는 어제 교체 완료.",
+      "steps": [
+        "쿠팡이츠 사장님 앱 → 광고 → 「신규 10%」 광고를 「꺼짐(OFF)」으로만 변경 (삭제 X)",
+        "「전고객 5%」 할인 「켜짐(ON)」으로 변경",
+        "「딱 1인분 15%↑」 설정 — 10,900→-1,700 · 12,500→-1,900 · 13,500→-2,100 · 14,500→-2,500",
+        "「첫 주문 쿠폰 1,000원」은 연장 유지",
+        "끝나면 채팅에 「쿠팡 끝」 한 줄 → 바로 요기요·땡겨요 교체 시작"
+      ],
+      "origin_date": "2027-01-01",
+      "default_done": false,
+      "link": { "label": "마케팅실 열기", "href": "../marketing/" }
+    },
+    {
+      "id": "nice-loan-check",
+      "title": "[NICE지키미] 12/31 17:31 대출정보 변경 알림 확인",
+      "category": "security",
+      "priority": "now",
+      "due": "2027-01-01",
+      "why": "12/31 17:31 [NICE지키미] 대출정보 변경 알림 메일이 왔다. 메일에는 변동 사실만 적혀 있으니, 본인이 아는 변동인지 한 번만 확인하면 된다.",
+      "steps": [
+        "네이버 메일에서 [NICE지키미] 12/31 17:31 메일 열기",
+        "변동 내역이 본인이 아는 대출·한도 변경인지 확인",
+        "모르는 변동이면 NICE지키미 앱·고객센터에서 바로 문의"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false
+    },
+    {
+      "id": "pos-v2820-check",
+      "title": "포스 PC 주문수집기 v2.8.20 화면 확인",
+      "category": "store",
+      "priority": "now",
+      "due": "2027-01-01",
+      "why": "12/31 저녁 v2.8.20이 자동 반영됐고 오류 0으로 가동 중이다. 최대화 창·로그 패널 확대·최신순 주문 표가 이대로 떴는지 아침에 한 번 보면 끝.",
+      "steps": [
+        "포스 PC 주문수집기 창이 항상 최대화(전체 화면)로 떴는지 확인",
+        "「로그」 패널이 9줄·9pt로 넓어지고 최신 글이 맨 위에 오는지 확인",
+        "주문 표가 최신 주문부터 위로 정렬되는지 확인",
+        "이상이 있으면 화면 사진 한 장만 채팅에 보내기"
+      ],
+      "origin_date": "2027-01-01",
+      "default_done": false
+    },
+    {
+      "id": "security-delete-files",
+      "title": "평문 토큰·메모 파일 2건 삭제",
+      "category": "security",
+      "priority": "now",
+      "due": "시간 될 때",
+      "why": "Google 드라이브 루트의 「새 텍스트 문서.txt」에 평문 토큰이, 네이버 내게쓴메일함 「이거다」 메일에 토큰 메모가 남아 있다. 둘 다 지우면 보안 정리가 끝난다.",
+      "steps": [
+        "Google 드라이브 루트 → 「새 텍스트 문서.txt」 삭제(휴지통으로)",
+        "네이버 메일 → 내게쓴메일함 → 「이거다」 메일 삭제",
+        "지우고 나서 채팅에 「지웠어」 한 줄"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false
+    },
+    {
+      "id": "pwa-home-add",
+      "title": "폰 홈 화면에 앱 4개 추가 + 토큰 1회 입력",
+      "category": "setup",
+      "priority": "soon",
+      "due": "시간 될 때",
+      "why": "종합상황실·마케팅실·모의투자·할 일·자동화를 폰 홈 화면에 꺼내 두면 앱처럼 바로 열린다. 종합상황실에 토큰을 한 번 넣으면 마케팅실은 자동 공유돼서 다시 넣지 않아도 된다.",
+      "steps": [
+        "폰 Chrome에서 종합상황실(../)·마케팅실(../marketing/)·모의투자(../trading/)·할 일·자동화(./) 열기",
+        "각 화면에서 Chrome 메뉴 → 「홈 화면에 추가」",
+        "종합상황실 첫 화면에 토큰 1회 입력 (마케팅실은 자동 공유)",
+        "홈 화면 아이콘 4개 확인 — 빨강 · 보라 · 파랑 · 청록(할 일·자동화)"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false,
+      "link": { "label": "종합상황실 열기", "href": "../" }
+    },
+    {
+      "id": "trading-telegram-bot",
+      "title": "모의투자 전용 새 텔레그램 봇 만들기 (가게 봇과 분리)",
+      "category": "trading",
+      "priority": "soon",
+      "due": "2027-01-04 09:45 전",
+      "why": "모의투자 신호는 가게 봇과 분리된 새 봇으로 받기로 했다. 주문은 KB M-able 1탭 주문이라 봇은 신호·알림만 보낸다.",
+      "steps": [
+        "텔레그램 @BotFather → /newbot 으로 모의투자 전용 봇 생성",
+        "봇 토큰은 채팅에 붙여넣지 말고 보안 입력 카드로 연결",
+        "새 봇에서 /start 누른 뒤 채팅 ID 연결 확인"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false,
+      "link": { "label": "모의투자 열기", "href": "../trading/" }
+    },
+    {
+      "id": "trading-kb-mable",
+      "title": "KB M-able 상시모의투자 관심종목 + HTS ID 확인",
+      "category": "trading",
+      "priority": "soon",
+      "due": "2027-01-04 09:45 전",
+      "why": "2027-01-04(월) 09:45 파생 정규장 개장 전에 미니코스피200·MNQ 관심종목을 넣고 HTS ID를 확인해 두면, 개장 때 바로 1탭 주문할 수 있다.",
+      "steps": [
+        "KB M-able → 상시모의투자 관심종목에 「미니코스피200」·「MNQ」 추가",
+        "HTS ID 확인: M-able → 고객센터 → ID/계좌/비밀번호 → ID관리",
+        "1/4 09:45 개장 뒤 신호 확인 + M-able 1탭 주문"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false,
+      "link": { "label": "모의투자 열기", "href": "../trading/" }
+    },
+    {
+      "id": "purchase-ledger-reflect",
+      "title": "사입·지출 3일치 장부 반영 여부 결정",
+      "category": "store",
+      "priority": "soon",
+      "due": "확인 필요",
+      "why": "12/29(411,242원) · 12/30(548,870원) · 12/31(식봄 245,998원 + 스티커 65,400원) 결제가 아직 장부에 안 들어갔다. 반영할지만 한 번 정해 주면 된다.",
+      "steps": [
+        "내역 확인: 12/29 411,242원 · 12/30 548,870원 · 12/31 식봄 245,998원 + 스티커 65,400원",
+        "장부 반영 여부를 채팅으로 결정 (「반영해」 또는 「보류」)",
+        "반영하면 항목·카테고리까지 자동 기록"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false
+    },
+    {
+      "id": "recipe-missing-12",
+      "title": "메뉴 원가율 레시피 — 미입력 12개 재료 + 다른 메뉴 사진",
+      "category": "store",
+      "priority": "later",
+      "due": "여유 시",
+      "why": "지금 원가율은 임시 34%다. 빠진 재료 12개와 다른 메뉴 레시피 사진을 넣으면 실측 원가율로 바뀐다.",
+      "steps": [
+        "메뉴 원가율 레시피 앱에서 미입력 재료 12개 확인",
+        "빠진 재료의 단가·수율 입력",
+        "다른 메뉴 레시피 사진을 찍어 전달 (임시 34% → 실측값 교체)"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false,
+      "link": { "label": "원가율 레시피 열기", "href": "../cost/" }
+    },
+    {
+      "id": "pos-basic-info-sync",
+      "title": "포스 「기초정보수신」 클릭 후 주방 빌지 정상 출력 확인",
+      "category": "store",
+      "priority": "later",
+      "due": "여유 시",
+      "why": "주방 빌지에서 단품·사이즈업 「안함」 해제분이 잘 찍히는지, 포스 메인에서 기초정보수신을 한 번 누르고 확인하면 된다.",
+      "steps": [
+        "이지포스 포스 메인 화면에서 「기초정보수신」 클릭",
+        "주방 빌지가 단품·사이즈업 해제분까지 정상 출력되는지 확인"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false
+    },
+    {
+      "id": "settlement-other-3apps",
+      "title": "요기요·땡겨요·가게배달 3곳 실정산서 공유",
+      "category": "store",
+      "priority": "later",
+      "due": "정산서 나올 때",
+      "why": "배민·쿠팡은 실정산서로 0원 오차 공식을 확정했다. 나머지 3곳은 실제 수수료·배달대행비를 한 번만 확인하면 4사 전체 자동 검산이 완성된다.",
+      "steps": [
+        "요기요·땡겨요·가게배달 정산서(또는 정산 내역 화면) 캡처·파일 공유",
+        "실제 수수료·배달대행비 항목 확인",
+        "공식 확정 후 자동 정산 검산에 반영"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false
+    },
+    {
+      "id": "order-27vvm1-laptop",
+      "title": "27VVM1 확인필요 건 · 노트북 OS · 리뷰 자동 답글 앱 선택",
+      "category": "setup",
+      "priority": "later",
+      "due": "여유 시",
+      "why": "남아 있는 확인 3건. 하나씩 답만 주면 된다.",
+      "steps": [
+        "27VVM1 주문의 「확인필요: miss」 건 확인",
+        "노트북 OS가 Windows인지 macOS인지 회신",
+        "리뷰 자동 답글 앱 4종(장부대장·낼룸·리뷰꽉·리프리) 중 하나 고르기"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false
+    },
+    {
+      "id": "baemin-click-step-test",
+      "title": "배민 「우리가게클릭」 평균 클릭단가 체크 (1/5 · 1/14)",
+      "category": "marketing",
+      "priority": "later",
+      "due": "2027-01-05 / 2027-01-14",
+      "why": "1/5에 평균 클릭단가를 보고 400원↓이면 유지, 480원↑이면 단가를 조정한다. 1/14 14:30 2주 성과점검 예약 알림이 자동으로 온다.",
+      "steps": [
+        "1/5 배민 「우리가게클릭」 평균 클릭단가 확인",
+        "400원↓ 유지 / 480원↑ 단가 조정",
+        "1/14 14:30 2주 성과점검 알림 확인"
+      ],
+      "origin_date": "2026-12-31",
+      "default_done": false,
+      "link": { "label": "마케팅실 열기", "href": "../marketing/" }
+    },
+    {
+      "id": "baemin-15-done",
+      "title": "배민 한그릇할인 15% 교체 완료",
+      "category": "marketing",
+      "priority": "later",
+      "due": "2026-12-31 완료",
+      "why": "12/31 저녁 6개 메뉴를 15%로 교체 완료. 첫 반응 주문(16:20 S33Z)까지 확인했다.",
+      "steps": [],
+      "origin_date": "2026-12-31",
+      "default_done": true
+    },
+    {
+      "id": "marketing-v104",
+      "title": "마케팅실 v1.0.4 배포 (실시간 · 영업시간 DB)",
+      "category": "marketing",
+      "priority": "later",
+      "due": "2026-12-31 완료",
+      "why": "단축·휴무가 자동 반영되고 토큰이 자동 공유된다. 사용량 0원.",
+      "steps": [],
+      "origin_date": "2026-12-31",
+      "default_done": true,
+      "link": { "label": "마케팅실 열기", "href": "../marketing/" }
+    },
+    {
+      "id": "collector-v2820",
+      "title": "주문수집기 v2.8.20 자동 반영 확인",
+      "category": "store",
+      "priority": "later",
+      "due": "2026-12-31 완료",
+      "why": "18:14 정상 가동 확인 · 오류 0. 최대화 창 · 로그 패널 확대 · 주문 표 최신순.",
+      "steps": [],
+      "origin_date": "2026-12-31",
+      "default_done": true
+    },
+    {
+      "id": "autofix-permission",
+      "title": "오류 자동감시 + 무승인 자동수정 권한 ON",
+      "category": "setup",
+      "priority": "later",
+      "due": "2026-12-31 완료",
+      "why": "오류 감지 → 백업 → 수정 → 테스트 → 배포 → 검증까지 자동으로 하고 결과만 보고한다.",
+      "steps": [],
+      "origin_date": "2026-12-31",
+      "default_done": true
+    }
+  ],
+  "automations": [
+    {
+      "id": "auto-collector",
+      "status": "active",
+      "title": "주문수집기 v2.8.20",
+      "desc": "배달 4사 6포트 + 이지포스 홀 실시간 수집 · 자동 업데이트"
+    },
+    {
+      "id": "auto-error-fix",
+      "status": "active",
+      "title": "5분 무료 오류 자동감시 + 무승인 자동 수정",
+      "desc": "오류 감지 → 백업 → 수정 → 테스트 → 배포 → 검증까지 자동"
+    },
+    {
+      "id": "auto-marketing",
+      "status": "active",
+      "title": "마케팅실 v1.0.4 실시간 · 영업시간 DB",
+      "desc": "토큰 자동 공유 · 10:00~17:30 등 단축/휴무 자동 반영 · 0원",
+      "link": { "label": "마케팅실 열기", "href": "../marketing/" }
+    },
+    {
+      "id": "auto-dashboard",
+      "status": "active",
+      "title": "종합상황실 PWA",
+      "desc": "Google Apps Script 무료 브리지로 15초 자동 갱신",
+      "link": { "label": "종합상황실 열기", "href": "../" }
+    },
+    {
+      "id": "auto-promo-review",
+      "status": "active",
+      "title": "배민·쿠팡 광고 2주 성과점검 예약",
+      "desc": "2027-01-14 14:30 자동 알림"
+    },
+    {
+      "id": "auto-paper-engine",
+      "status": "active",
+      "title": "모의투자 KB 신호 엔진",
+      "desc": "공개 시세 검증 · 리스크 가드 · 1/4 개장 대기",
+      "link": { "label": "모의투자 열기", "href": "../trading/" }
+    },
+    {
+      "id": "cand-daily-close-report",
+      "status": "candidate",
+      "title": "마감 매출·사입 텔레그램 일일 자동 리포트",
+      "desc": "영업 종료 후 하루 총매출·홀/배달·할인·메일 지출 자동 요약"
+    },
+    {
+      "id": "cand-receipt-ledger",
+      "status": "candidate",
+      "title": "식봄·네이버페이 사입 영수증 자동 장부 반영",
+      "desc": "결제 메일 감지 → 카테고리 분류 → 장부 자동 기록 제안"
+    },
+    {
+      "id": "cand-review-auto-reply",
+      "status": "candidate",
+      "title": "배달앱 리뷰 자동 답글 연동",
+      "desc": "4종 비교 완료 — 앱 선택 시 자동 답글 파이프라인 연결"
+    },
+    {
+      "id": "cand-settlement-reconcile",
+      "status": "candidate",
+      "title": "요기요·땡겨요·가게배달 정산 자동 검산",
+      "desc": "실정산서 1회 확인 후 4사 전체 0원 오차 자동 계산"
+    },
+    {
+      "id": "cand-promo-change-watch",
+      "status": "candidate",
+      "title": "배민·쿠팡 지원금/광고 조건 변동 감지",
+      "desc": "공지·프로모션 연장/축소 조기 알림"
+    },
+    {
+      "id": "cand-trade-journal",
+      "status": "candidate",
+      "title": "모의투자 체결·손익 자동 일일 복기",
+      "desc": "체결 기록(kb_fills.jsonl)이 쌓이면 PF·MDD·규칙위반 자동 채점"
+    },
+    {
+      "id": "cand-restock-timing",
+      "status": "candidate",
+      "title": "매장 식자재·소모품 재발주 타이밍 알림",
+      "desc": "사입 주기 분석 → 식봄 최저가·쿠폰 조합 결제 직전 준비"
+    }
+  ]
+}
