@@ -445,9 +445,9 @@ button, input, select { font: inherit; }
         <div class="hint">
           · 배민 알뜰: 중개 7.8% · PG 3%(카드 2%) · 배달비 3,300원 · VAT 10%(버림)<br>
           · 배민 가게: 중개 6.8% · PG 3% · 대행비 3,000원 · VAT 10%<br>
-          · 쿠팡이츠: 중개 = 주문금액(할인 전) 7.8% · PG = (주문금액−할인) 3% · 배달비 3,300원 · 첫주문 광고 10%(VAT 별도 · 건별 1탭) · VAT 10%(사사오입, Math.round)<br>
+          · 쿠팡이츠: 중개 = 주문금액(할인 전) 7.8% · PG = (주문금액−할인) 3% · 배달비 3,300원 · 광고 = 2027-01-01부터 전체 주문 5% / 그 전은 첫주문 고객 10%(VAT 별도 · 건별 1탭) · VAT 10%(사사오입, Math.round)<br>
           · 요기요 12.5%+PG 3%+대행 3,000원 · 땡겨요 2%+대행 3,000원 · 홀 카드 1.5% (정산서·약정 확인 전 임시값)<br>
-          · <b>쿠팡이츠 정산의 매장부담 할인 여부는 정산명세서 확인 전 추정치예요.</b> (정산명세서 4건 실측 0원 일치 · 첫주문 광고 10%는 건별 내역에서 1탭으로 켜고 끄기)
+          · <b>쿠팡이츠 정산 공식은 정산명세서 13건(12/31) 실측 0원 일치예요.</b> 단 고객용 영수증에 쿠팡부담/상점부담 할인 구분 표기가 없어, 쿠팡(플랫폼)부담 할인이 섞인 주문은 할인이 과대 차감될 수 있어요(12/31 13건 중 2건: 0A1M2Y 1,000원 · 2C5UAE 2,000원). 광고는 2027-01-01부터 전체 5% 자동 ON, 그 전은 첫주문 10% 건별 1탭.
         </div>
       </details>
       <p class="card-sub">화면이 켜져 있을 때만 15초마다 자동으로 갱신해요. 토큰과 API 주소는 이 기기 브라우저에만 저장되고, 어디에도 표시·기록되지 않습니다.</p>
@@ -488,9 +488,13 @@ const CHANNELS = {
 const CH_SHORT = { baemin_od: '배민 알뜰', baemin_store: '배민 가게', baemin_pick: '배민 포장', coupang: '쿠팡이츠', yogiyo: '요기요', yogiyo_od: '요기 배달', ddangyo: '땡겨요', hall: '매장 홀', direct: '기타' };
 const CH_CARD_ORDER = ['baemin_od', 'baemin_store', 'coupang', 'yogiyo', 'ddangyo', 'hall'];
 const CH_ALL_ORDER = ['baemin_od', 'baemin_store', 'baemin_pick', 'coupang', 'yogiyo', 'yogiyo_od', 'ddangyo', 'hall', 'direct'];
-/* 쿠팡이츠 첫주문 고객 광고비 10%(VAT 별도) — 실측 확정(정산명세서 4건 0원 일치)이라 기본 ON
- * 단, 사용자가 건별 내역에서 1탭으로 언제든 켜고 끌 수 있고 선택은 localStorage 에 저장된다. */
-const DEFAULT_FIRST_AD_KEYS = ['27VVM1', 'CP-133205'];
+/* 쿠팡이츠 광고비(부가세 별도) — 주문일 자동 분기
+ *  · 주문일 <  '2027-01-01': 첫주문 고객 광고 10% (실측 정산서 12/30 27VVM1/CP-133205 + 12/31 6건이 기본 ON)
+ *  · 주문일 >= '2027-01-01': 전체 고객 광고 5% ON (2027-01-01 07:25 전환) — 모든 쿠팡 주문 기본 ON
+ * 어느 날짜든 사용자가 건별 내역에서 1탭으로 언제든 켜고 끌 수 있고 선택은 localStorage 에 저장된다. */
+const CP_ALL_AD_START_DATE = '2027-01-01';
+const CP_ALL_AD_PCT = 5;
+const DEFAULT_FIRST_AD_KEYS = ['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y'];
 const FIRST_AD_PCT = 10;
 const LEDGER_CH_MAP = { baemin: 'baemin_od', baemin_store: 'baemin_store', baemin_pick: 'baemin_pick', coupang: 'coupang', yogiyo: 'yogiyo', yogiyo_od: 'yogiyo_od', ddangyo: 'ddangyo', hall: 'hall', direct: 'direct', other: 'direct' };
 
@@ -1006,12 +1010,19 @@ function firstAdKey(o) {
   if (!o) return '';
   return String(o.no || o.dtKey || o.id || '').trim();
 }
+function isAllAdDate(o) {
+  return !!(o && o.date && String(o.date) >= CP_ALL_AD_START_DATE);
+}
+function coupangAdPctFor(o) {
+  return isAllAdDate(o) ? CP_ALL_AD_PCT : FIRST_AD_PCT;
+}
 function defaultFirstAdOn(o) {
   if (!o || o.ch !== 'coupang') return false;
+  if (isAllAdDate(o)) return true;   // 2027-01-01~ 전체 고객 광고 5% 기본 ON
   return DEFAULT_FIRST_AD_KEYS.indexOf(firstAdKey(o)) >= 0;
 }
 
-/* 정산 계산 — 미니앱 calcOrder() 의 수수료·실입금 부분과 100% 동일 (+ 쿠팡 첫주문 광고 10%) */
+/* 정산 계산 — 미니앱 calcOrder() 의 수수료·실입금 부분과 100% 동일 (+ 쿠팡 광고 10%/5% 날짜 분기) */
 function calcFee(o) {
   const ch = CHANNELS[o.ch] || CHANNELS.direct;
   const isCard = (o.payMethod || '') === 'card';
@@ -1048,7 +1059,7 @@ function summarize(calcs) {
 }
 
 /* 선택 날짜의 주문 목록 (배달 CSV + 홀)
- * firstAdResolver(o): 쿠팡 첫주문 광고 10% 적용 여부 (생략 시 DEFAULT_FIRST_AD_KEYS 기본값) */
+ * firstAdResolver(o): 쿠팡 광고 적용 여부 (생략 시 2027-01-01~ 전체 5% ON · 그 전 DEFAULT_FIRST_AD_KEYS) */
 function buildDay(all, date, firstAdResolver) {
   const deliv = (all.delivByDate[date] || []).slice();
   const hall = all.hall;
@@ -1091,7 +1102,7 @@ function buildDay(all, date, firstAdResolver) {
   const resolveFirstAd = (typeof firstAdResolver === 'function') ? firstAdResolver : defaultFirstAdOn;
   orders.forEach((o) => {
     o.adPct = 0; o.isFirstAd = false;
-    if (o.ch === 'coupang' && resolveFirstAd(o)) { o.adPct = FIRST_AD_PCT; o.isFirstAd = true; }
+    if (o.ch === 'coupang' && resolveFirstAd(o)) { o.adPct = coupangAdPctFor(o); o.isFirstAd = true; }
   });
   const calcs = orders.map((o) => ({ o: o, c: calcFee(o) }));
   const sorted = calcs.slice().sort((a, b) => {
@@ -1368,7 +1379,7 @@ function getDay() {
   return state.dayCache[state.date];
 }
 
-/* 쿠팡 첫주문 광고 10% 적용 여부 (주문키별 localStorage 저장 · 미저장 주문은 DEFAULT_FIRST_AD_KEYS 기본값) */
+/* 쿠팡 광고 적용 여부 (주문키별 localStorage 저장 · 미저장 주문은 날짜별 기본값: 2027-01-01~ 전체 5% ON, 그 전 첫주문 10%) */
 function isFirstAdOn(o) {
   if (!o || o.ch !== 'coupang') return false;
   const k = firstAdKey(o);
@@ -1390,7 +1401,8 @@ function toggleFirstAd(key) {
   renderOrders();
   renderCaption();
   renderStatusAndFooter();
-  toast('첫주문 10% 광고비 ' + (state.firstAdMap[key] ? '적용' : '해제') + ' · 합계를 다시 계산했어요');
+  const lab = (o && isAllAdDate(o)) ? '전체 5%' : '첫주문 10%';
+  toast(lab + ' 광고비 ' + (state.firstAdMap[key] ? '적용' : '해제') + ' · 합계를 다시 계산했어요');
 }
 
 /* ---------- 렌더링 ---------- */
@@ -1495,6 +1507,7 @@ function renderHome() {
   });
   const ids = CH_CARD_ORDER.slice();
   CH_ALL_ORDER.forEach((id) => { if (groups[id] && ids.indexOf(id) < 0) ids.push(id); });
+  const cpAllMode = String(day.date || '') >= CP_ALL_AD_START_DATE;
   $('channelList').innerHTML = ids.map((id) => {
     const g = groups[id] || { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0 };
     const deduct = g.disc + g.fee;
@@ -1505,8 +1518,8 @@ function renderHome() {
       return '<div class="ch-row cp"><div class="ch-l"><span class="name">' + esc(CH_SHORT[id]) + '</span><span class="cnt">' + g.orders + '건</span></div>' +
         '<div class="right"><div class="amt' + (g.gross ? '' : ' zero') + '">주문금액(매장용) ' + won(g.gross) + '</div>' +
         '<div class="sub">고객용 실결제(배달비 제외) ' + won(g.paid) + '</div>' +
-        '<div class="' + subCls + '">할인 -' + won(g.disc) + (g.ad > 0 ? (' · 첫주문 광고 -' + won(g.ad)) : '') + (deduct ? (' · 차감 -' + won(deduct)) : '') + '</div></div>' +
-        '<div class="ch-note-cp">첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택</div></div>';
+        '<div class="' + subCls + '">할인 -' + won(g.disc) + (g.ad > 0 ? ((cpAllMode ? ' · 전체 광고 -' : ' · 첫주문 광고 -') + won(g.ad)) : '') + (deduct ? (' · 차감 -' + won(deduct)) : '') + '</div></div>' +
+        '<div class="ch-note-cp">' + (cpAllMode ? '전체 광고 5%(부가세 별도) · 기본 ON · 건별 내역에서 1탭 해제' : '첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택') + '</div></div>';
     }
     const showPaid = g.paid !== g.gross;
     return '<div class="ch-row"><div class="ch-l"><span class="name">' + esc(CH_SHORT[id] || id) + '</span><span class="cnt">' + g.orders + '건</span></div>' +
@@ -1547,7 +1560,7 @@ function renderCaption() {
   }
   const dCount = day.calcs.filter((x) => x.o.ch !== 'hall').length;
   parts.push(dCount > 0 ? ('배달 드라이브 exports CSV ' + dCount + '건') : '배달 exports 0건');
-  if (day.calcs.some((x) => x.o.ch === 'coupang')) parts.push('쿠팡 첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택');
+  if (day.calcs.some((x) => x.o.ch === 'coupang')) parts.push(String(day.date || '') >= CP_ALL_AD_START_DATE ? '쿠팡 전체 광고 5%(부가세 별도) · 기본 ON · 건별 내역에서 1탭 해제' : '쿠팡 첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택');
   if (state.conn === 'ok') parts.push('연동: Apps Script 실시간 직통');
   else if (state.conn === 'retrying') parts.push('연결 재시도 중');
   if (state.fingerprint && all.fileCount > 0) parts.push('CSV 파일 ' + all.fileCount + '개');
@@ -1585,9 +1598,10 @@ function orderRowHTML(x) {
   if (c.broker > 0) rows.push('<div class="r-row sub neg"><span class="lbl">중개이용료 (' + ch.brokerPct + '%' + (ch.brokerRound === 'round' ? '·반올림' : '') + ')</span><span class="val">-' + won(c.broker) + '</span></div>');
   if (c.pg > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (o.ch === 'hall' ? '홀 카드수수료' : '결제·카드 수수료') + ' (' + c.pgPctUsed + '%)</span><span class="val">-' + won(c.pg) + '</span></div>');
   if (c.dlv > 0) rows.push('<div class="r-row sub neg"><span class="lbl">플랫폼 배달비(배달팁)</span><span class="val">-' + won(c.dlv) + '</span></div>');
-  if (c.ad > 0) rows.push('<div class="r-row sub neg"><span class="lbl">첫주문 광고비 (' + c.adPct + '% · VAT 별도)</span><span class="val">-' + won(c.ad) + '</span></div>');
+  const cpAllMode = o.ch === 'coupang' && isAllAdDate(o);
+  if (c.ad > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (o.ch === 'coupang' ? (cpAllMode ? '전체 광고비' : '첫주문 광고비') : '광고비') + ' (' + c.adPct + '% · VAT 별도)</span><span class="val">-' + won(c.ad) + '</span></div>');
   if (c.vat > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (c.ad > 0 ? '수수료·광고 부가세' : '수수료 부가세') + ' (' + ch.vatPct + '%' + (ch.vatRound === 'floor' ? '·버림' : '') + ')</span><span class="val">-' + won(c.vat) + '</span></div>');
-  if (o.ch === 'coupang' && !o.isFirstAd) rows.push('<div class="r-row sub"><span class="lbl">첫주문 고객 광고 10%(VAT 별도)</span><span class="val">미적용</span></div>');
+  if (o.ch === 'coupang' && !o.isFirstAd) rows.push('<div class="r-row sub"><span class="lbl">' + (cpAllMode ? '전체 광고 5%(VAT 별도)' : '첫주문 고객 광고 10%(VAT 별도)') + '</span><span class="val">' + (cpAllMode ? '예외 OFF' : '미적용') + '</span></div>');
   rows.push('<div class="r-row"><span class="lbl">입금 예정</span><span class="val">' + won(c.payout) + '</span></div>');
   if (c.agency > 0) rows.push('<div class="r-row sub neg"><span class="lbl">배달대행비 (추정)</span><span class="val">-' + won(c.agency) + '</span></div>');
   rows.push('<div class="r-row total pos"><span class="lbl">실입금 추정</span><span class="val">' + won(c.net) + '</span></div>');
@@ -1602,7 +1616,7 @@ function orderRowHTML(x) {
   const detailHtml = (o.detail && o.detail !== o.rawItems) ? ('<div class="order-detail-raw">주문 상세: ' + esc(o.detail) + '</div>') : '';
   const checkHtml = (o.check && o.check !== 'OK') ? ('<div class="order-check">검증: ' + esc(o.check) + '</div>') : '';
   const adRow = (o.ch === 'coupang') ? ('<div class="ad-row">' +
-    '<button type="button" class="ad-toggle' + (o.isFirstAd ? ' on' : '') + '" data-adfirst="' + esc(firstAdKey(o)) + '" aria-pressed="' + (o.isFirstAd ? 'true' : 'false') + '">첫주문 10%</button>' +
+    '<button type="button" class="ad-toggle' + (o.isFirstAd ? ' on' : '') + '" data-adfirst="' + esc(firstAdKey(o)) + '" aria-pressed="' + (o.isFirstAd ? 'true' : 'false') + '">' + (cpAllMode ? '전체 5%' : '첫주문 10%') + '</button>' +
     (o.isFirstAd ? ('<span class="ad-amt">광고비 -' + won(c.ad) + ' · VAT 별도</span>') : '<span class="ad-amt muted">광고비 0원</span>') +
     '</div>') : '';
 
@@ -1706,7 +1720,7 @@ function renderOrders() {
       });
     })(toggles[i]);
   }
-  // 쿠팡 첫주문 광고 10% 1탭 토글
+  // 쿠팡 광고(2027-01-01~ 전체 5% · 그 전 첫주문 10%) 1탭 토글
   const adBtns = listEl.querySelectorAll('[data-adfirst]');
   for (let i = 0; i < adBtns.length; i++) {
     (function (btn) {
