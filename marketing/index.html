@@ -1113,6 +1113,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       info.open = ov.shortDays[date].open; info.close = ov.shortDays[date].close;
       return info;
     }
+    var tov = Array.isArray(sch.temporary_overrides) ? sch.temporary_overrides.find(function(x){ return x && x.date === date; }) : null;
+    if (tov){
+      if (tov.closed){ info.closed = true; info.reason = 'temp'; return info; }
+      if (tov.open && tov.close){
+        info.business = true; info.shortDay = true; info.reason = 'short';
+        info.open = tov.open; info.close = tov.close;
+        return info;
+      }
+    }
     var base = (sch.hours && sch.hours[dow]) ? sch.hours[dow] : SCHEDULE_DEFAULT.hours[dow];
     if (base.closed || (sch.regular_closed_days || []).indexOf(dow) >= 0){ info.closed = true; info.reason = 'regular'; return info; }
     info.business = true; info.open = base.open; info.close = base.close;

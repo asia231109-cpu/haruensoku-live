@@ -11,7 +11,7 @@
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제
  *    → 페이지의 controllerchange 핸들러가 안전 가드(1회) 후 자동 리로드.
  */
-const SW_VERSION = 'haruensoku-marketing-1.0.3';
+const SW_VERSION = 'haruensoku-marketing-1.0.4';
 const CACHE_PREFIX = 'haruensoku-marketing-';
 const CACHE_NAME = SW_VERSION;
 const SCOPE_URL = new URL('./', self.location.href).href;
