@@ -258,6 +258,21 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
 .north-star .ns-p{margin:6px 0 0; font-size:11.5px; line-height:1.6; color:#f5f3ff}
 .north-star .ns-p b{color:#fff}
 .north-star .ns-p code{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28)}
+/* ---- 실시간 오늘 현황 (자동 갱신) 카드 ---- */
+.card-h.live{background:#eefbf3}
+.lv-state{font-weight:900}
+.lv-state.ok{background:var(--okbg); color:var(--ok); border-color:#b7e4c7}
+.lv-state.wait{background:var(--warnbg); color:var(--warn); border-color:var(--warnline)}
+.lv-state.retry{background:var(--badbg); color:var(--bad); border-color:#f6bcbc}
+.lv-state.idle{background:var(--purple-bg); color:var(--purple-d)}
+.live-meta{margin:0 0 8px; font-size:11px; color:var(--muted); line-height:1.55}
+.live-guide{background:var(--warnbg); border:1px solid var(--warnline); border-radius:12px; padding:10px 11px; margin-bottom:8px; font-size:11.5px; color:#7c4a03; line-height:1.6}
+.live-guide b{color:#7c4a03}
+.live-guide .note{color:#7c4a03; margin:4px 0 8px}
+.live-link{display:inline-block; text-decoration:none; background:#fff; margin:2px 0 2px}
+.lv-channels{display:flex; flex-direction:column; gap:7px; margin-top:2px}
+.lv-hg-codes{font-size:11px; color:var(--muted); line-height:1.6; margin-top:4px; word-break:break-word}
+
 .plan-day{display:inline-block; font-size:10px; font-weight:900; background:rgba(124,58,237,.12); color:var(--purple-d); border-radius:6px; padding:1px 6px; margin-right:4px}
 </style>
 </head>
@@ -269,7 +284,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
 <div class="wrap">
   <header class="head">
     <h1>하루엔소쿠 부평역점 마케팅실</h1>
-    <p class="sub">쿠팡·배민 광고 실측 기준선 → <b>2026-12-31 최종 확정 세팅</b> → <b>1/14 전·후 비교</b>까지 한 화면에서. 한그릇 마진 계산기 · 부평역 경쟁 · 4대 앱 전략 · 실행 체크리스트. 피클 사용량 0원(GitHub Pages 정적 앱).</p>
+    <p class="sub">쿠팡·배민 광고 실측 기준선 → <b>2026-12-31 최종 확정 세팅</b> → <b>1/14 전·후 비교</b>까지 한 화면에서. 한그릇 마진 계산기 · 부평역 경쟁 · 4대 앱 전략 · 실행 체크리스트. 피클 사용량 0원(GitHub Pages + Apps Script 무료 직통 브리지 · 열면 자동 최신화).</p>
     <p class="sub-updated">🕒 <b>최종 업데이트: 2026-12-31 (목) 오후</b> · 12/30 배민 31건 전수 분리 · 11월 ‘광고 0원 14일 = 휴무’ 정정 · 배민 한그릇 15% · 쿠팡 신규 10% 꺼짐/전고객 5% 확정 반영</p>
   </header>
 
@@ -288,6 +303,37 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
   <!-- ===================== 탭 1: 현황 · 비교 ===================== -->
   <section id="panel-status" class="panel" role="tabpanel" aria-labelledby="tab-status">
     <p class="sec-lead">2026-12-31 기준 실측 숫자만 담았어요. 임시·가정은 <span class="tag-est">임시</span> <span class="tag-asm">가정</span> 배지로 표시합니다.</p>
+
+    <!-- 실시간 오늘 현황 (Apps Script 무료 직통 브리지 · 자동 갱신) -->
+    <article class="card" id="live-card">
+      <div class="card-h live">
+        <h2>🟢 실시간 오늘 현황 (자동 갱신)</h2>
+        <span class="pill lv-state idle" id="live-badge">연결 준비 중</span>
+      </div>
+      <div class="card-b">
+        <p class="live-meta" id="live-meta">종합상황실과 같은 무료 직통 브리지(Apps Script)로 오늘 주문을 자동으로 불러와요.</p>
+        <div class="live-guide" id="live-guide" hidden>
+          <b>지금은 ‘토큰 대기’ 상태예요.</b>
+          이 마케팅실은 <b>종합상황실(📊)에 한 번 넣어 둔 토큰을 같은 브라우저 저장소에서 읽기만</b> 해서 자동으로 연결돼요. 여기서 따로 입력할 필요 없어요.
+          <p class="note" id="live-guide-detail">연결하면 이 화면은 자동으로 켜져요. (아래 기준선·계산기·전략은 토큰 없이도 그대로 동작해요.)</p>
+          <a class="btn live-link" href="../">📊 종합상황실 열어서 1회 연결</a>
+        </div>
+        <div id="live-body" hidden>
+          <div class="kpi-grid">
+            <div class="kpi"><span>오늘 주문 건수</span><b id="lv-orders">—</b><small id="lv-orders-sub"></small></div>
+            <div class="kpi"><span>오늘 매출</span><b id="lv-sales">—</b><small id="lv-sales-sub"></small></div>
+            <div class="kpi"><span>평균객단가</span><b id="lv-aov">—</b><small id="lv-aov-sub"></small></div>
+            <div class="kpi good"><span>배민 한그릇</span><b id="lv-hg">—</b><small id="lv-hg-sub"></small></div>
+          </div>
+          <h3 class="sub-h">📊 채널별 오늘 실적 (자동 집계)</h3>
+          <div class="lv-channels" id="lv-channels"></div>
+          <p class="note" id="lv-cmp"></p>
+          <p class="note" id="lv-hg-note"></p>
+          <p class="note lv-hg-codes" id="lv-hg-codes"></p>
+        </div>
+        <p class="note" id="lv-limit">🔎 <b>자동 vs 캡처</b> — 주문·매출·평균객단가·채널 비중·한그릇 건수는 전부 실시간 자동이에요. 배민·쿠팡 <b>광고비·노출수·클릭수</b>는 약관상 자동 조회가 불가해 캡처로만 갱신해요(1/14 트래커 입력).</p>
+      </div>
+    </article>
 
     <!-- North Star: 진짜 목표 -->
     <article class="card" id="north-star">
@@ -762,7 +808,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
     <a href="../trading/">📈 모의투자</a>
     <a href="../preview/">👀 미리보기 허브</a>
   </div>
-  <p class="foot-note">하루엔소쿠 부평역점 내부용 마케팅실 · 최종 업데이트 2026-12-31 · 실측(2026-12-30/31 기준)과 임시·가정을 구분 표기 · 개인정보·비밀값 없음 · 피클 사용량 0원(GitHub Pages 정적 파일)</p>
+  <p class="foot-note">하루엔소쿠 부평역점 내부용 마케팅실 · 최종 업데이트 2026-12-31 · 실측(2026-12-30/31 기준)과 임시·가정을 구분 표기 · 개인정보·비밀값 없음 · 피클 사용량 0원 · 열면 자동 최신화 · 실시간 주문 자동 연동</p>
 </div>
 
 <script>
@@ -1439,6 +1485,617 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
     if (rst) rst.addEventListener('click', function(){ resetChecks(); });
   }
 
+  /* =====================================================================
+   * 실시간 오늘 현황 — Google Apps Script 무료 직통 브리지(읽기 전용 · 피클 사용량 0원)
+   *  · 종합상황실(../index.html)과 100% 같은 규격:
+   *      GET <API>?token=<토큰>&mode=list|all&_t=<Date.now()>_<seq>   (cache:'no-store' · credentials:'omit')
+   *      응답 { ok:true, files:[{id,name,modifiedTime,size,content}], hall:{id,name,modifiedTime,size,data} }
+   *  · 토큰은 종합상황실이 저장해 둔 localStorage 'hs_pwa_token' 을 읽기만 한다(쓰기·삭제 절대 안 함).
+   *  · API 주소도 'hs_pwa_api_url' 이 있으면 읽기만 하고, 없으면 종합상황실과 같은 기본 주소를 쓴다.
+   * ===================================================================== */
+  var LIVE_TOKEN_KEY = 'hs_pwa_token';
+  var LIVE_API_KEY = 'hs_pwa_api_url';
+  var LIVE_API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyUpmKUB1PI9z4ABCTkXS71iZ_fuYEqDWVXPUo3Nfe_uRJRd1FV1g0CVDjjjY4VL7vOkg/exec';
+  var LIVE_POLL_MS = 15000;
+  var LIVE_TIMEOUT_MS = 15000;
+  var LIVE_LOCK_MS = 25000;
+  var LIVE_WAKE_DEBOUNCE_MS = 1200;
+  var LIVE_FORCE_FULL_MS = 60000;
+  /* 한그릇 판정: 배민배달(알뜰·한집) 주문 중 할인 1,700~3,000원(2,000원 일반 통합할인 제외, 100원 단위)
+   *  15% 확정(12/31~) 1,700 · 1,900 · 2,100 · 2,500  /  20% 이전(12/30까지) 2,200 · 2,500 · 2,700 · 2,900 */
+  var LIVE_HG_MIN = 1700;
+  var LIVE_HG_MAX = 3000;
+  var LIVE_HG_NORMAL = 2000;
+  /* 12/30 실측 기준선 — 상단 '4대 앱 일매출 스냅샷'·'배민 31건' 카드와 동일 */
+  var LIVE_BASE_1230 = { baemin: 31, baeminSales: 689500, hanggeureut: 11, coupang: 17, coupangSales: 398200, hall: 17, hallSales: 318700, yogiyo: 4, total: 69 };
+  var LEDGER_CH_MAP_LV = { baemin: 'baemin_od', baemin_store: 'baemin_store', baemin_pick: 'baemin_pick', coupang: 'coupang', yogiyo: 'yogiyo', yogiyo_od: 'yogiyo_od', ddangyo: 'ddangyo', hall: 'hall', direct: 'direct', other: 'direct' };
+
+  /* ---------- 유틸 (종합상황실 HS_CORE 와 동일 규칙) ---------- */
+  function lvCleanStr(v, max){
+    var s = String(v === null || v === undefined ? '' : v)
+      .replace(/[\r\n\t]+/g, ' ').replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim();
+    return max ? s.slice(0, max) : s;
+  }
+  function lvInt(v){
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? Math.round(v) : null;
+    if (typeof v === 'boolean') return null;
+    var s = String(v).trim().replace(/[,\s원]/g, '');
+    if (s === '' || s === '-' || s === '—' || s === 'N/A' || s === 'null' || s === 'None') return null;
+    var neg = s.charAt(0) === '(' && s.charAt(s.length - 1) === ')';
+    s = s.replace(/^\(|\)$/g, '');
+    var n = Number(s);
+    if (!isFinite(n)) return null;
+    var r = Math.round(n);
+    return neg ? -Math.abs(r) : r;
+  }
+  function lvInt0(v){ var n = lvInt(v); return n === null ? 0 : n; }
+
+  /* ---------- CSV 파서 (따옴표·줄바꿈 안전 · 종합상황실과 동일) ---------- */
+  function lvParseCsvRows(text){
+    var src = String(text || '').replace(/^\uFEFF/, '');
+    var nl = src.indexOf('\n');
+    var first = nl >= 0 ? src.slice(0, nl) : src;
+    var delim = (first.split('\t').length > first.split(',').length) ? '\t' : ',';
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < src.length; i++){
+      var ch = src.charAt(i);
+      if (q){
+        if (ch === '"'){ if (src.charAt(i + 1) === '"'){ cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if (ch === '"'){ q = true; }
+      else if (ch === delim){ row.push(cur); cur = ''; }
+      else if (ch === '\n'){ row.push(cur); if (row.some(function(x){ return String(x).trim() !== ''; })) rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r'){ cur += ch; }
+    }
+    row.push(cur);
+    if (row.some(function(x){ return String(x).trim() !== ''; })) rows.push(row);
+    return rows;
+  }
+  var LV_COL_ALIASES = {
+    date: ['주문일시', '주문일', '날짜', '일시', '일자', 'datetime', 'date', 'orderdt', 'orderdate', 'orderedatetime'],
+    channel: ['채널', 'platform', '플랫폼', 'channel', '서비스', '주문채널'],
+    order_no: ['주문번호', 'orderno', 'ordernumber', '주문no', '영수증번호', '주문번호id'],
+    items: ['주문내역', 'items', '메뉴내역', '메뉴명'],
+    paid: ['결제금액', 'paid', 'paidamount', '총결제금액', '실결제금액', '결제금액총액'],
+    discount: ['할인', 'discount', '할인금액', 'discountamount'],
+    payout: ['실입금', 'payout', '정산액', '정산금액', 'payoutamount'],
+    order_amount: ['주문금액', 'orderamount', 'gross', '정가합계', '정가', '매출금액'],
+    tip: ['배달팁', 'tip', 'deliverytip', '팁'],
+    order_type: ['주문유형', 'ordertype', '배달유형'],
+    pay_method: ['결제방식', '결제수단', 'paymentmethod', 'paymethod'],
+    detail: ['메뉴상세', 'detail', 'itemsdetail', '옵션상세'],
+    check: ['검증', 'check', '검증결과'],
+    raw_file: ['원문파일', 'rawfile', 'sourcefile'],
+    tip_base: ['기본배달팁', 'basedeliverytip', 'deliveryfee', '배달비'],
+    tip_discount: ['배달팁할인', 'deliverytipdiscount', 'deliveryfeediscount', '배달비할인']
+  };
+  function lvNormH(s){ return String(s === null || s === undefined ? '' : s).replace(/[\s_\-()\[\]{}:/\.]/g, '').toLowerCase(); }
+  function lvMapColumns(headerRow){
+    var cells = (headerRow || []).map(lvNormH);
+    var col = {}, used = {}, keys = Object.keys(LV_COL_ALIASES);
+    keys.forEach(function(key){
+      var als = LV_COL_ALIASES[key].map(lvNormH);
+      for (var i = 0; i < cells.length; i++){
+        if (used[i] || !cells[i]) continue;
+        if (als.indexOf(cells[i]) >= 0){ col[key] = i; used[i] = true; break; }
+      }
+    });
+    keys.forEach(function(key){
+      if (Object.prototype.hasOwnProperty.call(col, key)) return;
+      var als = LV_COL_ALIASES[key].map(lvNormH).filter(function(a){ return a.length >= 3; });
+      for (var i = 0; i < cells.length; i++){
+        if (used[i] || !cells[i]) continue;
+        var hit = false;
+        for (var k = 0; k < als.length; k++){ if (cells[i].indexOf(als[k]) >= 0){ hit = true; break; } }
+        if (hit){ col[key] = i; used[i] = true; break; }
+      }
+    });
+    return col;
+  }
+  function lvClassifyChannel(text){
+    var t = String(text || '').replace(/\s+/g, '').toLowerCase();
+    if (!t) return 'other';
+    if (t.indexOf('yogiyo') >= 0) return (t.indexOf('od') >= 0 && t.indexOf('store') < 0) ? 'yogiyo_od' : 'yogiyo';
+    if (t.indexOf('coupang') >= 0) return 'coupang';
+    if (t.indexOf('ddangyo') >= 0 || t.indexOf('ddang') >= 0) return 'ddangyo';
+    if (t.indexOf('baemin') >= 0){
+      if (t.indexOf('pick') >= 0) return 'baemin_pick';
+      if (t.indexOf('store') >= 0) return 'baemin_store';
+      return 'baemin';
+    }
+    if (t === 'hall' || t === 'easypos' || t === 'pos') return 'hall';
+    if (t === 'direct' || t === 'other' || t === 'etc') return 'direct';
+    if (t.indexOf('요기') >= 0) return (t.indexOf('요기배달') >= 0 || t.indexOf('실속') >= 0) ? 'yogiyo_od' : 'yogiyo';
+    if (t.indexOf('쿠팡') >= 0) return 'coupang';
+    if (t.indexOf('땡겨') >= 0) return 'ddangyo';
+    if (['기타', '직접', '계좌', '현금', '자체'].some(function(k){ return t.indexOf(k) >= 0; })) return 'direct';
+    if (['홀', '이지', '포스', '매장', 'easypos'].some(function(k){ return t.indexOf(k) >= 0; })) return 'hall';
+    if (t.indexOf('포장') >= 0 || t.indexOf('픽업') >= 0) return 'baemin_pick';
+    if (['배민배달', '알뜰', '한집'].some(function(k){ return t.indexOf(k) >= 0; })) return 'baemin';
+    if (t.indexOf('가게배달') >= 0) return 'baemin_store';
+    if (t.indexOf('배민') >= 0) return 'baemin';
+    return 'other';
+  }
+  function lvParseOrdersCsv(text, fallbackName){
+    var rows = lvParseCsvRows(text).slice(0, 600);
+    if (!rows.length) return [];
+    var best = null;
+    for (var hi = 0; hi < Math.min(rows.length, 12); hi++){
+      var col0 = lvMapColumns(rows[hi]);
+      var score = Object.keys(col0).length;
+      var hasAmt = ('paid' in col0) || ('order_amount' in col0) || ('items' in col0);
+      var hasKey = ('date' in col0) || ('order_no' in col0);
+      if (hasAmt && hasKey && (!best || score > best.score)) best = { score: score, hi: hi, col: col0 };
+    }
+    if (!best) return [];
+    var col = best.col;
+    var fm = /(\d{4})[-_.]?(\d{2})[-_.]?(\d{2})/.exec(String(fallbackName || ''));
+    var fallbackDate = fm ? fm[1] + '-' + fm[2] + '-' + fm[3] : '';
+    var cell = function(r, key){ var i = col[key]; return (i === undefined || i >= r.length) ? '' : String(r[i]).trim(); };
+    var out = [];
+    for (var ri = best.hi + 1; ri < rows.length; ri++){
+      var r = rows[ri];
+      if (r.length < 2) continue;
+      var dtRaw = cell(r, 'date');
+      var dm = /(\d{4})[./-](\d{1,2})[./-](\d{1,2})/.exec(dtRaw);
+      var date = dm ? dm[1] + '-' + pad2(Number(dm[2])) + '-' + pad2(Number(dm[3])) : fallbackDate;
+      var tm = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(dtRaw);
+      var hh = tm ? Number(tm[1]) : 0;
+      if (tm && (dtRaw.indexOf('오후') >= 0 || dtRaw.toUpperCase().indexOf('PM') >= 0) && hh < 12) hh += 12;
+      var time = tm ? pad2(hh) + ':' + tm[2] : '';
+      var chRaw = cell(r, 'channel');
+      var ch = lvClassifyChannel(chRaw);
+      if (ch === 'other' && !chRaw){
+        var low = String(fallbackName || '').toLowerCase();
+        if (low.indexOf('coupang') === 0) ch = 'coupang';
+        else if (low.indexOf('yogiyo') === 0) ch = 'yogiyo';
+        else if (low.indexOf('ddangyo') === 0) ch = 'ddangyo';
+        else if (low.indexOf('baemin') === 0) ch = 'baemin';
+      }
+      var items = lvCleanStr(cell(r, 'items'), 240);
+      var detail = lvCleanStr(cell(r, 'detail'), 260);
+      var orderNo = lvCleanStr(cell(r, 'order_no'), 40);
+      var paidRaw = lvInt(cell(r, 'paid'));
+      var amountRaw = lvInt(cell(r, 'order_amount'));
+      var discRaw = lvInt(cell(r, 'discount'));
+      var discount = discRaw === null ? 0 : Math.abs(discRaw);
+      if (paidRaw === null && amountRaw === null) continue;
+      var paid = paidRaw === null ? Math.max(0, (amountRaw || 0) - discount) : paidRaw;
+      var orderAmount = amountRaw === null ? paid + discount : amountRaw;
+      var payout = lvInt(cell(r, 'payout'));
+      var tip = lvInt(cell(r, 'tip'));
+      out.push({ date: date, time: time, ch: ch, orderNo: orderNo, items: items, detail: detail,
+        orderAmount: orderAmount, discount: discount, paid: paid, payout: payout, tip: tip,
+        orderType: lvCleanStr(cell(r, 'order_type'), 40), rawFile: lvCleanStr(cell(r, 'raw_file'), 200), source: lvCleanStr(fallbackName, 80) });
+      if (out.length >= 500) break;
+    }
+    return out;
+  }
+  function lvRichScore(o){
+    return [ o.detail ? 1 : 0,
+      (o.orderAmount !== null && o.orderAmount !== undefined && o.payout !== null && o.payout !== undefined) ? 1 : 0,
+      String(o.source || '').toLowerCase().indexOf('baemin_orders') === 0 ? 1 : 0,
+      o.orderType ? 1 : 0 ];
+  }
+  function lvCmpTuple(a, b){
+    for (var i = 0; i < a.length; i++){ if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1; }
+    return 0;
+  }
+  /* 쿠팡 안전 가드 — 종합상황실 applyCoupangGuards 와 동일 (CP-* 중복 제거 · 배달비 포함 실결제 보정) */
+  function lvApplyCoupangGuards(orders){
+    var groups = {};
+    orders.forEach(function(o){
+      if (o.ch !== 'coupang') return;
+      var key = o.date + '|' + (o.time || '');
+      (groups[key] = groups[key] || []).push(o);
+    });
+    Object.keys(groups).forEach(function(k){
+      var g = groups[k];
+      if (!g.some(function(o){ return /^CP-/i.test(o.orderNo || ''); })) return;
+      g.forEach(function(o){
+        if (!/^CP-/i.test(o.orderNo || '') && /unknown_/i.test(o.rawFile || '')) o._drop = true;
+      });
+    });
+    var kept = orders.filter(function(o){ return !o._drop; });
+    kept.forEach(function(o){
+      delete o._drop;
+      o.tipExcluded = 0; o.originalPaid = o.paid; o.effectivePaid = o.paid;
+      if (o.ch !== 'coupang') return;
+      var tip = Number(o.tip) || 0;
+      var due = o.orderAmount - o.discount;
+      if (tip > 0 && o.paid % 100 !== 0 && due === (o.paid - tip)){ o.originalPaid = o.paid; o.effectivePaid = o.paid - tip; o.tipExcluded = tip; }
+      else if (tip <= 0 && o.paid % 100 !== 0 && due >= 0 && due % 100 === 0 && o.paid > due && (o.paid - due) < 10000){ o.originalPaid = o.paid; o.effectivePaid = due; o.tipExcluded = o.paid - due; }
+    });
+    return kept;
+  }
+  function lvBuildOrders(payload){
+    var files = (payload && Array.isArray(payload.files)) ? payload.files : [];
+    var parsed = [];
+    files.forEach(function(f){
+      if (!f || !f.name || typeof f.content !== 'string' || !f.content) return;
+      var low = String(f.name).toLowerCase();
+      if (!(low.slice(-4) === '.csv' || low.slice(-4) === '.tsv' || low.slice(-4) === '.txt')) return;
+      var list = [];
+      try { list = lvParseOrdersCsv(f.content, f.name); } catch (e) { list = []; }
+      list.forEach(function(o){ if (o.date) parsed.push(o); });
+    });
+    var guarded = lvApplyCoupangGuards(parsed);
+    var seen = {};
+    guarded.forEach(function(o){
+      var key = o.date + '|' + o.ch + '|' + (o.orderNo || (o.time + '|' + o.items + '|' + o.paid));
+      var ex = seen[key];
+      if (!ex || lvCmpTuple(lvRichScore(o), lvRichScore(ex)) > 0) seen[key] = o;
+    });
+    var out = [];
+    Object.keys(seen).forEach(function(k){
+      var o = seen[k];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date)) return;
+      var ch = LEDGER_CH_MAP_LV[o.ch] || 'direct';
+      if (ch === 'hall') return; /* 홀은 hall_sales.json 이 단일 원천 (이중집계 금지) */
+      out.push({ date: o.date, time: o.time, ch: ch, no: o.orderNo, items: o.items, disc: o.discount,
+        gross: o.orderAmount, paid: o.effectivePaid, originalPaid: o.originalPaid, tipExcluded: o.tipExcluded || 0, source: o.source });
+    });
+    out.sort(function(a, b){
+      var c = String(a.date + ' ' + (a.time || '')).localeCompare(String(b.date + ' ' + (b.time || '')));
+      return c !== 0 ? c : String(a.no || '').localeCompare(String(b.no || ''));
+    });
+    return out;
+  }
+
+  /* ---------- 홀(hall_sales.json) 정규화 · 종합상황실 normalizeHall 과 동일 ---------- */
+  function lvNormalizeHall(raw){
+    if (!raw || typeof raw !== 'object') return null;
+    var block = function(b){
+      if (!b || typeof b !== 'object') return null;
+      var out = {};
+      if ('date' in b) out.date = lvCleanStr(b.date, 20);
+      ['gross_sales', 'net_sales', 'net_ex_vat', 'discount', 'count', 'customers', 'cash', 'card', 'other'].forEach(function(k){
+        if (k in b) out[k] = lvInt0(b[k]);
+      });
+      return out;
+    };
+    var out = { date: lvCleanStr(raw.date, 20), observed_at: lvCleanStr(raw.observed_at, 40), store: lvCleanStr(raw.store, 60),
+      today: block(raw.today), yesterday: block(raw.yesterday), daily_history: [], receipts_by_date: {}, hall_by_date: {} };
+    var isDateKey = function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); };
+    if (Array.isArray(raw.daily_history)){
+      raw.daily_history.slice(0, 31).forEach(function(x){
+        if (!x || typeof x !== 'object') return;
+        out.daily_history.push({ date: lvCleanStr(x.date, 20), dow: lvCleanStr(x.dow, 4), gross_sales: lvInt0(x.gross_sales), net_sales: lvInt0(x.net_sales), net_ex_vat: lvInt0(x.net_ex_vat), count: lvInt0(x.count) });
+      });
+    }
+    if (raw.receipts_by_date && typeof raw.receipts_by_date === 'object'){
+      Object.keys(raw.receipts_by_date).slice(0, 14).forEach(function(d){
+        var lst = raw.receipts_by_date[d];
+        if (!isDateKey(d) || !Array.isArray(lst)) return;
+        var rows = [];
+        lst.slice(0, 120).forEach(function(rec){
+          if (!rec || typeof rec !== 'object') return;
+          rows.push({ time: lvCleanStr(rec.time, 8), receipt_no: lvCleanStr(rec.receipt_no, 20), order_no: lvCleanStr(rec.order_no, 20), pay_type: lvCleanStr(rec.pay_type, 12), amount: lvInt0(rec.amount) });
+        });
+        if (rows.length) out.receipts_by_date[d] = rows;
+      });
+    }
+    out.daily_history.forEach(function(row){
+      if (row.date) out.hall_by_date[row.date] = { date: row.date, gross_sales: row.gross_sales, net_sales: row.net_sales, net_ex_vat: row.net_ex_vat, count: row.count };
+    });
+    ['today', 'yesterday'].forEach(function(key){
+      var b = out[key];
+      if (b && b.date) out.hall_by_date[b.date] = { date: b.date, gross_sales: b.gross_sales || 0, net_sales: b.net_sales || 0, net_ex_vat: b.net_ex_vat || 0, count: b.count || 0 };
+    });
+    if (out.today === null && out.date === '') return null;
+    return out;
+  }
+  function lvHallDay(hall, date){
+    if (!hall) return null;
+    if (hall.today && hall.today.date === date) return hall.today;
+    if (hall.yesterday && hall.yesterday.date === date) return hall.yesterday;
+    var b = hall.hall_by_date && hall.hall_by_date[date];
+    if (b) return { date: date, gross_sales: lvInt0(b.gross_sales), net_sales: lvInt0(b.net_sales), net_ex_vat: lvInt0(b.net_ex_vat), count: lvInt0(b.count) };
+    var row = (hall.daily_history || []).filter(function(r){ return r.date === date; })[0];
+    if (row) return { date: date, gross_sales: lvInt0(row.gross_sales), net_sales: lvInt0(row.net_sales), net_ex_vat: lvInt0(row.net_ex_vat), count: lvInt0(row.count) };
+    return null;
+  }
+  function lvHallFor(hall, date){
+    if (!hall) return { count: 0, sales: 0, observedAt: '', source: 'none' };
+    var recs = (hall.receipts_by_date && Array.isArray(hall.receipts_by_date[date])) ? hall.receipts_by_date[date] : [];
+    if (recs.length){
+      var sum = 0;
+      recs.forEach(function(r){ sum += Number(r.amount) || 0; });
+      return { count: recs.length, sales: sum, observedAt: hall.observed_at || '', source: 'receipts' };
+    }
+    var b = lvHallDay(hall, date);
+    if (b && ((Number(b.count) || 0) > 0 || (Number(b.gross_sales) || 0) > 0)){
+      return { count: Number(b.count) || 0, sales: Number(b.gross_sales) || 0, observedAt: hall.observed_at || '', source: 'summary' };
+    }
+    return { count: 0, sales: 0, observedAt: hall.observed_at || '', source: 'none' };
+  }
+
+  /* ---------- KST 날짜·시각 ---------- */
+  function lvKstDate(ms){
+    var d = new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function lvKstClock(ms){
+    var d = new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000);
+    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+  }
+  /* ---------- 한그릇 판정 ---------- */
+  function lvIsHanggureut(o){
+    if (!o || o.ch !== 'baemin_od') return false;
+    var d = Number(o.disc) || 0;
+    return d >= LIVE_HG_MIN && d <= LIVE_HG_MAX && d !== LIVE_HG_NORMAL && (d % 100) === 0;
+  }
+  function lvFingerprint(payload){
+    if (!payload || typeof payload !== 'object') return '';
+    var files = Array.isArray(payload.files) ? payload.files : [];
+    var f = files.map(function(x){ return [x && x.id || '', x && x.name || '', x && x.modifiedTime || '', x && x.size || 0].join(':'); }).join('|');
+    var h = payload.hall ? [payload.hall.id || '', payload.hall.name || '', payload.hall.modifiedTime || '', payload.hall.size || 0].join(':') : '';
+    return files.length + '#' + f + '#' + h;
+  }
+  function lvFmtDelta(n){ return n > 0 ? '+' + fmtN(n) : (n < 0 ? '−' + fmtN(Math.abs(n)) : '0'); }
+
+  /* ---------- payload → 오늘(KST) 요약 ---------- */
+  function liveCompute(payload, nowMs){
+    var now = (nowMs == null) ? Date.now() : nowMs;
+    var date = lvKstDate(now);
+    var orders = lvBuildOrders(payload);
+    var hall = lvNormalizeHall((payload && payload.hall && payload.hall.data) ? payload.hall.data : null);
+    var dayOrders = orders.filter(function(o){ return o.date === date; });
+    var groups = { baemin: { count: 0, sales: 0 }, coupang: { count: 0, sales: 0 }, yogiyo: { count: 0, sales: 0 }, ddangyo: { count: 0, sales: 0 }, direct: { count: 0, sales: 0 }, hall: { count: 0, sales: 0 } };
+    dayOrders.forEach(function(o){
+      var g;
+      if (o.ch === 'baemin_od' || o.ch === 'baemin_store' || o.ch === 'baemin_pick') g = groups.baemin;
+      else if (o.ch === 'coupang') g = groups.coupang;
+      else if (o.ch === 'yogiyo' || o.ch === 'yogiyo_od') g = groups.yogiyo;
+      else if (o.ch === 'ddangyo') g = groups.ddangyo;
+      else g = groups.direct;
+      g.count += 1; g.sales += Number(o.paid) || 0;
+    });
+    var h = lvHallFor(hall, date);
+    groups.hall.count = h.count; groups.hall.sales = h.sales;
+
+    var totalCount = 0, totalSales = 0;
+    Object.keys(groups).forEach(function(k){ totalCount += groups[k].count; totalSales += groups[k].sales; });
+    var aov = totalCount > 0 ? Math.round(totalSales / totalCount) : 0;
+
+    var defs = [['baemin', '배민'], ['coupang', '쿠팡이츠'], ['yogiyo', '요기요'], ['ddangyo', '땡겨요'], ['hall', '홀'], ['direct', '기타']];
+    var channels = defs.map(function(d){
+      var g = groups[d[0]];
+      return { key: d[0], label: d[1], count: g.count, sales: g.sales, sharePct: totalSales > 0 ? roundTo(g.sales / totalSales * 100, 1) : 0 };
+    });
+    var baeminCount = groups.baemin.count;
+    var hgList = dayOrders.filter(lvIsHanggureut).map(function(o){
+      return { no: o.no, discount: o.disc, paid: o.paid, time: o.time, items: o.items };
+    }).sort(function(a, b){ return String(a.time || '').localeCompare(String(b.time || '')); });
+
+    return {
+      date: date, nowMs: now, clock: lvKstClock(now),
+      total: { count: totalCount, sales: totalSales, aov: aov },
+      delivery: { count: totalCount - groups.hall.count, sales: totalSales - groups.hall.sales },
+      channels: channels, groups: groups,
+      hall: { count: h.count, sales: h.sales, observedAt: h.observedAt, source: h.source },
+      hanggeureut: { count: hgList.length, list: hgList, baeminCount: baeminCount,
+        sharePctOfBaemin: baeminCount > 0 ? roundTo(hgList.length / baeminCount * 100, 1) : 0 },
+      baseline: LIVE_BASE_1230,
+      delta: { baemin: groups.baemin.count - LIVE_BASE_1230.baemin, hanggeureut: hgList.length - LIVE_BASE_1230.hanggeureut, coupang: groups.coupang.count - LIVE_BASE_1230.coupang },
+      orderCount: dayOrders.length
+    };
+  }
+
+  /* ---------- 렌더 ---------- */
+  function liveRender(res){
+    if (!res) return;
+    setText('lv-orders', fmtN(res.total.count) + '건');
+    setText('lv-orders-sub', res.date + ' (KST) · 배달 ' + fmtN(res.delivery.count) + '건 + 홀 ' + fmtN(res.hall.count) + '건');
+    setText('lv-sales', won(res.total.sales));
+    setText('lv-sales-sub', '배달 실결제금액 합 + 홀 매출');
+    setText('lv-aov', won(res.total.aov));
+    setText('lv-aov-sub', '매출 ÷ 주문 건수 (배달+홀)');
+    setText('lv-hg', fmtN(res.hanggeureut.count) + '건');
+    setText('lv-hg-sub', '배민 ' + fmtN(res.hanggeureut.baeminCount) + '건 중 ' + pct(res.hanggeureut.sharePctOfBaemin, 1) + '%');
+
+    var bars = '';
+    res.channels.forEach(function(c){
+      if (c.key === 'direct' && c.count === 0) return;
+      bars += '<div class="snap-row"><span class="snap-name">' + esc(c.label) + '</span>' +
+        '<div class="snap-bar"><i style="width:' + (c.sharePct > 0 ? Math.max(2, c.sharePct) : 0) + '%"></i></div>' +
+        '<span class="snap-val">' + fmtN(c.count) + '건 · ' + won(c.sales) + ' · ' + pct(c.sharePct, 1) + '%</span></div>';
+    });
+    var chEl = byId('lv-channels');
+    if (chEl) chEl.innerHTML = bars;
+
+    var b = res.baseline, d = res.delta;
+    setText('lv-cmp', '12/30 기준선: 배민 ' + b.baemin + '건 · 한그릇 ' + b.hanggeureut + '건 · 쿠팡 ' + b.coupang + '건 → 오늘(' + res.date.slice(5).replace('-', '/') + '): 배민 ' +
+      fmtN(res.groups.baemin.count) + '건 (' + lvFmtDelta(d.baemin) + ') · 한그릇 ' + fmtN(res.hanggeureut.count) + '건 (' + lvFmtDelta(d.hanggeureut) + ') · 쿠팡 ' +
+      fmtN(res.groups.coupang.count) + '건 (' + lvFmtDelta(d.coupang) + ')');
+    setText('lv-hg-note', '한그릇 판정 기준: 배민배달(알뜰·한집) 주문 중 할인이 1,700~3,000원이면서 2,000원(일반 통합할인)이 아닌 건(100원 단위) = 1,700·1,900·2,100·2,500(15%) / 2,200·2,500·2,700·2,900(20%). 쿠팡 할인·배민 가게배달·1,000원 쿠폰·100원 할인은 제외.');
+
+    var codes = '';
+    res.hanggeureut.list.forEach(function(x, i){
+      if (i) codes += ' · ';
+      codes += (x.no || '-') + '(−' + fmtN(x.discount) + ')';
+    });
+    setText('lv-hg-codes', res.hanggeureut.count > 0 ? ('오늘 한그릇 주문: ' + codes) : '오늘 들어온 한그릇 주문이 아직 없어요.');
+  }
+
+  /* ---------- 연결 상태 ---------- */
+  var liveState = { token: '', apiUrl: LIVE_API_DEFAULT, fingerprint: '', summary: null, conn: 'idle',
+    lastOk: 0, lastCheck: 0, lastFull: 0, lastError: '', inflight: false, startedAt: 0, run: 0, timer: null, wakeTimer: null, bootAt: 0 };
+
+  function lvBadge(text, cls){
+    var el = byId('live-badge');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'pill lv-state ' + cls;
+  }
+  function lvShowGuide(on, detail){
+    var g = byId('live-guide'); if (g) g.hidden = !on;
+    if (detail){ var d = byId('live-guide-detail'); if (d) d.textContent = detail; }
+  }
+  function lvPaint(){
+    var c = liveState.conn;
+    if (c === 'ok'){
+      lvBadge('실시간 연결됨', 'ok');
+      lvShowGuide(false);
+      setText('live-meta', '최종 동기화 ' + lvKstClock(liveState.lastCheck || liveState.lastOk || Date.now()) + ' KST · ' + (LIVE_POLL_MS / 1000) + '초마다 자동 확인 · Apps Script 무료 직통(피클 사용량 0원)');
+    } else if (c === 'waiting'){
+      lvBadge('토큰 대기', 'wait');
+      lvShowGuide(true, '연결하면 이 화면은 자동으로 켜져요. (아래 기준선·계산기·전략은 토큰 없이도 그대로 동작해요.)');
+      setText('live-meta', '아직 종합상황실 토큰이 없어요. 종합상황실에 1번만 연결해 두면 마케팅실도 자동으로 켜져요.');
+    } else if (c === 'forbidden'){
+      lvBadge('토큰 대기', 'wait');
+      lvShowGuide(true, '공유된 토큰이 거부됐어요. 종합상황실(📊)에서 토큰을 다시 연결하면 여기도 자동으로 다시 켜져요. (마케팅실은 토큰을 수정·삭제하지 않아요.)');
+      setText('live-meta', '토큰 확인 필요 — 종합상황실(📊)에서 다시 연결해 주세요.');
+    } else if (c === 'retry'){
+      lvBadge('재시도 중', 'retry');
+      lvShowGuide(false);
+      var last = liveState.lastOk ? ('마지막 성공 ' + lvKstClock(liveState.lastOk) + ' KST') : '아직 받은 데이터 없음';
+      setText('live-meta', '일시적으로 연결이 끊겼어요 (' + (liveState.lastError || 'network') + ') · ' + last + ' · 자동으로 다시 시도 중…');
+    } else {
+      lvBadge('연결 준비 중', 'idle');
+      lvShowGuide(false);
+    }
+    var body = byId('live-body'); if (body) body.hidden = !liveState.summary;
+    if (liveState.summary) liveRender(liveState.summary);
+  }
+  function liveSetConn(conn, code){
+    if (code) liveState.lastError = code;
+    liveState.conn = conn;
+    lvPaint();
+  }
+
+  /* ---------- API 호출 (종합상황실 apiGet 과 동일 · 토큰·주소를 로그/문구에 남기지 않는다) ---------- */
+  async function liveApiGet(mode, token, apiUrl){
+    var base = apiUrl || LIVE_API_DEFAULT;
+    var sep = base.indexOf('?') >= 0 ? '&' : '?';
+    var seq = (liveApiGet._seq = (liveApiGet._seq || 0) + 1);
+    var url = base + sep + 'token=' + encodeURIComponent(token) + '&mode=' + encodeURIComponent(mode) + '&_t=' + Date.now() + '_' + seq;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    var timeoutP = new Promise(function(_, reject){
+      timer = setTimeout(function(){
+        try { if (ctrl) ctrl.abort(); } catch (e) {}
+        var err = new Error('timeout'); err.code = 'timeout'; reject(err);
+      }, LIVE_TIMEOUT_MS);
+    });
+    try {
+      var fetchP = fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
+      var res = await Promise.race([fetchP, timeoutP]);
+      if (res.status === 401 || res.status === 403){ var e1 = new Error('forbidden'); e1.code = 'forbidden'; throw e1; }
+      if (!res.ok){ var e2 = new Error('http'); e2.code = 'http'; throw e2; }
+      var text = await res.text();
+      var obj;
+      try { obj = JSON.parse(text); } catch (e3){ var e4 = new Error('badjson'); e4.code = 'badjson'; throw e4; }
+      return obj;
+    } catch (err){
+      if (err && err.code) throw err;
+      var code = (err && err.name === 'AbortError') ? 'timeout' : 'network';
+      var e5 = new Error(code); e5.code = code; throw e5;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /* ---------- 자동 폴링 (15초 · 탭 숨김 시 중지 · 깨어나면 즉시 재조회 · 중복 요청 방지) ---------- */
+  async function liveRefresh(force){
+    var token = lsGet(LIVE_TOKEN_KEY) || '';
+    var apiUrl = lsGet(LIVE_API_KEY) || '';
+    if (!/^https:\/\//.test(apiUrl)) apiUrl = LIVE_API_DEFAULT;
+    liveState.token = token; liveState.apiUrl = apiUrl;
+    if (!token){ liveSetConn('waiting'); return 'waiting'; }
+    var now = Date.now();
+    if (liveState.inflight){
+      if (now - liveState.startedAt < LIVE_LOCK_MS) return 'busy';
+      liveState.inflight = false;
+    }
+    liveState.inflight = true; liveState.startedAt = now;
+    var myRun = liveState.run = (liveState.run || 0) + 1;
+    try {
+      if (liveState.summary && liveState.fingerprint && !force){
+        var meta = null;
+        try { meta = await liveApiGet('list', token, apiUrl); }
+        catch (e){
+          if (e && e.code === 'forbidden'){ liveSetConn('forbidden'); return 'forbidden'; }
+          liveSetConn('retry', (e && e.code) || 'network'); return 'retry';
+        }
+        if (!meta || meta.ok !== true){
+          if (meta && meta.error === 'forbidden'){ liveSetConn('forbidden'); return 'forbidden'; }
+          liveSetConn('retry', 'server'); return 'retry';
+        }
+        if (lvFingerprint(meta) === liveState.fingerprint){
+          liveState.lastCheck = Date.now();
+          liveState.lastError = '';
+          liveSetConn('ok');
+          return 'ok';
+        }
+      }
+      var payload = null;
+      try { payload = await liveApiGet('all', token, apiUrl); }
+      catch (e){
+        if (e && e.code === 'forbidden'){ liveSetConn('forbidden'); return 'forbidden'; }
+        liveSetConn('retry', (e && e.code) || 'network'); return 'retry';
+      }
+      if (!payload || payload.ok !== true){
+        if (payload && payload.error === 'forbidden'){ liveSetConn('forbidden'); return 'forbidden'; }
+        liveSetConn('retry', 'server'); return 'retry';
+      }
+      liveState.fingerprint = lvFingerprint(payload);
+      liveState.summary = liveCompute(payload, Date.now());
+      liveState.lastOk = Date.now(); liveState.lastCheck = liveState.lastOk; liveState.lastFull = liveState.lastOk;
+      liveState.lastError = '';
+      liveSetConn('ok');
+      return 'ok';
+    } finally {
+      if (liveState.run === myRun){ liveState.inflight = false; liveState.startedAt = 0; }
+    }
+  }
+
+  function lvWake(force){
+    if (typeof setTimeout !== 'function') return;
+    if (liveState.wakeTimer) clearTimeout(liveState.wakeTimer);
+    liveState.wakeTimer = setTimeout(function(){
+      liveState.wakeTimer = null;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      var stale = !liveState.lastFull || (Date.now() - liveState.lastFull > LIVE_FORCE_FULL_MS) || liveState.conn !== 'ok';
+      liveRefresh(stale || !!force);
+    }, LIVE_WAKE_DEBOUNCE_MS);
+  }
+  function liveTick(){
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    var token = lsGet(LIVE_TOKEN_KEY) || '';
+    if (!token){
+      if (liveState.token){ liveState.token = ''; liveState.summary = null; liveState.fingerprint = ''; }
+      if (liveState.conn !== 'waiting') liveSetConn('waiting');
+      return;
+    }
+    if (token !== liveState.token){ liveState.token = token; liveState.fingerprint = ''; liveRefresh(true); return; }
+    liveRefresh(false);
+  }
+  function liveInit(){
+    liveState.bootAt = Date.now();
+    if (typeof fetch !== 'function' || typeof setInterval !== 'function' || typeof window === 'undefined' || typeof window.addEventListener !== 'function'){
+      liveSetConn('waiting');
+      return;
+    }
+    liveSetConn('idle');
+    liveState.timer = setInterval(liveTick, LIVE_POLL_MS);
+    if (typeof document !== 'undefined' && document.addEventListener){
+      document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') lvWake(false); });
+    }
+    window.addEventListener('pageshow', function(e){
+      if (!(e && e.persisted) && liveState.bootAt && (Date.now() - liveState.bootAt) < 2000) return;
+      lvWake(false);
+    });
+    window.addEventListener('focus', function(){ lvWake(false); });
+    window.addEventListener('online', function(){ lvWake(true); });
+    window.addEventListener('offline', function(){ if (liveState.conn === 'ok') liveSetConn('retry', 'offline'); });
+    window.addEventListener('storage', function(e){
+      if (!e || e.key === LIVE_TOKEN_KEY || e.key === LIVE_API_KEY || e.key === null){ liveState.fingerprint = ''; liveRefresh(true); }
+    });
+    liveRefresh(true);
+  }
+
   /* ---------------- 초기화 ---------------- */
   function init(){
     loadCalc();
@@ -1453,6 +2110,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
     renderChecklist();
     var start = lsGet(LS_TAB) || 'status';
     activateTab(start, true);
+    liveInit();
   }
 
   init();
@@ -1480,17 +2138,96 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       setPlat: setPlat, setBasis: setBasis, setCostRate: setCostRate, setAdPct: setAdPct, setPack: setPack,
       setDiscount: setDiscount, applyPreset: applyPreset,
       setTrackerField: setTrackerField, resetTracker: resetTracker,
-      setCheck: setCheck, resetChecks: resetChecks
+      setCheck: setCheck, resetChecks: resetChecks,
+      liveKeys: { token: LIVE_TOKEN_KEY, api: LIVE_API_KEY, apiDefault: LIVE_API_DEFAULT },
+      liveIsHanggureut: lvIsHanggureut,
+      liveCompute: liveCompute,
+      liveFingerprint: lvFingerprint,
+      liveBuildOrders: lvBuildOrders,
+      liveRender: liveRender,
+      liveSetConn: liveSetConn,
+      liveRefresh: liveRefresh,
+      liveState: function(){ return liveState; },
+      liveBase1230: LIVE_BASE_1230
     };
   } catch(e){}
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
-  });
-}
+/* 서비스워커 자동 최신화 — 최초 로드 + visibilitychange + pageshow + focus + 5분 간격으로 reg.update()
+ * 새 SW 가 skipWaiting + clients.claim 으로 활성화되면 controllerchange → 안전 가드(1회 · 30초 쿨다운) 후 자동 리로드.
+ * 트래커·계산기·체크리스트 입력은 기존 mkt_live_ localStorage 자동 저장으로 그대로 보존된다. */
+(function(){
+  'use strict';
+  var SW_UPDATE_EVERY_MS = 300000;
+  var RELOAD_GUARD_KEY = 'mkt_live_sw_reload_at';
+  var RELOAD_COOLDOWN_MS = 30000;
+  var state = { reloaded: false, updates: 0, lastUpdateAt: 0, reg: null, hadController: false };
+
+  function readGuard(){ try { return Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0) || 0; } catch (e) { return 0; } }
+  function writeGuard(v){ try { sessionStorage.setItem(RELOAD_GUARD_KEY, String(v)); } catch (e) {} }
+
+  /* 무한 리로드 방지: 한 번만 · 30초 쿨다운(세션 저장소) */
+  function safeReload(){
+    if (state.reloaded) return false;
+    var now = Date.now();
+    var last = readGuard();
+    if (last && (now - last) < RELOAD_COOLDOWN_MS) return false;
+    state.reloaded = true;
+    writeGuard(now);
+    try { location.reload(); } catch (e) {}
+    return true;
+  }
+
+  /* 첫 설치 직후(컨트롤러 없음 → claim)는 리로드하지 않고, 이후 새 버전으로 교체될 때만 1회 리로드 */
+  function onControllerChange(){
+    if (!state.hadController){ state.hadController = true; return; }
+    safeReload();
+  }
+
+  function requestUpdate(){
+    if (!state.reg || typeof state.reg.update !== 'function') return;
+    state.updates++;
+    state.lastUpdateAt = Date.now();
+    try {
+      var p = state.reg.update();
+      if (p && typeof p.catch === 'function') p.catch(function(){});
+    } catch (e) {}
+    try {
+      if (state.reg.waiting && typeof state.reg.waiting.postMessage === 'function') state.reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      if (state.reg.installing && typeof state.reg.installing.addEventListener === 'function'){
+        state.reg.installing.addEventListener('statechange', function(){
+          if (state.reg && state.reg.installing && state.reg.installing.state === 'installed' && navigator.serviceWorker.controller){
+            try { state.reg.installing.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  function bindUpdateEvents(){
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') requestUpdate(); });
+    window.addEventListener('pageshow', function(){ requestUpdate(); });
+    window.addEventListener('focus', function(){ requestUpdate(); });
+    if (typeof setInterval === 'function') setInterval(requestUpdate, SW_UPDATE_EVERY_MS);
+  }
+
+  function registerSW(){
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    state.hadController = !!navigator.serviceWorker.controller;
+    try { navigator.serviceWorker.addEventListener('controllerchange', onControllerChange); } catch (e) {}
+    bindUpdateEvents();
+    try {
+      var p = navigator.serviceWorker.register('./sw.js', { scope: './' });
+      if (p && typeof p.then === 'function') p.then(function(reg){ state.reg = reg || null; requestUpdate(); }).catch(function(){});
+    } catch (e) {}
+  }
+
+  try { globalThis.__mktAuto = { state: state, safeReload: safeReload, onControllerChange: onControllerChange, requestUpdate: requestUpdate, registerSW: registerSW, RELOAD_GUARD_KEY: RELOAD_GUARD_KEY, SW_UPDATE_EVERY_MS: SW_UPDATE_EVERY_MS }; } catch (e) {}
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') registerSW();
+  else window.addEventListener('load', registerSW);
+})();
 </script>
 </body>
 </html>

@@ -1,12 +1,14 @@
-/* 하루엔소쿠 마케팅실 본판 PWA — Service Worker (/marketing/ 스코프 전용)
+/* 하루엔소쿠 마케팅실 본판 PWA — Service Worker (/marketing/ 스코프 전용) · v1.0.2
  *
  * 원칙
  *  - 이 SW 는 자기 스코프(BASE + 'marketing/') 아래 경로만 가로채고 캐시한다.
- *  - 루트(/) · /cost/ · /preview/ · /trading/ · 교차 출처는 respondWith 자체를 하지 않는다 → 각자 스코프 / 네트워크 직통.
- *  - 실시간 API(script.google.com 등 교차 출처)는 절대 캐시하지 않는다.
- *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
+ *  - 루트(/) · /cost/ · /preview/ · /trading/ · 교차 출처(script.google.com 등)는 respondWith 자체를 하지 않는다 → 각자 스코프 / 네트워크 직통.
+ *  - 실시간 API(script.google.com · `&_t=` 캐시버스터가 붙은 요청 · /exec)는 절대 캐시하지 않는다.
+ *  - index.html · 네비게이션 요청은 network-first(cache: 'no-store') → 새 배포 즉시 반영, 실패(오프라인)일 때만 캐시 폴백.
+ *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제
+ *    → 페이지의 controllerchange 핸들러가 안전 가드(1회) 후 자동 리로드.
  */
-const SW_VERSION = 'haruensoku-marketing-1.0.1';
+const SW_VERSION = 'haruensoku-marketing-1.0.2';
 const CACHE_PREFIX = 'haruensoku-marketing-';
 const CACHE_NAME = SW_VERSION;
 const SCOPE_URL = new URL('./', self.location.href).href;
@@ -51,8 +53,9 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-  if (url.origin !== self.location.origin) return;              // 교차 출처는 건드리지 않음
+  if (url.origin !== self.location.origin) return;              // 교차 출처(script.google.com 등)는 가로채지도, 캐시하지도 않음
   if (url.pathname.indexOf(SCOPE_PATH) !== 0) return;           // marketing/ 스코프 밖은 절대 가로채지 않음
+  if (url.searchParams.has('_t') || /\/exec(\/|$)/.test(url.pathname)) return;  // API 호출은 캐시 금지 → 네트워크 직통
   event.respondWith(handleScope(req, url));
 });
 
@@ -62,14 +65,14 @@ async function handleScope(req, url) {
   const isNavigation = req.mode === 'navigate' || path === SCOPE_PATH || path === SCOPE_PATH + 'index.html';
 
   if (isNavigation) {
-    // network-first: 새 버전 index.html 즉시 반영, 오프라인이면 캐시된 셸
+    // network-first + no-store: 새 배포 index.html 즉시 반영, 실패(오프라인)일 때만 캐시된 셸
     try {
       const fresh = await fetch(req, { cache: 'no-store' });
       if (fresh && fresh.ok) {
         cache.put(INDEX_URL, fresh.clone()).catch(() => {});
         return fresh;
       }
-    } catch (_) { /* 오프라인 → 아래 캐시 */ }
+    } catch (_) { /* 오프라인 → 아래 캐시 폴백 */ }
     const cached = await cache.match(INDEX_URL) || await cache.match(SCOPE_URL);
     if (cached) return cached;
     return new Response('오프라인 상태예요. 하루엔소쿠 마케팅실 앱 셸을 불러오지 못했습니다.', {
@@ -88,14 +91,14 @@ async function handleScope(req, url) {
   }
   try {
     const fresh = await fetch(req);
-    if (fresh && fresh.ok && fresh.type === 'basic') cache.put(req, res.clone()).catch(() => {});
+    if (fresh && fresh.ok && fresh.type === 'basic') cache.put(req, fresh.clone()).catch(() => {});
     return fresh;
   } catch (_) {
     return new Response('', { status: 504, statusText: 'offline' });
   }
 }
 
-/* 앱에서 즉시 새 버전 적용을 요청할 때 (선택) */
+/* 앱에서 즉시 새 버전 적용을 요청할 때 (페이지 → waiting SW) */
 self.addEventListener('message', (event) => {
   const data = event && event.data;
   if (data && data.type === 'SKIP_WAITING') self.skipWaiting();
