@@ -1,0 +1,13 @@
+{
+  "status": "pending_api",
+  "contract_version": 1,
+  "updated_at": null,
+  "generated_at": null,
+  "note": "한국투자증권 모의투자 API 연동 대기 중입니다. 연동 후 paper-trader가 이 파일을 status=\"live\" + dashboard/sim 페이로드로 갱신하면 /trading/ 화면이 자동으로 실시간 모의투자 수치를 표시합니다(없거나 대기 중이면 내장 가상 시뮬 예시로 폴백).",
+  "expected_schema": {
+    "status": "live",
+    "generated_at": "2026-01-05T15:45:00+09:00 (ISO-8601)",
+    "dashboard": "paper-trader/state/dashboard.json 과 동일 구조",
+    "sim": "paper-trader/state/sim_data.json 과 동일 구조"
+  }
+}

@@ -67,3 +67,14 @@
 ## 수정 후 배포
 
 - `index.html` / `sw.js` 를 바꾼 뒤 `sw.js` 의 `SW_VERSION` 을 올리면 새 버전이 자동 활성화(`skipWaiting` + `clients.claim` + 옛 캐시 삭제)됩니다.
+
+## 서브 PWA (같은 저장소 · 각자 스코프)
+
+| 경로 | 앱 | 테마 | 저장소 접두사 | 비고 |
+|---|---|---|---|---|
+| `/cost/` | 메뉴 원가율 레시피 | 초록 `#15803D` | `rc_` | `cost/sw.js` 가 자기 스코프만 캐시 |
+| `/preview/` | 미리보기 허브(스테이징 4종) | 주황 `#D97706` | `*_preview_` | SW 미등록 · 루트 SW 가 `preview/` 제외 |
+| `/trading/` | **지수 선물 모의투자 종합상황실 (본판)** | 로열 블루 `#1D4ED8` | `pt_live_` | `trading/sw.js` 가 `trading/` 스코프만 캐시 · 루트 SW 는 `trading/` 제외 |
+
+- `/trading/` 은 `preview/trading/index.html` 을 승격한 본판입니다. 상단 파란 헤더 + **`⏳ API 연결 대기 · 현재 가상 시뮬 예시`** 배지가 붙고, `trading/data.json` 이 `{"status":"live","generated_at":"…","dashboard":{…},"sim":{…}}` 로 갱신되면 `fetch('./data.json?t=…', {cache:'no-store'})` 로더가 자동으로 실시간 모의투자 수치를 반영합니다(없거나 대기 중이면 내장 가상 시뮬 데이터로 폴백). `data.json` 은 SW 가 캐시하지 않습니다.
+- 실돈 0원 · 수익 보장 없음 · 실전 계좌/실제 주문 없음 · 네이키드 옵션 매도 하드 차단 원칙은 미리보기와 동일합니다.
