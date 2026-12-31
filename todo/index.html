@@ -177,6 +177,9 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 .pill.cat-security{background:var(--rose-bg); color:var(--rose)}
 .pill.cat-setup{background:var(--slate-bg); color:var(--slate)}
 .pill.custom-pill{background:var(--teal-bg); color:var(--teal-d); border:1px dashed var(--teal-line)}
+.pill.role-user_only{background:var(--amber-bg); color:var(--amber)}
+.pill.role-semi_auto{background:var(--teal-bg); color:var(--teal-d); border:1px solid var(--teal-line)}
+.pill.role-auto_done{background:var(--ok-bg); color:var(--ok)}
 .due{font-size:11px; font-weight:700; color:var(--muted)}
 .chev{
   flex:none; width:30px; height:34px; border:0; background:transparent; color:var(--faint);
@@ -187,6 +190,12 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 .detail-block + .detail-block{margin-top:9px}
 .detail-label{font-size:10.5px; font-weight:800; letter-spacing:.02em; color:var(--teal-d); margin-bottom:3px}
 .why-text{margin:0; font-size:12.5px; line-height:1.6; color:var(--ink)}
+/* v1.1.1: 🤖 왜 제가 자동으로 못 하나요? 콜아웃 */
+.cannot-box{padding:9px 10px 10px; border-radius:11px; border:1px solid var(--amber-bg); background:var(--amber-bg)}
+.cannot-box.semi_auto{border-color:var(--teal-line); background:var(--teal-bg)}
+.cannot-box .detail-label{color:var(--amber); margin-bottom:4px}
+.cannot-box.semi_auto .detail-label{color:var(--teal-d)}
+.cannot-box .why-text{font-size:12.5px}
 .steps{margin:0; padding:0; list-style:none; counter-reset:st; display:flex; flex-direction:column; gap:6px}
 .steps li{position:relative; padding-left:23px; font-size:12.5px; line-height:1.55; color:var(--ink); counter-increment:st}
 .steps li::before{
@@ -239,6 +248,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 .auto-card.starred .star-btn{background:var(--amber-bg); border-color:var(--amber)}
 .auto-title{margin:7px 0 0; font-size:14px; font-weight:800; letter-spacing:-.01em; line-height:1.4}
 .auto-desc{margin:4px 0 0; font-size:12.5px; color:var(--muted); line-height:1.55}
+.auto-blocker{margin:8px 0 0; padding:7px 9px; border-radius:10px; background:var(--amber-bg); color:var(--ink); font-size:11.5px; font-weight:700; line-height:1.5}
+.auto-blocker b{color:var(--amber); font-weight:800}
 .auto-foot{display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap}
 .starred-note{font-size:11px; font-weight:800; color:var(--amber)}
 
@@ -473,9 +484,16 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     setup: { label: '정리·설치', emoji: '🧰' }
   };
   var PRIOS = { now: { label: '지금' }, soon: { label: '곧' }, later: { label: '여유' } };
+  /* v1.1.1: 할 일마다 「내가 직접 해야 하는 일 / 반자동 / 자동 완료」 구분 */
+  var ROLES = {
+    user_only: { label: '직접 필요', pill: '👤 직접 필요' },
+    semi_auto: { label: '반자동', pill: '🤝 반자동 (1번만 하면 자동)' },
+    auto_done: { label: '자동 완료', pill: '🤖 자동 완료' }
+  };
   var FILTERS = [
     { id: 'all', label: '전체' },
     { id: 'now', label: '지금' },
+    { id: 'semi', label: '반자동 🤝' },
     { id: 'store', label: '가게' },
     { id: 'marketing', label: '마케팅' },
     { id: 'trading', label: '모의투자' },
@@ -570,6 +588,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
         priority: PRIOS[t.priority] ? t.priority : 'later',
         due: t.due ? String(t.due) : '',
         why: t.why ? String(t.why) : '',
+        role: ROLES[t.role] ? String(t.role) : '',
+        cannot_auto_reason: t.cannot_auto_reason ? String(t.cannot_auto_reason) : '',
         steps: Array.isArray(t.steps) ? t.steps.map(String) : [],
         origin_date: t.origin_date ? String(t.origin_date) : '',
         default_done: t.default_done === true,
@@ -588,6 +608,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
         status: a.status === 'active' ? 'active' : 'candidate',
         title: String(a.title),
         desc: a.desc ? String(a.desc) : '',
+        blocker: a.blocker ? String(a.blocker) : '',
         link: (a.link && a.link.href) ? { label: String(a.link.label || '열기'), href: String(a.link.href) } : null
       };
     });
@@ -603,8 +624,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     if (!data) return '';
     return [
       data.updated_at || '',
-      (data.todos || []).map(function (t) { return t.id + ':' + t.title + ':' + (t.default_done ? 1 : 0); }).join(','),
-      (data.automations || []).map(function (a) { return a.id + ':' + a.status + ':' + (a.desc || ''); }).join(',')
+      (data.todos || []).map(function (t) { return t.id + ':' + t.title + ':' + (t.default_done ? 1 : 0) + ':' + (t.role || ''); }).join(','),
+      (data.automations || []).map(function (a) { return a.id + ':' + a.status + ':' + (a.desc || '') + ':' + (a.blocker || ''); }).join(',')
     ].join('|');
   }
 
@@ -619,6 +640,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     var custom = (state && state.customTodos ? state.customTodos : []).map(function (t) {
       return {
         id: t.id, title: t.title, category: t.category, priority: t.priority, due: t.due, why: t.why,
+        role: ROLES[t.role] ? t.role : '', cannot_auto_reason: t.cannot_auto_reason || '',
         steps: t.steps || [], origin_date: t.origin_date, default_done: false, link: null,
         custom: true, created_at: t.created_at
       };
@@ -629,6 +651,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
   function matchesChip(todo, chip) {
     if (!chip || chip === 'all') return true;
     if (chip === 'now') return todo.priority === 'now';
+    if (chip === 'semi') return todo.role === 'semi_auto';
     if (chip === 'sec') return todo.category === 'security' || todo.category === 'setup';
     return todo.category === chip;
   }
@@ -705,9 +728,11 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
   function todoCopyText(todo) {
     var lines = ['「' + todo.title + '」 도와줘'];
     if (todo.due) lines.push('- 기한: ' + todo.due);
+    if (todo.role && ROLES[todo.role]) lines.push('- 구분: ' + ROLES[todo.role].pill);
     if (todo.why) lines.push('- 이유: ' + todo.why);
+    if (todo.cannot_auto_reason) lines.push('- 왜 자동으로 못 하나요: ' + todo.cannot_auto_reason);
     if (todo.steps && todo.steps.length) {
-      lines.push('- 체크 순서:');
+      lines.push('- 따라 하기 순서:');
       todo.steps.forEach(function (s, i) { lines.push('  ' + (i + 1) + '. ' + s); });
     }
     return lines.join('\n');
@@ -957,7 +982,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 
   root.TodoCore = {
     STATE_KEY: STATE_KEY, DATA_CACHE_KEY: DATA_CACHE_KEY, SCHEMA_VERSION: SCHEMA_VERSION,
-    CATS: CATS, PRIOS: PRIOS, FILTERS: FILTERS, AUTO_FILTERS: AUTO_FILTERS,
+    CATS: CATS, PRIOS: PRIOS, ROLES: ROLES, FILTERS: FILTERS, AUTO_FILTERS: AUTO_FILTERS,
     esc: esc, defaultState: defaultState, normalizeState: normalizeState, normalizeData: normalizeData,
     dataFingerprint: dataFingerprint, isDone: isDone, allTodos: allTodos, matchesChip: matchesChip,
     filterTodos: filterTodos, progress: progress, recentDone: recentDone, autoLists: autoLists,
@@ -1215,6 +1240,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     h +=       '<div class="todo-meta">';
     h +=         '<span class="pill ' + (done ? 'prio-done' : 'prio-' + C.esc(t.priority)) + '">' + (done ? '완료' : C.esc(prio.label)) + '</span>';
     h +=         '<span class="pill cat-' + C.esc(t.category) + '">' + C.esc(cat.emoji + ' ' + cat.label) + '</span>';
+    if (t.role && C.ROLES[t.role]) h += '<span class="pill role-' + C.esc(t.role) + '">' + C.esc(C.ROLES[t.role].pill) + '</span>';
     if (t.due) h += '<span class="due">📅 ' + C.esc(t.due) + '</span>';
     if (t.custom) h += '<span class="pill custom-pill">직접 추가</span>';
     h +=       '</div>';
@@ -1224,8 +1250,12 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     if (open) {
       h += '<div class="todo-detail">';
       if (t.why) h += '<div class="detail-block"><div class="detail-label">왜 중요한가</div><p class="why-text">' + C.esc(t.why) + '</p></div>';
+      if (t.cannot_auto_reason) {
+        h += '<div class="detail-block cannot-box ' + C.esc(t.role || '') + '"><div class="detail-label">🤖 왜 제가 자동으로 못 하나요?</div><p class="why-text">' + C.esc(t.cannot_auto_reason) + '</p></div>';
+      }
       if (t.steps && t.steps.length) {
-        h += '<div class="detail-block"><div class="detail-label">체크 순서</div><ol class="steps">';
+        var stepLabel = t.role === 'auto_done' ? '✅ 이렇게 끝냈어요' : '✅ 따라 하기 순서';
+        h += '<div class="detail-block"><div class="detail-label">' + stepLabel + '</div><ol class="steps">';
         t.steps.forEach(function (s) { h += '<li>' + C.esc(s) + '</li>'; });
         h += '</ol></div>';
       }
@@ -1307,6 +1337,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     h2 += '<button type="button" class="star-btn" data-act="star" aria-pressed="' + (starred ? 'true' : 'false') + '" aria-label="자동화 요청 찜">' + (starred ? '★' : '☆') + '</button></div>';
     h2 += '<h3 class="auto-title">' + C.esc(a.title) + '</h3>';
     if (a.desc) h2 += '<p class="auto-desc">' + C.esc(a.desc) + '</p>';
+    if (a.blocker) h2 += '<div class="auto-blocker"><b>🔓 자동으로 켜려면</b> ' + C.esc(a.blocker) + '</div>';
     h2 += '<div class="auto-foot"><button type="button" class="btn primary sm" data-act="copy-req">요청 문구 복사</button>';
     if (starred) h2 += '<span class="starred-note">⭐ 찜함</span>';
     h2 += '</div></article>';

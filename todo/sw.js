@@ -1,4 +1,4 @@
-/* 하루엔소쿠 할 일·자동화 보드 PWA — Service Worker (/todo/ 스코프 전용) · v1.1.0
+/* 하루엔소쿠 할 일·자동화 보드 PWA — Service Worker (/todo/ 스코프 전용) · v1.1.1
  *
  * 원칙
  *  - 이 SW 는 자기 스코프(BASE + 'todo/') 아래 경로만 가로채고 캐시한다.
@@ -10,7 +10,7 @@
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제
  *    → 페이지의 controllerchange 핸들러가 안전 가드(1회 · 30초 쿨다운) 후 자동 리로드.
  */
-const SW_VERSION = 'haruensoku-todo-1.1.0';
+const SW_VERSION = 'haruensoku-todo-1.1.1';
 const CACHE_PREFIX = 'haruensoku-todo-';
 const CACHE_NAME = SW_VERSION;
 const SCOPE_URL = new URL('./', self.location.href).href;
