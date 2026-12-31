@@ -83,6 +83,13 @@ input,select,textarea{font-family:inherit}
 }
 .sync-pill .dot{width:7px; height:7px; border-radius:50%; background:#86efac; box-shadow:0 0 0 0 rgba(134,239,172,.7); animation:pulse 2.2s infinite}
 .sync-pill.offline .dot{background:#fca5a5; animation:none}
+.sync-pill.warn .dot{background:#fde68a; animation:none}
+.cloud-banner{
+  margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.24); border-radius:10px;
+  padding:7px 10px; font-size:11px; font-weight:700; color:rgba(255,255,255,.94); line-height:1.45;
+}
+.cloud-banner a{flex:none; color:#fff; font-weight:800; text-decoration:underline; white-space:nowrap}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(134,239,172,.65)} 70%{box-shadow:0 0 0 6px rgba(134,239,172,0)} 100%{box-shadow:0 0 0 0 rgba(134,239,172,0)}}
 .progress-wrap{margin-top:12px}
 .progress-info{display:flex; align-items:baseline; justify-content:space-between; font-size:12.5px; font-weight:700}
@@ -256,6 +263,10 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 .status-row{display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-top:1px solid var(--line2); font-size:12px}
 .status-row:first-of-type{border-top:0}
 .status-row span{color:var(--muted)} .status-row b{font-weight:700; text-align:right}
+.cloud-notice{margin-top:8px; font-size:11.5px; font-weight:700; color:var(--amber); background:var(--amber-bg); border-radius:9px; padding:7px 9px; line-height:1.5}
+.cloud-notice a{text-decoration:underline}
+.cloud-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center}
+.cloud-actions a{text-decoration:none}
 .backup-actions{display:flex; gap:8px; flex-wrap:wrap}
 .file-btn{display:inline-flex; align-items:center; justify-content:center; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:12px; font-weight:800}
 .backup-note{margin:8px 0 0; font-size:11px; color:var(--faint); line-height:1.5}
@@ -309,9 +320,13 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     </div>
   </div>
   <div class="hero-status">
-    <div class="sync-pill" id="syncPill" title="data.json 자동 동기화 상태">
-      <span class="dot"></span><span id="syncText">자동 동기화</span>
+    <div class="sync-pill" id="syncPill" title="드라이브 자동 저장 상태">
+      <span class="dot"></span><span id="syncText">드라이브 연결 확인 중…</span>
     </div>
+  </div>
+  <div class="cloud-banner" id="cloudBanner" hidden>
+    <span id="cloudBannerText"></span>
+    <a href="../" id="cloudBannerLink" hidden>종합상황실 열기 →</a>
   </div>
   <div class="progress-wrap">
     <div class="progress-info">
@@ -362,7 +377,20 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     <div class="list" id="memoList"></div>
 
     <div class="status-card">
-      <h3>자동 동기화 상태</h3>
+      <h3>드라이브 연동 상태 (자동 저장)</h3>
+      <div class="status-row"><span>연동 상태</span><b id="stCloudState">확인 중…</b></div>
+      <div class="status-row"><span>마지막 드라이브 저장</span><b id="stCloudSaved">—</b></div>
+      <div class="status-row"><span>저장 대기</span><b id="stCloudPending">—</b></div>
+      <div class="status-row"><span>자동 저장</span><b>누를 때마다 0.7초 뒤 · 1분마다 · 화면 열 때마다</b></div>
+      <div class="cloud-notice" id="stCloudNotice" hidden></div>
+      <div class="cloud-actions">
+        <button type="button" class="btn ghost sm" id="cloudSyncNow">지금 동기화</button>
+        <a class="btn ghost sm" href="../" id="stCloudLink" hidden>종합상황실 토큰 입력 →</a>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <h3>목록 자동 동기화 상태 (data.json)</h3>
       <div class="status-row"><span>목록 기준 (data.json)</span><b id="stUpdated">—</b></div>
       <div class="status-row"><span>마지막 확인</span><b id="stLastSync">—</b></div>
       <div class="status-row"><span>자동 확인</span><b>1분마다 · 화면 열 때마다</b></div>
@@ -467,7 +495,14 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
   }
 
   function defaultState() {
-    return { version: 1, ticks: {}, stars: {}, customTodos: [], notes: [] };
+    return {
+      version: 2, ticks: {}, done_at: {}, stars: {}, starred_at: {},
+      customTodos: [], notes: [], deleted_ids: {}, updated_at: '', client_id: '', unsynced: false
+    };
+  }
+
+  function hasOwn(obj, k) {
+    return !!obj && Object.prototype.hasOwnProperty.call(obj, k);
   }
 
   function normalizeState(raw) {
@@ -476,9 +511,21 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     if (raw.ticks && typeof raw.ticks === 'object') {
       Object.keys(raw.ticks).forEach(function (k) { s.ticks[k] = !!raw.ticks[k]; });
     }
-    if (raw.stars && typeof raw.stars === 'object') {
-      Object.keys(raw.stars).forEach(function (k) { if (raw.stars[k]) s.stars[k] = true; });
+    if (raw.done_at && typeof raw.done_at === 'object') {
+      Object.keys(raw.done_at).forEach(function (k) { if (raw.done_at[k]) s.done_at[k] = String(raw.done_at[k]); });
     }
+    if (raw.stars && typeof raw.stars === 'object') {
+      Object.keys(raw.stars).forEach(function (k) { s.stars[k] = !!raw.stars[k]; });
+    }
+    if (raw.starred_at && typeof raw.starred_at === 'object') {
+      Object.keys(raw.starred_at).forEach(function (k) { if (raw.starred_at[k]) s.starred_at[k] = String(raw.starred_at[k]); });
+    }
+    if (raw.deleted_ids && typeof raw.deleted_ids === 'object' && !Array.isArray(raw.deleted_ids)) {
+      Object.keys(raw.deleted_ids).forEach(function (k) { if (raw.deleted_ids[k]) s.deleted_ids[k] = String(raw.deleted_ids[k]); });
+    }
+    s.updated_at = raw.updated_at ? String(raw.updated_at) : '';
+    s.client_id = raw.client_id ? String(raw.client_id) : '';
+    s.unsynced = !!raw.unsynced;
     if (Array.isArray(raw.customTodos)) {
       s.customTodos = raw.customTodos.filter(function (t) { return t && t.id && t.title; }).map(function (t) {
         return {
@@ -715,6 +762,199 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     return normalizeState(raw);
   }
 
+  /* ── 드라이브 양방향 자동 저장(v1.1.0) 순수 로직 ──
+   *  로컬 state(ticks/stars/customTodos/notes) ↔ Drive todo_state.json 스냅샷(done/starred/custom_todos/notes)
+   *  · 반드시 토큰 없이 스냅샷을 만든다(toCloudSnapshot).
+   *  · 항목별 시각(done_at/starred_at)이 더 새로운 쪽이 이긴다.
+   *  · 삭제는 deleted_ids tombstone 으로 남아 다른 기기에서도 지워진 상태를 유지한다.
+   */
+  function nowIso() { return new Date().toISOString(); }
+
+  function tsMs(iso) {
+    var t = Date.parse(iso || '');
+    return isNaN(t) ? 0 : t;
+  }
+
+  function newClientId() {
+    return 'c-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1679616).toString(36);
+  }
+
+  function cloneJson(o) { return JSON.parse(JSON.stringify(o == null ? {} : o)); }
+
+  function hasUserData(s) {
+    if (!s) return false;
+    return Object.keys(s.ticks || {}).length > 0 || Object.keys(s.stars || {}).length > 0 ||
+      (s.customTodos || []).length > 0 || (s.notes || []).length > 0 || Object.keys(s.deleted_ids || {}).length > 0;
+  }
+
+  /* v1.0.0 로컬 저장(todo_live_state_v1)에는 체크·찜 시각이 없다 → 없으면 지금 시각으로 보정해 v2 형식으로 올린다 */
+  function ensureTimestamps(s, iso) {
+    var out = normalizeState(s);
+    var stamp = iso || nowIso();
+    Object.keys(out.ticks).forEach(function (k) { if (!out.done_at[k]) out.done_at[k] = stamp; });
+    Object.keys(out.stars).forEach(function (k) { if (!out.starred_at[k]) out.starred_at[k] = stamp; });
+    return out;
+  }
+
+  function stableStringify(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+    var keys = Object.keys(v).sort();
+    return '{' + keys.map(function (k) { return JSON.stringify(k) + ':' + stableStringify(v[k]); }).join(',') + '}';
+  }
+
+  /* Drive todo_state.json 에 저장할 컴팩트 스냅샷 — 토큰·data.json 사본은 절대 넣지 않는다 */
+  function toCloudSnapshot(s) {
+    var n = normalizeState(s);
+    return {
+      schema: 1,
+      updated_at: n.updated_at || '',
+      client_id: n.client_id || '',
+      done: cloneJson(n.ticks),
+      done_at: cloneJson(n.done_at),
+      starred: cloneJson(n.stars),
+      starred_at: cloneJson(n.starred_at),
+      custom_todos: cloneJson(n.customTodos),
+      notes: cloneJson(n.notes),
+      deleted_ids: cloneJson(n.deleted_ids)
+    };
+  }
+
+  function fromCloudState(c) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return defaultState();
+    return normalizeState({
+      ticks: c.done || {},
+      done_at: c.done_at || {},
+      stars: c.starred || {},
+      starred_at: c.starred_at || {},
+      customTodos: c.custom_todos || [],
+      notes: c.notes || [],
+      deleted_ids: c.deleted_ids || {},
+      updated_at: c.updated_at || '',
+      client_id: c.client_id || ''
+    });
+  }
+
+  /* 원격과 내용이 같은지 비교하는 지문 — client_id·updated_at·배열 순서는 무시한다 */
+  function comparableKey(s) {
+    var c = toCloudSnapshot(s);
+    var sortById = function (arr) {
+      return (arr || []).slice().sort(function (a, b) {
+        var sa = String(a && a.id), sb = String(b && b.id);
+        return sa < sb ? -1 : (sa > sb ? 1 : 0);
+      });
+    };
+    return stableStringify({
+      schema: c.schema,
+      done: c.done, done_at: c.done_at,
+      starred: c.starred, starred_at: c.starred_at,
+      custom_todos: sortById(c.custom_todos),
+      notes: sortById(c.notes),
+      deleted_ids: c.deleted_ids
+    });
+  }
+
+  function mergeStates(localRaw, remoteRaw) {
+    var L = normalizeState(localRaw);
+    var R = normalizeState(remoteRaw);
+    var M = defaultState();
+    M.client_id = L.client_id || R.client_id;
+    M.updated_at = tsMs(R.updated_at) > tsMs(L.updated_at) ? R.updated_at : L.updated_at;
+
+    function mergeMap(lMap, lAt, rMap, rAt) {
+      var keys = {};
+      Object.keys(lMap).forEach(function (k) { keys[k] = 1; });
+      Object.keys(rMap).forEach(function (k) { keys[k] = 1; });
+      var vals = {}, ats = {};
+      Object.keys(keys).forEach(function (k) {
+        var lh = hasOwn(lMap, k);
+        var rh = hasOwn(rMap, k);
+        var lts = lAt[k] || (lh ? L.updated_at : '');
+        var rts = rAt[k] || (rh ? R.updated_at : '');
+        if (lh && rh) {
+          if (!!lMap[k] === !!rMap[k]) {
+            vals[k] = !!lMap[k];
+            ats[k] = tsMs(rts) > tsMs(lts) ? rts : lts;
+          } else if (tsMs(rts) > tsMs(lts)) {
+            vals[k] = !!rMap[k]; ats[k] = rts;
+          } else if (tsMs(lts) > tsMs(rts)) {
+            vals[k] = !!lMap[k]; ats[k] = lts;
+          } else if (L.unsynced) {
+            vals[k] = !!lMap[k]; ats[k] = lts;
+          } else {
+            vals[k] = !!rMap[k]; ats[k] = rts;
+          }
+        } else if (lh) {
+          vals[k] = !!lMap[k]; ats[k] = lts;
+        } else {
+          vals[k] = !!rMap[k]; ats[k] = rts;
+        }
+        if (ats[k]) ats[k] = String(ats[k]); else delete ats[k];
+      });
+      return { vals: vals, ats: ats };
+    }
+
+    var doneM = mergeMap(L.ticks, L.done_at, R.ticks, R.done_at);
+    M.ticks = doneM.vals; M.done_at = doneM.ats;
+    var starM = mergeMap(L.stars, L.starred_at, R.stars, R.starred_at);
+    M.stars = starM.vals; M.starred_at = starM.ats;
+
+    // 삭제 tombstone 은 더 최신 시각으로 합치고, 오래된 것부터 최신 300개만 남긴다
+    var del = {};
+    [L.deleted_ids, R.deleted_ids].forEach(function (m) {
+      Object.keys(m || {}).forEach(function (k) {
+        var v = String(m[k] || '');
+        if (!del[k] || tsMs(v) > tsMs(del[k])) del[k] = v;
+      });
+    });
+    var delKeys = Object.keys(del).sort(function (a, b) { return tsMs(del[b]) - tsMs(del[a]); });
+    M.deleted_ids = {};
+    delKeys.slice(0, 300).forEach(function (k) { M.deleted_ids[k] = del[k]; });
+
+    function mergeList(lList, rList) {
+      var ids = [], seen = {}, byId = {};
+      lList.forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; byId[it.id] = it; ids.push(it.id); } });
+      rList.forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; byId[it.id] = it; ids.push(it.id); } });
+      var res = [];
+      ids.forEach(function (id) {
+        if (hasOwn(M.deleted_ids, id)) return;
+        if (byId[id]) res.push(cloneJson(byId[id]));
+      });
+      return res;
+    }
+    M.customTodos = mergeList(L.customTodos, R.customTodos);
+    M.notes = mergeList(L.notes, R.notes);
+
+    // 삭제된 항목의 체크·찜 기록도 정리
+    Object.keys(M.deleted_ids).forEach(function (id) {
+      delete M.ticks[id]; delete M.done_at[id]; delete M.stars[id]; delete M.starred_at[id];
+    });
+
+    M.unsynced = comparableKey(M) !== comparableKey(R);
+    if (M.unsynced && !M.updated_at) M.updated_at = nowIso();
+    return M;
+  }
+
+  /* todo_get 응답 분류 — 구버전 브리지는 mode=todo_get 을 모르고 files 배열(_loadExports)을 돌려준다 */
+  function classifyPullResponse(res) {
+    if (!res || typeof res !== 'object' || Array.isArray(res)) return { kind: 'invalid' };
+    if (res.ok === false) {
+      if (res.error === 'forbidden') return { kind: 'forbidden' };
+      return { kind: 'error', error: String(res.error || 'error') };
+    }
+    if (res.ok === true) {
+      if (typeof res.exists === 'boolean') {
+        if (res.exists === false) return { kind: 'empty' };
+        if (res.state && typeof res.state === 'object' && !Array.isArray(res.state)) {
+          return { kind: 'state', state: res.state, modifiedTime: String(res.modifiedTime || '') };
+        }
+        return { kind: 'invalid' };
+      }
+      if (Array.isArray(res.files)) return { kind: 'old_bridge' };
+    }
+    return { kind: 'invalid' };
+  }
+
   root.TodoCore = {
     STATE_KEY: STATE_KEY, DATA_CACHE_KEY: DATA_CACHE_KEY, SCHEMA_VERSION: SCHEMA_VERSION,
     CATS: CATS, PRIOS: PRIOS, FILTERS: FILTERS, AUTO_FILTERS: AUTO_FILTERS,
@@ -724,7 +964,10 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     autoCounts: autoCounts, applyServerData: applyServerData,
     todoCopyText: todoCopyText, autoRequestText: autoRequestText, notesMarkdown: notesMarkdown,
     formatKST: formatKST, formatClock: formatClock, todayKST: todayKST,
-    buildBackup: buildBackup, parseBackup: parseBackup
+    buildBackup: buildBackup, parseBackup: parseBackup,
+    nowIso: nowIso, tsMs: tsMs, newClientId: newClientId, hasUserData: hasUserData,
+    ensureTimestamps: ensureTimestamps, toCloudSnapshot: toCloudSnapshot, fromCloudState: fromCloudState,
+    comparableKey: comparableKey, mergeStates: mergeStates, classifyPullResponse: classifyPullResponse
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -819,7 +1062,33 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
   var C = window.TodoCore;
   var SYNC_EVERY_MS = 60000;
   var syncTimer = null;
+  var cloudTimer = null;
   var toastTimer = null;
+
+  /* ── 드라이브 양방향 자동 저장(v1.1.0) 설정 ──
+   *  · 토큰·API 주소는 종합상황실이 저장해 둔 localStorage 'hs_pwa_token' / 'hs_pwa_api_url' 을 읽기만 한다(쓰기·삭제 안 함).
+   *  · 토큰은 절대 화면·오류메시지·todo_state.json 에 넣지 않는다.
+   */
+  var CLOUD_TOKEN_KEY = 'hs_pwa_token';
+  var CLOUD_API_KEY = 'hs_pwa_api_url';
+  var CLOUD_API_DEFAULT = 'https://script.google.com/macros/s/AKfycbyUpmKUB1PI9z4ABCTkXS71iZ_fuYEqDWVXPUo3Nfe_uRJRd1FV1g0CVDjjjY4VL7vOkg/exec';
+  var CLOUD_POLL_MS = 60000;
+  var PUSH_DEBOUNCE_MS = 700;
+  var CLOUD_FALLBACK_MAX = 3500;
+  var LAST_SAVE_KEY = 'todo_live_cloud_saved_at_v1';
+
+  var cloud = {
+    mode: 'pending',        // pending | local | forbidden | old_bridge | connected | error
+    lastPullAt: 0,
+    lastSaveAt: 0,
+    lastError: '',
+    pulling: false,
+    pushing: false,
+    pushAgain: false,
+    pushTimer: null,
+    lastPullAttemptAt: 0
+  };
+  try { cloud.lastSaveAt = Number(localStorage.getItem(LAST_SAVE_KEY) || 0) || 0; } catch (e) { cloud.lastSaveAt = 0; }
 
   var data = C.normalizeData({ schema_version: 1, updated_at: '', summary_note: '', todos: [], automations: [] });
   var state = C.defaultState();
@@ -844,13 +1113,19 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 
   /* ── 저장 ── */
   function loadState() {
+    var s;
     try {
       var raw = localStorage.getItem(C.STATE_KEY);
-      return raw ? C.normalizeState(JSON.parse(raw)) : C.defaultState();
-    } catch (e) { return C.defaultState(); }
+      s = raw ? C.ensureTimestamps(C.normalizeState(JSON.parse(raw))) : C.defaultState();
+    } catch (e) { s = C.defaultState(); }
+    if (!s.client_id) s.client_id = C.newClientId();
+    return s;
   }
   function saveState() {
     try { localStorage.setItem(C.STATE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function saveLastSave() {
+    try { localStorage.setItem(LAST_SAVE_KEY, String(cloud.lastSaveAt || 0)); } catch (e) {}
   }
   function loadDataCache() {
     try {
@@ -908,14 +1183,14 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     $('summaryNote').textContent = data.summary_note || '';
     var pill = $('syncPill');
     var txt = $('syncText');
-    if (!dataLoaded && !hadCache) {
-      txt.textContent = '자동 동기화 중…';
-      pill.classList.remove('offline');
-    } else if (syncOk && navigator.onLine !== false) {
-      txt.textContent = '자동 동기화됨 · ' + C.formatKST(data.updated_at, true) + ' 기준';
-      pill.classList.remove('offline');
-    } else {
-      txt.textContent = '오프라인 · 저장된 목록';
+    txt.textContent = cloudStatusText();
+    pill.classList.remove('offline');
+    pill.classList.remove('warn');
+    if (cloud.mode === 'connected' && !state.unsynced) {
+      /* 초록 펄스 그대로 */
+    } else if (cloud.mode === 'old_bridge' || (cloud.mode === 'connected' && state.unsynced)) {
+      pill.classList.add('warn');
+    } else if (cloud.mode === 'local' || cloud.mode === 'forbidden' || cloud.mode === 'error') {
       pill.classList.add('offline');
     }
     var all = C.filterTodos(data, state, { chip: 'all', includeDone: false });
@@ -1079,6 +1354,247 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     $('memoList').innerHTML = h;
   }
 
+  /* ── 드라이브 자동 저장 상태 표시 ── */
+  function readToken() {
+    try {
+      var v = localStorage.getItem(CLOUD_TOKEN_KEY);
+      return v ? String(v).trim() : '';
+    } catch (e) { return ''; }
+  }
+  function readApiUrl() {
+    try {
+      var u = localStorage.getItem(CLOUD_API_KEY);
+      if (u && /^https:\/\//.test(String(u).trim())) return String(u).trim();
+    } catch (e) {}
+    return CLOUD_API_DEFAULT;
+  }
+
+  function cloudStatusText() {
+    switch (cloud.mode) {
+      case 'local': return '로컬 저장 중 · 종합상황실 토큰 1회 입력 시 자동 연동';
+      case 'forbidden': return '토큰 확인 필요';
+      case 'old_bridge': return '브리지 1회 업데이트 대기';
+      case 'connected': return state.unsynced ? '저장 대기 중' : '드라이브 자동 저장됨';
+      case 'error': return navigator.onLine === false ? '오프라인 · 저장 대기 중' : '저장 대기 중 · 연결되면 자동 저장';
+      default: return '드라이브 연결 확인 중…';
+    }
+  }
+
+  function cloudStateLabel() {
+    if (cloud.mode === 'local') return '미연결(토큰 필요)';
+    if (cloud.mode === 'forbidden') return '토큰 확인 필요';
+    if (cloud.mode === 'old_bridge') return '브리지 업데이트 대기';
+    if (cloud.mode === 'connected') return state.unsynced ? '저장 대기 중' : '연동됨';
+    if (cloud.mode === 'error') return '저장 대기 중';
+    return '확인 중…';
+  }
+
+  function renderCloudBanner() {
+    var b = $('cloudBanner');
+    if (!b) return;
+    var t = $('cloudBannerText');
+    var l = $('cloudBannerLink');
+    var show = false, msg = '', showLink = false;
+    if (cloud.mode === 'local') {
+      show = true; showLink = true;
+      msg = '로컬 저장 중 · 종합상황실 토큰을 1회 입력하면 자동으로 드라이브에 저장돼요';
+    } else if (cloud.mode === 'forbidden') {
+      show = true; showLink = true;
+      msg = '토큰 확인 필요 · 종합상황실에서 토큰을 다시 연결해 주세요';
+    } else if (cloud.mode === 'old_bridge') {
+      show = true;
+      msg = '브리지 1회 업데이트 대기 · Apps Script 새 버전을 배포하면 자동 저장이 켜져요';
+    } else if (cloud.mode === 'error' && navigator.onLine === false) {
+      show = true;
+      msg = '오프라인 · 누른 내용은 폰에 저장됐고 연결되면 드라이브로 자동 저장돼요';
+    }
+    b.hidden = !show;
+    if (show) {
+      t.textContent = msg;
+      l.hidden = !showLink;
+      if (showLink) l.textContent = cloud.mode === 'forbidden' ? '종합상황실에서 다시 연결 →' : '종합상황실 열기 →';
+    }
+  }
+
+  function renderCloudStatus() {
+    if (!$('stCloudState')) return;
+    $('stCloudState').textContent = cloudStateLabel();
+    $('stCloudSaved').textContent = cloud.lastSaveAt ? C.formatKST(new Date(cloud.lastSaveAt).toISOString(), true) : '—';
+    var pendingText = state.unsynced
+      ? ((cloud.mode === 'local' || cloud.mode === 'forbidden' || cloud.mode === 'old_bridge') ? '있음 (드라이브 미저장)' : '있음 — 자동 재시도 중')
+      : '없음';
+    $('stCloudPending').textContent = pendingText;
+    var link = $('stCloudLink');
+    if (link) link.hidden = !(cloud.mode === 'local' || cloud.mode === 'forbidden');
+    var notice = $('stCloudNotice');
+    if (notice) {
+      if (cloud.mode === 'local') {
+        notice.hidden = false;
+        notice.textContent = '아직 종합상황실 토큰이 없어 이 폰에만 저장 중이에요. 토큰을 1회 입력하면 누른 내용이 자동으로 드라이브로 저장돼요.';
+      } else if (cloud.mode === 'forbidden') {
+        notice.hidden = false;
+        notice.textContent = '토큰이 맞지 않아요. 종합상황실에서 토큰을 다시 연결해 주세요.';
+      } else if (cloud.mode === 'old_bridge') {
+        notice.hidden = false;
+        notice.textContent = '브리지 1회 업데이트 대기 — 종합상황실 Apps Script에 새 버전(todo_state.json 저장)을 붙여넣고 새 버전으로 배포하면 자동 저장이 켜져요.';
+      } else if (cloud.mode === 'error' && navigator.onLine !== false) {
+        notice.hidden = false;
+        notice.textContent = '드라이브 저장 연결이 잠시 끊겼어요. 온라인·화면 열 때·1분마다 자동으로 다시 시도해요.';
+      } else {
+        notice.hidden = true;
+      }
+    }
+  }
+
+  /* ── 드라이브 양방향 동기화(v1.1.0) ──
+   *  pull: GET ?token=…&mode=todo_get → 원격 상태를 항목별 시각·tombstone 기준으로 병합
+   *        로컬이 더 새롭거나 원격 파일이 없으면 바로 push
+   *  push: 누른 뒤 0.7초 디바운스 → POST(text/plain, CORS 프리플라이트 없음) {token, mode:'todo_save', state}
+   *        POST 가 막히면(짧은 상태 ≤3500자) GET ?mode=todo_save&payload=… 폴백
+   *  실패·오프라인: unsynced=true 유지 → online / focus / 다음 1분 주기 / 화면 열 때 자동 재시도
+   */
+  function pullCloudState(manual, force) {
+    var token = readToken();
+    if (!token) {
+      cloud.mode = 'local';
+      cloud.lastError = '';
+      renderHeader(); renderCloudBanner(); renderCloudStatus();
+      return Promise.resolve(false);
+    }
+    if (cloud.pulling) return Promise.resolve(false);
+    var now = Date.now();
+    if (!manual && !force && cloud.lastPullAttemptAt && (now - cloud.lastPullAttemptAt) < 2500) return Promise.resolve(false);
+    cloud.pulling = true;
+    cloud.lastPullAttemptAt = now;
+    var apiUrl = readApiUrl();
+    var url = apiUrl + (apiUrl.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(token) + '&mode=todo_get&_t=' + now;
+    return fetch(url, { method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'follow' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+      return res.json();
+    }).then(function (json) {
+      var cls = C.classifyPullResponse(json);
+      cloud.lastPullAt = Date.now();
+      if (cls.kind === 'forbidden') {
+        cloud.mode = 'forbidden'; cloud.lastError = ''; renderAll();
+        if (manual) toast('토큰 확인 필요 — 종합상황실에서 다시 연결해 주세요');
+        return false;
+      }
+      if (cls.kind === 'old_bridge') {
+        cloud.mode = 'old_bridge'; cloud.lastError = ''; renderAll();
+        if (manual) toast('브리지 1회 업데이트 대기 — Apps Script 새 버전이 필요해요');
+        return false;
+      }
+      if (cls.kind === 'invalid' || cls.kind === 'error') throw new Error('bridge_' + (cls.error || cls.kind));
+      cloud.mode = 'connected';
+      cloud.lastError = '';
+      var remote = cls.kind === 'state' ? C.fromCloudState(cls.state) : C.defaultState();
+      var merged = C.mergeStates(state, remote);
+      merged.client_id = state.client_id || merged.client_id;
+      var needPush = merged.unsynced || cls.kind === 'empty';
+      if (cls.kind === 'empty') merged.unsynced = true;
+      state = merged;
+      if (needPush && !state.updated_at) state.updated_at = new Date().toISOString();
+      saveState();
+      renderAll();
+      if (needPush) return pushCloudState().then(function () { return true; });
+      return true;
+    }).catch(function () {
+      cloud.lastError = 'pull_failed';
+      if (cloud.mode !== 'connected') cloud.mode = 'error';
+      renderHeader(); renderCloudBanner(); renderCloudStatus();
+      if (manual) toast(navigator.onLine === false ? '오프라인 — 연결되면 자동으로 다시 시도해요' : '지금은 드라이브에 연결하지 못했어요');
+      if (state.unsynced && cloud.mode === 'connected') schedulePush(0);
+      return false;
+    }).then(function (r) { cloud.pulling = false; return r; });
+  }
+
+  function pushCloudState() {
+    var token = readToken();
+    if (!token) { cloud.mode = 'local'; renderHeader(); renderCloudBanner(); renderCloudStatus(); return Promise.resolve(false); }
+    if (cloud.mode === 'old_bridge' || cloud.mode === 'forbidden') return Promise.resolve(false);
+    if (cloud.pushing) { cloud.pushAgain = true; return Promise.resolve(false); }
+    cloud.pushing = true;
+    if (!state.client_id) state.client_id = C.newClientId();
+    if (!state.updated_at) state.updated_at = new Date().toISOString();
+    var snapshot = C.toCloudSnapshot(state);
+    var apiUrl = readApiUrl();
+    var body = JSON.stringify({ token: token, mode: 'todo_save', state: snapshot });
+
+    function postOnce() {
+      return fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body,
+        redirect: 'follow',
+        cache: 'no-store',
+        credentials: 'omit'
+      }).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+        return res.json();
+      });
+    }
+    function getFallback() {
+      var enc = encodeURIComponent(JSON.stringify(snapshot));
+      if (enc.length > CLOUD_FALLBACK_MAX) return Promise.reject(new Error('fallback_too_large'));
+      var url = apiUrl + (apiUrl.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(token) +
+        '&mode=todo_save&payload=' + enc + '&_t=' + Date.now();
+      return fetch(url, { method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'follow' }).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+        return res.json();
+      });
+    }
+
+    return postOnce().catch(function () { return getFallback(); }).then(function (json) {
+      if (json && json.ok === true) {
+        state.unsynced = false;
+        state.updated_at = snapshot.updated_at;
+        cloud.mode = 'connected';
+        cloud.lastError = '';
+        cloud.lastSaveAt = Date.now();
+        saveLastSave();
+        saveState();
+        return true;
+      }
+      if (json && json.ok === false && json.error === 'forbidden') {
+        cloud.mode = 'forbidden';
+        return false;
+      }
+      if (json && json.ok === false && json.error === 'too_large') {
+        cloud.lastError = 'too_large';
+        toast('저장할 내용이 너무 커요 — 메모·할 일을 조금 줄여 주세요');
+        return false;
+      }
+      throw new Error('unexpected_save_response');
+    }).catch(function () {
+      cloud.lastError = 'save_failed';
+      if (cloud.mode !== 'connected' && cloud.mode !== 'forbidden') cloud.mode = 'error';
+      return false;
+    }).then(function (ok) {
+      cloud.pushing = false;
+      renderAll();
+      if (ok && cloud.pushAgain) { cloud.pushAgain = false; schedulePush(0); }
+      return ok;
+    });
+  }
+
+  function schedulePush(delay) {
+    if (cloud.pushTimer) clearTimeout(cloud.pushTimer);
+    cloud.pushTimer = setTimeout(function () {
+      cloud.pushTimer = null;
+      if (!readToken()) { cloud.mode = 'local'; renderHeader(); renderCloudBanner(); renderCloudStatus(); return; }
+      pushCloudState();
+    }, delay == null ? PUSH_DEBOUNCE_MS : delay);
+  }
+
+  /* 사용자의 모든 변경(체크·찜·직접 추가·메모·삭제·복원) 뒤에 호출 → 저장 + 0.7초 뒤 자동 push */
+  function commitLocalChange() {
+    state.updated_at = new Date().toISOString();
+    state.unsynced = true;
+    saveState();
+    if (!readToken()) cloud.mode = 'local';
+    schedulePush();
+  }
+
   function renderSyncStatus() {
     if (!$('stUpdated')) return;
     $('stUpdated').textContent = data.updated_at ? C.formatKST(data.updated_at, true) : '—';
@@ -1097,6 +1613,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     renderAutoTab();
     renderMemoTab();
     renderSyncStatus();
+    renderCloudBanner();
+    renderCloudStatus();
   }
 
   /* ── data.json 자동 동기화 ── */
@@ -1151,7 +1669,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     if (!todo) return;
     var nowDone = !C.isDone(todo, state);
     state.ticks[id] = nowDone;
-    saveState();
+    state.done_at[id] = new Date().toISOString();
+    commitLocalChange();
     renderAll();
   }
 
@@ -1177,9 +1696,12 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       var t = findTodo(id);
       if (t) copyText(C.todoCopyText(t));
     } else if (act === 'del-todo') {
+      var delAt = new Date().toISOString();
       state.customTodos = state.customTodos.filter(function (x) { return x.id !== id; });
+      state.deleted_ids[id] = delAt;
+      delete state.ticks[id]; delete state.done_at[id]; delete state.stars[id]; delete state.starred_at[id];
       delete expanded[id];
-      saveState();
+      commitLocalChange();
       renderAll();
       toast('직접 추가한 할 일을 삭제했어요');
     } else if (act === 'open-done') {
@@ -1228,7 +1750,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       created_at: new Date().toISOString()
     };
     state.customTodos.unshift(t);
-    saveState();
+    delete state.deleted_ids[t.id];
+    commitLocalChange();
     return t;
   }
 
@@ -1242,7 +1765,8 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       created_at: new Date().toISOString()
     };
     state.notes.unshift(n);
-    saveState();
+    delete state.deleted_ids[n.id];
+    commitLocalChange();
     return n;
   }
 
@@ -1270,8 +1794,14 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     try {
       var obj = JSON.parse(text);
       var next = C.parseBackup(obj);
+      var keepClient = state.client_id;
+      next = C.ensureTimestamps(next);
+      next.client_id = keepClient;
+      // 복원한 항목은 예전 삭제 tombstone 을 지워서 다시 살려 준다
+      (next.customTodos || []).forEach(function (t) { delete next.deleted_ids[t.id]; });
+      (next.notes || []).forEach(function (n) { delete next.deleted_ids[n.id]; });
       state = next;
-      saveState();
+      commitLocalChange();
       renderAll();
       toast('백업을 복원했어요');
     } catch (e) {
@@ -1315,11 +1845,12 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       var auto = (data.automations || []).filter(function (a) { return a.id === id; })[0];
       if (!auto) return;
       if (act === 'star') {
-        if (state.stars[id]) delete state.stars[id];
-        else state.stars[id] = true;
-        saveState();
+        var nowStar = !state.stars[id];
+        state.stars[id] = nowStar;
+        state.starred_at[id] = new Date().toISOString();
+        commitLocalChange();
         renderAll();
-        toast(state.stars[id] ? '⭐ 요청 찜함 — 내 메모 탭에서 모아 볼 수 있어요' : '찜 해제');
+        toast(nowStar ? '⭐ 요청 찜함 — 내 메모 탭에서 모아 볼 수 있어요' : '찜 해제');
       } else if (act === 'copy-req') {
         copyText(C.autoRequestText(auto));
       }
@@ -1329,7 +1860,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       var n = addNote($('memoInput').value);
       if (!n) { toast('메모 내용을 적어 주세요'); return; }
       $('memoInput').value = '';
-      renderMemoTab();
+      renderAll();
       toast('메모 저장됨');
     });
 
@@ -1344,8 +1875,9 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       if (act === 'copy-note') copyText(note.text);
       else if (act === 'del-note') {
         state.notes = state.notes.filter(function (n) { return n.id !== id; });
-        saveState();
-        renderMemoTab();
+        state.deleted_ids[id] = new Date().toISOString();
+        commitLocalChange();
+        renderAll();
         toast('메모 삭제됨');
       }
     });
@@ -1360,6 +1892,12 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
       var sw = window.__todoSw;
       if (sw && sw.requestUpdate) sw.requestUpdate();
       renderSyncStatus();
+    });
+
+    $('cloudSyncNow').addEventListener('click', function () {
+      if (!readToken()) { toast('종합상황실 토큰을 1회 입력하면 자동으로 연동돼요'); return; }
+      var pr = pullCloudState(true);
+      if (pr && pr.then) pr.then(function (ok) { if (ok) toast('드라이브와 동기화했어요'); });
     });
 
     $('exportBtn').addEventListener('click', exportBackup);
@@ -1397,20 +1935,24 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
 
     // 자동 동기화 트리거: 1분마다(화면이 보일 때) + 화면이 다시 보일 때마다
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { syncNow(false, true); renderSyncStatus(); }
+      if (document.visibilityState === 'visible') { syncNow(false, true); renderSyncStatus(); pullCloudState(false, true); }
     });
-    window.addEventListener('pageshow', function () { syncNow(false, true); });
-    window.addEventListener('focus', function () { syncNow(false); });
-    window.addEventListener('online', function () { syncNow(false, true); });
-    window.addEventListener('offline', function () { syncOk = false; renderHeader(); renderSyncStatus(); });
+    window.addEventListener('pageshow', function () { syncNow(false, true); pullCloudState(false, true); });
+    window.addEventListener('focus', function () { syncNow(false); pullCloudState(); });
+    window.addEventListener('online', function () { syncNow(false, true); pullCloudState(false, true); });
+    window.addEventListener('offline', function () { syncOk = false; renderHeader(); renderSyncStatus(); renderCloudBanner(); renderCloudStatus(); });
     window.addEventListener('todo-sw-ready', function () { renderSyncStatus(); });
     syncTimer = setInterval(function () {
       if (document.visibilityState !== 'hidden') syncNow(false);
     }, SYNC_EVERY_MS);
+    cloudTimer = setInterval(function () {
+      if (document.visibilityState !== 'hidden') pullCloudState();
+    }, CLOUD_POLL_MS);
   }
 
   function boot() {
     state = loadState();
+    saveState();
     var cached = loadDataCache();
     if (cached) {
       data = cached;
@@ -1421,13 +1963,17 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     bindEvents();
     renderAll();
     syncNow(false);
+    pullCloudState();
     try {
       window.__todoBoard = {
         getData: function () { return data; },
         getState: function () { return state; },
         syncNow: syncNow,
         renderAll: renderAll,
-        addCustomTodo: addCustomTodo
+        addCustomTodo: addCustomTodo,
+        pullCloudState: pullCloudState,
+        pushCloudState: pushCloudState,
+        getCloud: function () { return { mode: cloud.mode, lastSaveAt: cloud.lastSaveAt, lastError: cloud.lastError, lastPullAt: cloud.lastPullAt }; }
       };
     } catch (e) {}
   }

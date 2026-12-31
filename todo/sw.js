@@ -1,4 +1,4 @@
-/* 하루엔소쿠 할 일·자동화 보드 PWA — Service Worker (/todo/ 스코프 전용) · v1.0.0
+/* 하루엔소쿠 할 일·자동화 보드 PWA — Service Worker (/todo/ 스코프 전용) · v1.1.0
  *
  * 원칙
  *  - 이 SW 는 자기 스코프(BASE + 'todo/') 아래 경로만 가로채고 캐시한다.
@@ -6,10 +6,11 @@
  *  - 네비게이션(index.html) · data.json · sw.js 는 network-first + cache: 'no-store'
  *    → 새 배포·새 data.json 이 즉시 반영되고, 실패(오프라인)일 때만 캐시 사본으로 폴백한다.
  *  - manifest · icons 같은 정적 자산은 cache-first + 백그라운드 최신화.
+ *  - 드라이브 자동 저장(Google Apps Script)은 교차 출처(script.google.com)라 이 SW 가 가로채지 않는다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제
  *    → 페이지의 controllerchange 핸들러가 안전 가드(1회 · 30초 쿨다운) 후 자동 리로드.
  */
-const SW_VERSION = 'haruensoku-todo-1.0.0';
+const SW_VERSION = 'haruensoku-todo-1.1.0';
 const CACHE_PREFIX = 'haruensoku-todo-';
 const CACHE_NAME = SW_VERSION;
 const SCOPE_URL = new URL('./', self.location.href).href;
