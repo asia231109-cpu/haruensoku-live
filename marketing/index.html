@@ -1081,7 +1081,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       '</div>');
       if (c.cp.has){
         html.push('<div class="tr-res"><h4>🟢 쿠팡이츠 결과</h4><div class="kpi-grid">' +
-          trKpi('광고비율', pct(c.cp.ratio, 2) + '%', '기준 5.21% 대비 ' + signedPp(c.cp.diffPp) + ' · 광고비 ' + signedPct(c.cp.savedPct), c.cp.saved >= 0 ? 'good' : 'bad') +
+          trKpi('광고비율', pct(c.cp.ratio, 2) + '%', '기준 5.21% 대비 ' + signedPp(c.cp.diffPp) + ' · 광고비 ' + signedPct(-c.cp.savedPct), c.cp.saved >= 0 ? 'good' : 'bad') +
           trKpi('기준 비율이었다면 광고비', fmtN(c.cp.baseAd) + '원', '실제 ' + fmtN(c.cp.ad) + '원') +
           trKpi('절약액', signed(c.cp.saved), '매출 ' + fmtN(c.cp.rev) + '원 기준', c.cp.saved >= 0 ? 'good' : 'bad') +
         '</div></div>');
