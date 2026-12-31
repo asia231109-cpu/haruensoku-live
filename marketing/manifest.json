@@ -1,0 +1,41 @@
+{
+  "name": "하루엔소쿠 마케팅실",
+  "short_name": "마케팅실",
+  "description": "하루엔소쿠 부평역점 마케팅실 — 쿠팡이츠·배민 광고 실측 기준선과 1/14 전·후 트래커, 한그릇 마진 계산기, 부평역 경쟁·4대 앱 전략·실행 체크리스트",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "theme_color": "#7C3AED",
+  "background_color": "#f4f5f7",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

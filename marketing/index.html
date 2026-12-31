@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7C3AED">
+<meta name="description" content="하루엔소쿠 부평역점 마케팅실 — 쿠팡이츠·배민 우리가게클릭 실측 기준선, 1/14 전·후 트래커, 한그릇 마진 계산기, 부평역 경쟁·4대 앱 전략, 실행 체크리스트">
+<title>📣 하루엔소쿠 마케팅실</title>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=1">
+<link rel="shortcut icon" type="image/png" href="./icons/favicon-32.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png?v=1">
+<link rel="manifest" href="./manifest.json?v=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="마케팅실">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#f4f4f8; --card:#ffffff; --soft:#faf9fe; --line:#e6e4ee; --line2:#eeecf5;
+  --ink:#14121f; --muted:#5b5b6b; --faint:#8d8da0;
+  --purple:#7C3AED; --purple-d:#5B21B6; --purple-dd:#4C1D95; --purple-l:#8B5CF6;
+  --purple-bg:#f5f3ff; --purple-line:#ddd6fe;
+  --ok:#15803d; --okbg:#e8f7ee; --bad:#b91c1c; --badbg:#fee2e2;
+  --warn:#92400e; --warnbg:#fff7e6; --warnline:#f6dcae;
+  --shadow:0 1px 2px rgba(20,18,31,.04), 0 6px 18px rgba(20,18,31,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Pretendard",system-ui,sans-serif;
+  font-size:13.5px; line-height:1.45; word-break:keep-all; overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%; font-variant-numeric:tabular-nums;
+}
+button{font-family:inherit}
+a{color:inherit}
+input{font-family:inherit}
+
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:linear-gradient(90deg,#5B21B6,#7C3AED 55%,#8B5CF6);
+  color:#fff; font-size:12px; font-weight:800; letter-spacing:-.01em;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  box-shadow:0 2px 10px rgba(124,58,237,.25);
+}
+.topbar .s-left{display:inline-flex; align-items:center; gap:6px; min-width:0}
+.topbar .s-left .t{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.topbar .live-tag{flex:none; font-size:10px; font-weight:800; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:1px 7px}
+.topbar .s-right{display:inline-flex; align-items:center; gap:6px; flex:none}
+.topbar a{flex:none; text-decoration:none; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.42); border-radius:999px; padding:3px 10px; font-size:11.5px}
+
+.wrap{max-width:760px; margin:0 auto; padding:14px 12px 40px}
+.head{padding:2px 2px 4px}
+.head h1{margin:0; font-size:21px; font-weight:900; letter-spacing:-.03em; line-height:1.25}
+.head .sub{margin:5px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5}
+.sec-lead{font-size:11.5px; color:var(--muted); margin:2px 2px 10px; line-height:1.55}
+
+.tabs{position:sticky; top:calc(34px + env(safe-area-inset-top)); z-index:40; display:flex; gap:6px; padding:8px 0 10px; background:linear-gradient(var(--bg) 78%, rgba(244,244,248,0)); overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:12.5px; font-weight:800; padding:9px 14px; border-radius:999px; cursor:pointer; transition:background .12s, color .12s, border-color .12s}
+.tab[aria-selected="true"]{background:var(--purple); color:#fff; border-color:var(--purple)}
+.tab:focus-visible{outline:2px solid var(--purple-l); outline-offset:2px}
+.panel[hidden]{display:none}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:14px}
+.card-h{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:11px 14px 9px; border-bottom:1px solid var(--line); background:var(--soft)}
+.card-h h2{margin:0; font-size:14.5px; font-weight:900; letter-spacing:-.01em}
+.card-h.cg{background:#f2fbf5}
+.card-h.bm{background:#fffaf0}
+.card-h.yg{background:#fff5ee}
+.card-h.dd{background:#f5f3ff}
+.card-b{padding:12px 14px 14px}
+.pill{font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px; white-space:nowrap; background:var(--purple-bg); color:var(--purple-d); border:1px solid var(--purple-line)}
+
+.big-kpi{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.kpi-label{font-size:11.5px; color:var(--muted); font-weight:700}
+.kpi-big{font-size:26px; font-weight:900; letter-spacing:-.03em; color:var(--purple-d); line-height:1.15}
+
+.split-bar{display:flex; height:26px; border-radius:8px; overflow:hidden; font-size:10.5px; font-weight:800; margin:6px 0 10px}
+.split-bar .sb-ad{width:52.1%; background:linear-gradient(90deg,#7C3AED,#8B5CF6); color:#fff; display:flex; align-items:center; padding:0 8px; white-space:nowrap}
+.split-bar .sb-non{flex:1; background:#ddd6fe; color:#3b0764; display:flex; align-items:center; justify-content:flex-end; padding:0 8px; white-space:nowrap}
+
+.kpi-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+@media (min-width:640px){ .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.kpi{background:#f8f7fc; border:1px solid var(--line2); border-radius:12px; padding:8px 10px; min-width:0}
+.kpi span{display:block; font-size:10.5px; color:var(--muted); font-weight:700}
+.kpi b{display:block; font-size:14px; font-weight:900; letter-spacing:-.01em; margin-top:1px}
+.kpi small{display:block; font-size:10.5px; color:var(--faint); line-height:1.4; margin-top:2px}
+.kpi.alert{background:var(--warnbg); border-color:var(--warnline)}
+.kpi.alert b{color:var(--warn)}
+.kpi.good b{color:var(--ok)}
+.kpi.bad b{color:var(--bad)}
+
+h3.sub-h{margin:14px 0 6px; font-size:12.5px; font-weight:900; color:var(--ink)}
+.cmp{width:100%; border-collapse:collapse; font-size:11.5px; margin-top:4px}
+.cmp th{font-size:10.5px; color:var(--muted); font-weight:800; text-align:left; padding:5px 4px; border-bottom:1px solid var(--line)}
+.cmp th:nth-child(n+2), .cmp td:nth-child(n+2){text-align:right}
+.cmp td{padding:6px 4px; border-bottom:1px solid var(--line2); vertical-align:top}
+.cmp td small{color:var(--faint); font-size:10px}
+.cmp td:last-child{font-weight:900}
+.cmp tr.hl td{background:var(--purple-bg)}
+.cmp td.good{color:var(--ok)}
+
+.note{font-size:11.5px; color:var(--muted); line-height:1.55; margin:8px 0 0}
+.note.warn{background:var(--warnbg); border-left:3px solid #f59e0b; padding:6px 9px; border-radius:6px; color:#7c4a03}
+.note b{color:var(--ink)}
+.note.warn b{color:#7c4a03}
+.tag-est{display:inline-block; font-size:10px; font-weight:800; background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:999px}
+.tag-asm{display:inline-block; font-size:10px; font-weight:800; background:#e0e7ff; color:#3730a3; padding:1px 6px; border-radius:999px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; background:#f1eff8; border-radius:5px; padding:1px 5px; color:var(--purple-dd)}
+
+.be-wrap{margin-top:12px}
+.be-head{display:flex; flex-direction:column; gap:1px; font-size:11.5px}
+.be-head b{font-size:12.5px; color:var(--purple-dd)}
+.be-head span{color:var(--muted)}
+.be-bar{position:relative; height:14px; background:#ede9fe; border-radius:999px; margin:24px 0 5px}
+.be-fill{height:100%; width:52.1%; background:linear-gradient(90deg,#a78bfa,#7C3AED); border-radius:999px}
+.be-mark{position:absolute; left:50%; top:-4px; bottom:-4px; width:2px; background:#111}
+.be-mark span{position:absolute; left:50%; transform:translateX(-50%); top:-17px; font-size:10px; font-weight:800; color:#111; white-space:nowrap}
+.be-scale{display:flex; justify-content:space-between; font-size:10px; color:var(--faint)}
+
+.chart{margin-top:6px; background:#fbfaff; border:1px solid var(--line2); border-radius:12px; padding:4px 4px 0}
+.chart svg{width:100%; height:auto; display:block}
+.chart-legend{display:flex; flex-direction:column; gap:3px; font-size:10.5px; color:var(--muted); margin-top:6px}
+.chart-legend i{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:-1px}
+.lg-on{background:#7C3AED} .lg-off{background:#d1d5db}
+
+.tr-grid{display:grid; grid-template-columns:1fr; gap:10px; margin-top:10px}
+@media (min-width:620px){ .tr-grid{grid-template-columns:1fr 1fr} }
+.tr-box{background:#f8f7fc; border:1px solid var(--line2); border-radius:12px; padding:10px 11px}
+.tr-box h3{margin:0 0 8px; font-size:12.5px; font-weight:900}
+.fld{display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--muted); margin-bottom:8px; min-width:0}
+.fld:last-child{margin-bottom:0}
+.fld input{border:1px solid #d9d6e8; border-radius:9px; padding:9px 10px; font-size:14px; font-weight:700; background:#fff; color:var(--ink); width:100%}
+.fld input:focus{outline:2px solid var(--purple-l); outline-offset:0; border-color:var(--purple)}
+.fld em{font-style:normal; color:var(--faint); font-weight:600}
+.fld-row{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
+.fld-row .fld{margin-bottom:0}
+.tr-days{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-top:10px}
+.fld.narrow{width:110px; margin-bottom:0}
+.btn{border:1px solid #d9d6e8; background:#fff; color:var(--ink); border-radius:999px; padding:8px 12px; font-size:12px; font-weight:800; cursor:pointer}
+.btn:active{background:var(--purple-bg)}
+.btn.ghost{color:var(--muted); border-color:#e2e0ec}
+.save-ind{font-size:11px; color:var(--faint); margin-left:auto; align-self:center; font-weight:700}
+.tr-results{margin-top:10px; display:flex; flex-direction:column; gap:10px}
+.tr-empty{font-size:11.5px; color:var(--faint); margin:0; background:#fafafc; border:1px dashed #ddd9ea; border-radius:10px; padding:10px; line-height:1.5}
+.tr-res h4{margin:0 0 6px; font-size:12.5px; font-weight:900; color:var(--purple-dd)}
+.tr-sum{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; background:var(--purple-bg); border:1px solid var(--purple-line); border-radius:12px; padding:10px 11px}
+.tr-sum span{display:block; font-size:10.5px; color:var(--muted); font-weight:700}
+.tr-sum b{font-size:14.5px; font-weight:900; color:var(--purple-dd)}
+.tr-sum small{display:block; font-size:10px; color:var(--faint); line-height:1.4}
+
+.snap-list{display:flex; flex-direction:column; gap:7px}
+.snap-row{display:grid; grid-template-columns:56px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:11.5px}
+.snap-name{font-weight:800}
+.snap-bar{height:10px; background:#efeef6; border-radius:999px; overflow:hidden}
+.snap-bar i{display:block; height:100%; background:linear-gradient(90deg,#7C3AED,#a78bfa); border-radius:999px}
+.snap-bar.unknown{background:repeating-linear-gradient(90deg,#efeef6 0 6px,#e3e0f0 6px 12px)}
+.snap-val{font-weight:800; text-align:right; font-size:11px; white-space:nowrap}
+
+/* ---- 계산기 ---- */
+.seg-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.seg-label{font-size:11.5px; font-weight:800; color:var(--muted); min-width:82px}
+.seg{display:inline-flex; background:#f1eff8; border:1px solid #e2dff0; border-radius:999px; padding:2px; gap:2px}
+.seg-btn{border:0; background:transparent; color:var(--muted); font-size:12px; font-weight:800; padding:6px 12px; border-radius:999px; cursor:pointer}
+.seg-btn[aria-pressed="true"]{background:var(--purple); color:#fff}
+.slider-row{display:grid; grid-template-columns:96px minmax(0,1fr) 48px; align-items:center; gap:8px; margin-top:10px; font-size:12px}
+.slider-row label{font-weight:800}
+.slider-row input[type="range"]{width:100%; accent-color:var(--purple); height:24px}
+.slider-row output{text-align:right; font-weight:900; color:var(--purple-d); font-size:13px}
+.fld-inline{margin-top:8px}
+.fld-inline .fld{width:150px; margin-bottom:0}
+.preset-row{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:12px}
+.calc-summary{margin:0 0 12px}
+.sum-box{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; background:linear-gradient(135deg,#5B21B6,#7C3AED); color:#fff; border-radius:14px; padding:12px}
+@media (min-width:620px){ .sum-box{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.sum-box span{display:block; font-size:10.5px; opacity:.85}
+.sum-box b{font-size:15px; font-weight:900}
+.calc-rows{display:flex; flex-direction:column; gap:10px; margin-bottom:14px}
+.mrow{background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 12px; box-shadow:var(--shadow)}
+.mrow.miss{border-color:#f3c7c7; background:#fffafa}
+.mrow-top{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+.mrow-name{font-size:14.5px; font-weight:900; letter-spacing:-.01em}
+.mprice{font-size:11px; font-weight:600; color:var(--muted); margin-left:4px}
+.badge{font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 8px; white-space:nowrap}
+.badge.pass{background:var(--okbg); color:var(--ok)}
+.badge.fail{background:var(--badbg); color:var(--bad)}
+.mrow-ctrl{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; margin-top:8px}
+.mrow-ctrl input[type="range"]{width:100%; accent-color:var(--purple); height:24px}
+.mrow-disc{font-size:12px; font-weight:800; text-align:right; white-space:nowrap}
+.mrow-disc span{color:var(--purple-d); font-weight:700; font-size:11px}
+.mrow-disc b{font-size:13px}
+.mrow-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px}
+.mrow-grid > div{background:#f8f7fc; border-radius:10px; padding:6px 7px; min-width:0}
+.mrow-grid span{display:block; font-size:10px; color:var(--muted); font-weight:700}
+.mrow-grid b{font-size:13px; font-weight:900}
+.mrow-grid small{display:block; font-size:10px; color:var(--muted)}
+.up{color:var(--ok)} .down{color:var(--bad)}
+.mrow-detail{margin-top:7px; font-size:10.5px; color:var(--muted); line-height:1.45}
+
+.bul{margin:0; padding-left:16px; display:flex; flex-direction:column; gap:6px; font-size:12px; line-height:1.55; color:#3d3a4d}
+.bul li b{color:var(--ink)}
+
+/* ---- 전략 ---- */
+.rival-list{display:flex; flex-direction:column; gap:8px; margin-top:8px}
+.rival{background:#f8f7fc; border:1px solid var(--line2); border-radius:12px; padding:9px 10px}
+.rival-top{display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap}
+.rival-top b{font-size:13px; font-weight:900}
+.rtag{font-size:10px; font-weight:800; border-radius:999px; padding:2px 7px; white-space:nowrap}
+.rtag.low{background:#e0f2fe; color:#0369a1}
+.rtag.premium{background:#fce7f3; color:#9d174d}
+.rtag.mid{background:#ede9fe; color:#5b21b6}
+.rival-p{font-size:11.5px; color:var(--muted); margin-top:3px}
+.pos-box{margin-top:12px; background:var(--purple-bg); border:1px solid var(--purple-line); border-radius:12px; padding:11px 12px}
+.pos-box h3{margin:0 0 4px; font-size:13px; font-weight:900; color:var(--purple-dd)}
+.pos-box.hero{margin-top:0; margin-bottom:10px; background:linear-gradient(135deg,#5B21B6,#7C3AED); border-color:#5B21B6}
+.pos-box.hero h3{color:#fff; font-size:14px}
+.pos-box.hero .pos-main{color:#f5f3ff}
+.pos-box.hero .pos-main b{color:#fff}
+.pos-box.hero .pos-main small{font-weight:600; opacity:.88}
+.pos-main{font-size:13px; font-weight:800; margin:0 0 8px; color:#2e1065; line-height:1.5}
+.strategy{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px; font-size:12px; line-height:1.55; color:#3d3a4d}
+.strategy li b{color:var(--ink)}
+.free{display:inline-block; font-size:10px; font-weight:800; background:var(--okbg); color:var(--ok); border-radius:999px; padding:1px 7px; margin-left:4px}
+.chk-head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.chk-progress{flex:1; height:8px; background:#efeef6; border-radius:999px; overflow:hidden}
+.chk-bar{height:100%; width:0; background:linear-gradient(90deg,#7C3AED,#a78bfa); border-radius:999px; transition:width .2s}
+.chk-progress-txt{font-size:11.5px; font-weight:800; color:var(--purple-d); white-space:nowrap}
+.check-list{display:flex; flex-direction:column; gap:8px}
+.chk{display:flex; gap:9px; align-items:flex-start; background:#f8f7fc; border:1px solid var(--line2); border-radius:12px; padding:10px 11px; cursor:pointer}
+.chk input{margin-top:2px; width:18px; height:18px; accent-color:var(--purple); flex:none}
+.chk-body{min-width:0; flex:1}
+.chk-t{display:block; font-size:12.5px; font-weight:800; line-height:1.45}
+.chk-d{display:block; font-size:11px; color:var(--muted); line-height:1.5; margin-top:2px}
+.chk-w{display:block; font-size:10.5px; color:var(--purple-d); margin-top:3px; font-weight:700}
+.chk.done .chk-t{text-decoration:line-through; color:var(--faint)}
+
+.foot-links{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; font-size:11.5px; font-weight:700; color:var(--muted); margin-top:4px}
+.foot-links a{text-decoration:underline; padding:6px 4px}
+.foot-note{margin:8px 4px 0; font-size:10.5px; color:var(--faint); line-height:1.6; text-align:center}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="s-left"><span class="t">📣 하루엔소쿠 마케팅실</span><span class="live-tag">본판</span></div>
+  <div class="s-right"><a href="../">📊 종합상황실</a><a href="../preview/">👀 미리보기</a></div>
+</header>
+<div class="wrap">
+  <header class="head">
+    <h1>하루엔소쿠 부평역점 마케팅실</h1>
+    <p class="sub">쿠팡·배민 광고 실측 기준선 → 2027-01-01 세팅 → <b>1/14 전·후 비교</b>까지 한 화면에서. 한그릇 마진 계산기 · 부평역 경쟁 · 4대 앱 전략 · 실행 체크리스트. 피클 사용량 0원(GitHub Pages 정적 앱).</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="마케팅실 탭">
+    <button type="button" class="tab" id="tab-status" role="tab" aria-selected="true" aria-controls="panel-status" data-tab="status">📊 현황 · 비교</button>
+    <button type="button" class="tab" id="tab-calc" role="tab" aria-selected="false" aria-controls="panel-calc" data-tab="calc">🧮 한그릇 · 마진 계산기</button>
+    <button type="button" class="tab" id="tab-strategy" role="tab" aria-selected="false" aria-controls="panel-strategy" data-tab="strategy">🗺️ 부평역 경쟁 · 4대 앱 전략</button>
+  </nav>
+
+  <main>
+  <!-- ===================== 탭 1: 현황 · 비교 ===================== -->
+  <section id="panel-status" class="panel" role="tabpanel" aria-labelledby="tab-status">
+    <p class="sec-lead">2026-12-31 기준 실측 숫자만 담았어요. 임시·가정은 <span class="tag-est">임시</span> <span class="tag-asm">가정</span> 배지로 표시합니다.</p>
+
+    <!-- 쿠팡이츠 기준선 -->
+    <article class="card">
+      <div class="card-h cg">
+        <h2>🟢 쿠팡이츠 기준선</h2>
+        <span class="pill">2026.10.01~12.31 · 92일 실측</span>
+      </div>
+      <div class="card-b">
+        <div class="big-kpi">
+          <span class="kpi-label">전체 매출</span>
+          <span class="kpi-big">21,737,400원</span>
+        </div>
+        <div class="split-bar" role="img" aria-label="광고 매출 52.1%, 비광고 47.9%">
+          <div class="sb-ad">광고 52.1%</div>
+          <div class="sb-non">비광고 47.9%</div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>광고 매출 (신규 10%)</span><b>11,332,400원</b><small>52.1% · 555건 · 신규 551명 · 평균객단가 20,419원</small></div>
+          <div class="kpi"><span>비광고 (재주문 등)</span><b>10,405,000원</b><small>47.9%</small></div>
+          <div class="kpi"><span>광고비</span><b>1,133,240원</b><small>VAT 별도 · 월 377,747원</small></div>
+          <div class="kpi"><span>노출 → 클릭</span><b>77,328 → 3,673</b><small>CTR 4.75%</small></div>
+          <div class="kpi"><span>전환율 (CVR)</span><b>15.11%</b><small>광고 주문 555건 ÷ 클릭 3,673회</small></div>
+          <div class="kpi"><span>최근 주 (12.21~27)</span><b>60건 · 1,344,100원</b><small>신규 60명 (주문 60건 전원 신규)</small></div>
+        </div>
+        <p class="note">신규(광고) 매출 비중 <b>52.1%</b> — 신규 고객 1명당 1건꼴(551명/555건)로 사실상 광고 주문이 곧 신규 주문이에요.</p>
+      </div>
+    </article>
+
+    <!-- 쿠팡 신규 10% vs 전고객 5% -->
+    <article class="card">
+      <div class="card-h cg">
+        <h2>⚖️ 쿠팡: 신규 10% vs 전고객 5%</h2>
+        <span class="pill">같은 3개월 매출 기준</span>
+      </div>
+      <div class="card-b">
+        <table class="cmp">
+          <thead><tr><th>전고객 5% 시나리오</th><th>3개월 광고비</th><th>현재 대비</th></tr></thead>
+          <tbody>
+            <tr><td>상한 · 100% 광고경유</td><td>1,086,870원</td><td class="good">−46,370원</td></tr>
+            <tr class="hl"><td>현실 · 80% 광고경유</td><td>869,496원</td><td class="good">−263,744원</td></tr>
+            <tr><td>보수 · 65% 광고경유</td><td>706,466원</td><td class="good">−426,774원</td></tr>
+          </tbody>
+        </table>
+        <p class="note">현재 <b>신규 10%</b> 3개월 광고비 <b>1,133,240원</b>(VAT 별도) 기준.</p>
+
+        <div class="be-wrap">
+          <div class="be-head">
+            <b>분기점: 신규 비중 50%</b>
+            <span>현재 신규 비중 52.1% → 이미 분기점 위 (100% 경유해도 5%가 더 싸요)</span>
+          </div>
+          <div class="be-bar" role="img" aria-label="신규 비중 52.1%, 분기점 50%">
+            <div class="be-fill"></div>
+            <div class="be-mark"><span>분기점 50%</span></div>
+          </div>
+          <div class="be-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+        </div>
+
+        <p class="note">신규 10%는 ‘신규 주문 매출의 10%’, 전고객 5%는 ‘광고를 타고 온 모든 주문 매출의 5%’를 냅니다. 신규 비중 s, 광고 경유율 p면 <b>10%×s = 5%×p → 손익분기 s = p/2</b>. 경유율 100%일 때 분기점이 딱 50%이고, 지금 52.1%라 전 고객이 전부 광고를 타고 와도 5%가 더 쌉니다.</p>
+        <p class="note warn"><b>단서</b> — 재주문 고객 유입으로 총매출이 늘면 5%의 절대액도 늘 수 있지만, 그만큼 주문·마진이 함께 늘어요. 비교는 VAT 별도 기준입니다. 바꿀 때는 기존 ‘신규 10%’를 <b>삭제하지 말고 꺼짐만</b> 누르세요(성과 기록 보호 · 반영 최대 4시간).</p>
+      </div>
+    </article>
+
+    <!-- 배민 우리가게클릭 기준선 -->
+    <article class="card">
+      <div class="card-h bm">
+        <h2>🟡 배민 우리가게클릭 기준선</h2>
+        <span class="pill">2026년 11월 · 30일 실측</span>
+      </div>
+      <div class="card-b">
+        <div class="kpi-grid">
+          <div class="kpi"><span>노출 → 클릭</span><b>48,295 → 1,723</b><small>CTR 3.57%</small></div>
+          <div class="kpi"><span>주문</span><b>323건</b><small>CVR 18.75%</small></div>
+          <div class="kpi"><span>매출</span><b>6,236,400원</b><small>평균객단가 19,308원</small></div>
+          <div class="kpi"><span>광고비</span><b>775,350원</b><small>ROAS 8.04배 · 건당 2,400원 · 매출대비 12.43%</small></div>
+          <div class="kpi alert"><span>실제 클릭당 과금</span><b>450.0원 고정</b><small>775,350 ÷ 1,723 = 450.0원 (가동 16일 전부 동일)</small></div>
+          <div class="kpi alert"><span>30일 중 광고 0원</span><b>14일</b><small>가동 16일 · 일평균 20.2건 · 48,459원</small></div>
+        </div>
+
+        <h3 class="sub-h">💡 같은 예산 775,350원 · 클릭단가 시뮬레이션</h3>
+        <table class="cmp">
+          <thead><tr><th>희망가 (VAT 포함 실과금)</th><th>클릭수</th><th>예상 주문</th><th>예상 매출</th></tr></thead>
+          <tbody>
+            <tr><td>450원 <small>(현재 실측)</small></td><td>1,723회</td><td>323건</td><td>6,236,400원 <small>실측</small></td></tr>
+            <tr class="hl"><td>350원 <small>(+VAT = 385원)</small></td><td>2,013회</td><td>377건</td><td>약 728만 원</td></tr>
+            <tr><td>300원 <small>(+VAT = 330원)</small></td><td>2,349회</td><td>440건</td><td>약 850만 원</td></tr>
+          </tbody>
+        </table>
+        <p class="note"><span class="tag-asm">가정</span> 전환율 18.8%(11월 실측 18.75% 반올림) · 객단가 19,308원 고정. 클릭수 = 예산 ÷ 실과금 단가(내림). 단가를 낮추면 노출 순위가 바뀔 수 있으니 <b>2주 테스트</b>로 전환율·주문수 하락 여부를 꼭 확인하세요. 0원이었던 14일이 임시 휴무·예산 소진·중단 중 무엇이었는지도 12월 데이터로 확인이 필요해요.</p>
+
+        <h3 class="sub-h">📅 11월 일별 주문·광고비 (막대 = 광고비, 숫자 = 주문건수)</h3>
+        <div id="bm-daily-chart" class="chart"></div>
+        <div class="chart-legend">
+          <span><i class="lg-on"></i> 가동 16일 (2·3·6·13·17~22·24~29일) · 323건 · 775,350원</span>
+          <span><i class="lg-off"></i> 광고 0원 14일 (1·4·5·7~12·14~16·23·30일)</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 1/14 전·후 트래커 -->
+    <article class="card" id="tracker-card">
+      <div class="card-h">
+        <h2>📆 1/14 전·후 성과 트래커</h2>
+        <span class="pill">2027-01-14 점검</span>
+      </div>
+      <div class="card-b">
+        <p class="note">2027-01-01 세팅 변경 후 <b>2027-01-14(목)</b> 캡처에 보이는 숫자를 그대로 넣으면, 위 기준선 대비 <b>광고비율 증감 · 절약액 · 순이익 변화</b>를 바로 계산해요. 기간이 달라도 비율(광고비율·ROAS·건당 광고비)은 기준선과 그대로 비교되고, 절약액은 입력한 매출 기준으로 계산됩니다. 입력값은 이 기기 브라우저에만 저장돼요(localStorage <code>mkt_live_tracker_v1</code>).</p>
+
+        <div class="tr-grid">
+          <div class="tr-box">
+            <h3>🟢 쿠팡이츠 (1/14 캡처)</h3>
+            <label class="fld" for="tr-cp-rev"><span>매출 (원)</span><input id="tr-cp-rev" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 8,500,000"></label>
+            <label class="fld" for="tr-cp-ad"><span>광고비 (원)</span><input id="tr-cp-ad" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 340,000"></label>
+          </div>
+          <div class="tr-box">
+            <h3>🟡 배민 우리가게클릭 (1/14 캡처)</h3>
+            <label class="fld" for="tr-bm-rev"><span>매출 (원)</span><input id="tr-bm-rev" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 3,100,000"></label>
+            <label class="fld" for="tr-bm-ad"><span>광고비 (원)</span><input id="tr-bm-ad" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 380,000"></label>
+            <div class="fld-row">
+              <label class="fld" for="tr-bm-orders"><span>주문건수 <em>(선택)</em></span><input id="tr-bm-orders" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 170"></label>
+              <label class="fld" for="tr-bm-clicks"><span>클릭수 <em>(선택)</em></span><input id="tr-bm-clicks" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 900"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tr-days">
+          <label class="fld narrow" for="tr-days"><span>입력 기간(일)</span><input id="tr-days" type="text" inputmode="numeric" autocomplete="off" value="14"></label>
+          <button type="button" class="btn ghost" id="tr-reset">입력 지우기</button>
+          <span class="save-ind" id="tr-status">아직 입력 없음</span>
+        </div>
+        <div id="tr-results" class="tr-results"></div>
+      </div>
+    </article>
+
+    <!-- 4대 앱 일매출 스냅샷 -->
+    <article class="card">
+      <div class="card-h">
+        <h2>📸 4대 앱 일매출 스냅샷</h2>
+        <span class="pill">2026-12-30 실측</span>
+      </div>
+      <div class="card-b">
+        <div class="snap-list">
+          <div class="snap-row"><span class="snap-name">배민</span><div class="snap-bar"><i style="width:49.0%"></i></div><span class="snap-val">31건 · 689,500원</span></div>
+          <div class="snap-row"><span class="snap-name">쿠팡이츠</span><div class="snap-bar"><i style="width:28.3%"></i></div><span class="snap-val">17건 · 398,200원</span></div>
+          <div class="snap-row"><span class="snap-name">홀</span><div class="snap-bar"><i style="width:22.7%"></i></div><span class="snap-val">17건 · 318,700원</span></div>
+          <div class="snap-row"><span class="snap-name">요기요</span><div class="snap-bar unknown"></div><span class="snap-val">4건 · 금액 미확인</span></div>
+          <div class="snap-row"><span class="snap-name">땡겨요</span><div class="snap-bar"><i style="width:0%"></i></div><span class="snap-val">0건</span></div>
+        </div>
+        <p class="note">합계 <b>69건</b> · 확인된 매출 <b>1,406,400원</b> (요기요 4건은 금액 미확인이라 합계에서 제외). 평균객단가 배민 22,242원 · 쿠팡이츠 23,424원 · 홀 18,747원. 막대 비율은 확인된 매출 합계 기준이에요.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== 탭 2: 한그릇 · 마진 계산기 ===================== -->
+  <section id="panel-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc" hidden>
+    <p class="sec-lead">정가·할인액을 바꾸면 실측 정산 공식으로 <b>건당 실입금·순마진·현재 20% 대비 회수액</b>이 즉시 다시 계산돼요. 원가율은 레시피 확정 전이라 <span class="tag-est">임시 34%</span>예요.</p>
+
+    <article class="card">
+      <div class="card-h">
+        <h2>⚙️ 계산 조건</h2>
+      </div>
+      <div class="card-b">
+        <div class="seg-row">
+          <span class="seg-label">플랫폼</span>
+          <div class="seg" role="group" aria-label="플랫폼 선택">
+            <button type="button" class="seg-btn" data-plat="baemin" aria-pressed="true">배민 알뜰</button>
+            <button type="button" class="seg-btn" data-plat="coupang" aria-pressed="false">쿠팡이츠</button>
+          </div>
+        </div>
+        <div class="seg-row">
+          <span class="seg-label">배달비 지원 기준</span>
+          <div class="seg" role="group" aria-label="배달비 지원 기준">
+            <button type="button" class="seg-btn" data-basis="after" aria-pressed="true">할인 후 기준 가정</button>
+            <button type="button" class="seg-btn" data-basis="before" aria-pressed="false">할인 전 기준</button>
+          </div>
+        </div>
+        <p class="note">2027 배달비 지원 기준선(2027-01-01~): 배민 한그릇 <b>≤9,900 800 · ≤12,000 500 · ≤13,000 400 · ≤15,000 300</b> / 쿠팡 딱 1인분 <b>≤9,900 800 · ≤12,000 500 · ≤13,000 500 · ≤15,000 500</b>. 공지에 할인 전/후 기준이 명시돼 있지 않아 토글로 가정을 골라요(사장님 앱 공지 확인 필요).</p>
+
+        <div class="slider-row">
+          <label for="calc-cost">원가율 <span class="tag-est">임시</span></label>
+          <input id="calc-cost" type="range" min="25" max="45" step="1" value="34">
+          <output id="calc-cost-v">34%</output>
+        </div>
+        <div class="slider-row" id="calc-ad-row" style="display:none">
+          <label for="calc-ad">쿠팡 광고%</label>
+          <input id="calc-ad" type="range" min="0" max="15" step="1" value="5">
+          <output id="calc-ad-v">5%</output>
+        </div>
+        <div class="fld-inline">
+          <label class="fld narrow" for="calc-pack"><span>포장비 (원/건)</span><input id="calc-pack" type="text" inputmode="numeric" autocomplete="off" value="0"></label>
+        </div>
+
+        <div class="preset-row">
+          <span class="seg-label">추천 프리셋</span>
+          <button type="button" class="btn" data-preset="bm">배민 추천 (10%↑·≤12,000)</button>
+          <button type="button" class="btn" data-preset="cp15">쿠팡 추천 15%↑ (광고 5%)</button>
+          <button type="button" class="btn ghost" data-preset="cp20">쿠팡 20% 할인안 (참고·더 깊게)</button>
+        </div>
+        <p class="note" id="rule-banner"></p>
+        <p class="note">💡 <b>에비텐우동 · 냉모밀 · 알밥</b>은 모두 <b>10,900원</b>이라, 배민 한그릇에 <b>3개를 한 번에 묶어 −1,100원</b>으로 등록할 수 있어요(쿠팡은 3개 모두 −1,700원).</p>
+      </div>
+    </article>
+
+    <div id="calc-summary" class="calc-summary"></div>
+    <div id="calc-rows" class="calc-rows"></div>
+
+    <article class="card">
+      <div class="card-h">
+        <h2>🧾 적용한 실측 정산 공식</h2>
+        <span class="pill">정산서 1원 단위 검증</span>
+      </div>
+      <div class="card-b">
+        <ul class="bul">
+          <li><b>배민 알뜰배달</b> — 중개이용료 <code>round(할인 후 결제금액 × 7.8%)</code> · 결제정산수수료 <code>round(할인 후 × 3.0%)</code>(선불) · 배달비 <code>3,300 − 2027 지원</code> · 부가세 <code>floor((중개+결제+배달) × 10%)</code> · <code>실입금 = 할인 후 결제금액 − 중개 − 결제 − 배달 − 부가세</code></li>
+          <li><b>쿠팡이츠</b> — 중개이용료 <code>round(할인 전 매출 × 7.8%)</code> · PG <code>round(할인 후 × 3.0%)</code> · 광고비 <code>round(할인 전 매출 × 광고%)</code> · 배달비 <code>3,300 − 2027 지원</code> · 부가세 <code>round((중개+PG+배달+광고) × 10%)</code> · <code>실입금 = 매출 − 상점부담 할인 − 중개 − PG − 배달 − 광고 − 부가세</code></li>
+          <li><b>순마진</b> = 실입금 − 원가(정가 × 원가율) − 포장비. <b>현재 20% 대비 회수액</b> = 추천 할인 실입금 − 지금 한그릇 20% 할인(에비텐 −2,200 · 냉모밀/알밥 −2,200 · 가라아게동 −2,500 · 로스카츠 −2,700 · 스키야키나베 −2,900) 실입금.</li>
+          <li><b>규칙 배지</b> — 배민 <code>할인율 10~40% &amp; 할인 후 ≤12,000원</code> · 쿠팡 <code>할인율 15% 이상 &amp; 최종가 ≤12,000원</code>(최소 할인율 15%는 2026-12-31 사장님 앱 실측 확인). 쿠팡은 100원 단위 할인액을 <b>올림 컷</b>으로 잡아야 15.0% 이상이 돼요 — 10,900 −1,700(15.6% · 9,200원) · 가라아게동 −1,900(15.2% · 10,600원) · 로스카츠 −2,100(15.6% · 11,400원) · 스키야키나베 −2,500(17.2% · 12,000원).</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-h">
+        <h2>🚫 배민 ‘추가선택’ 정리 팁</h2>
+        <span class="pill">한그릇 등록 메뉴</span>
+      </div>
+      <div class="card-b">
+        <ul class="bul">
+          <li><b>완전 삭제 / 숨기기 경로</b> — <code>배민셀프서비스 → 메뉴관리 → 옵션</code> 탭에서 옵션그룹 우측 <b>변경 → 옵션그룹 삭제하기</b>(전체 제거). 일부만 빼기: 옵션 우측 <b>숨김</b>(그룹 최대 선택 개수보다 적게는 숨김 불가 → 최대 개수 먼저 조정).</li>
+          <li><b>법규 ① 필수옵션 0원</b> — 필수옵션그룹에는 반드시 <b>0원 기본 옵션</b>이 포함돼야 해요. 없으면 <b>순차공개 가격책정</b>(전자상거래법) 위반으로 기본가+최소옵션가 합산 노출 + 과태료(500만 원 이하) 대상이에요.</li>
+          <li><b>법규 ② 한그릇 조건</b> — 한그릇 등록 메뉴는 <b>필수옵션이 없거나 0원 옵션만</b> 있어야 통과해요. 추가 토핑·사이드만 <b>선택옵션</b>으로 두거나 아예 빼면 깔끔해요. 단, 선택옵션을 빼면 객단가·업셀이 줄어드는 점은 같이 보세요.</li>
+          <li><b>본사 메뉴판 제한</b> — 프랜차이즈 본사 메뉴판이면 셀프서비스에서 숨김만 되고 삭제·수정이 막힐 수 있어요. 그땐 영업 담당자에게 <b>한그릇 전용 옵션 분리</b>를 요청하세요.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================== 탭 3: 부평역 경쟁 · 4대 앱 전략 ===================== -->
+  <section id="panel-strategy" class="panel" role="tabpanel" aria-labelledby="tab-strategy" hidden>
+    <p class="sec-lead"><b>일식 돈카츠 전문점</b> 하루엔소쿠 부평역점의 부평역 반경 경쟁 지형과 4대 앱 콜수 키우기, <b>2027-01-01 실행 체크리스트</b>예요.</p>
+
+    <article class="card">
+      <div class="card-h">
+        <h2>⚔️ 부평역 반경 경쟁 매장</h2>
+        <span class="pill">2026-12 공개 자료</span>
+      </div>
+      <div class="card-b">
+        <div class="pos-box hero">
+          <h3>🍱 하루엔소쿠 부평역점 = 일식 돈카츠 전문점</h3>
+          <p class="pos-main">핵심 승부 메뉴: <b>로스카츠 13,500원 → 11,400~12,000원</b> <small>(쿠팡 15%↑ −2,100 = 11,400원 · 배민 10%↑ −1,500 = 12,000원)</small><br>저가 경양식(금화왕 8,900~10,900원)과 프리미엄 홀(경양카츠 안심 15,900원) 사이 <b>‘중가 프리미엄 일식 돈카츠’</b> 자리를 차지하는 것이 목표예요.</p>
+        </div>
+        <p class="note warn">공개 매장·가격 기준이에요. <b>배달앱 실제 판매가·배달팁은 미측정</b>이라 직접 배달앱에서 확인해야 해요.</p>
+        <div class="rival-list">
+          <div class="rival">
+            <div class="rival-top"><b>금화왕돈까스 부평역지하상가점</b><span class="rtag low">저가 볼륨형</span></div>
+            <div class="rival-p">옛날돈까스 8,900원 · 왕모밀 7,900원</div>
+          </div>
+          <div class="rival">
+            <div class="rival-top"><b>금화왕돈까스 부평시장역점</b><span class="rtag low">저가 볼륨형</span></div>
+            <div class="rival-p">옛날돈까스 10,900원 · 왕모밀 9,900원</div>
+          </div>
+          <div class="rival">
+            <div class="rival-top"><b>경양카츠 부평점</b><span class="rtag premium">프리미엄 홀형</span></div>
+            <div class="rival-p">안심카츠 15,900원 · 직선 약 480m · 네이버 리뷰 12,850건 (2026-12-31 공개 화면)</div>
+          </div>
+          <div class="rival">
+            <div class="rival-top"><b>돈카춘 부평역점</b><span class="rtag mid">중가·전문 경쟁</span></div>
+            <div class="rival-p">공개 가격 미확인 — 배달앱에서 직접 확인 필요</div>
+          </div>
+          <div class="rival">
+            <div class="rival-top"><b>최고당돈가스 부평역점</b><span class="rtag mid">중가·전문 경쟁</span></div>
+            <div class="rival-p">공개 가격 미확인 — 배달앱에서 직접 확인 필요</div>
+          </div>
+          <div class="rival">
+            <div class="rival-top"><b>긴자료코 부평점</b><span class="rtag mid">일식 경쟁</span></div>
+            <div class="rival-p">공개 가격 미확인 — 배달앱에서 직접 확인 필요</div>
+          </div>
+          <div class="rival">
+            <div class="rival-top"><b>아비꼬 부평역점</b><span class="rtag mid">일식 경쟁</span></div>
+            <div class="rival-p">공개 가격 미확인 — 배달앱에서 직접 확인 필요</div>
+          </div>
+        </div>
+
+        <div class="pos-box">
+          <h3>🏆 하루엔소쿠 부평역점 포지션</h3>
+          <p class="pos-main">중가 프리미엄 + 1인 모밀/우동/나베·돈까스 세트 조합 (한그릇 9,800~12,000원 / 2인 세트 객단가 ↑)</p>
+          <ul class="bul">
+            <li><b>1인 돈까스 정면 승부 (로스카츠)</b> — 로스카츠 11,400~12,000원: 금화왕(옛날 8,900 · 부평시장역 10,900원) 같은 저가 경양식보다 바삭한 <b>일식 돈카츠</b> 퀄리티, 경양카츠(안심 15,900원)보다 3,900~4,500원 가성비.</li>
+            <li><b>옆집이 못 따라오는 무기</b> — 돈까스 + 냉모밀 / 우동 / 나베 세트 조합으로 2인 25,000~32,000원 객단가 ↑.</li>
+            <li><b>사진·메뉴명 1순위</b> — 배민·쿠팡 대표 사진에 두툼한 돈까스 단면 + 소스/모밀이 한눈에 보이게 두고, 로스카츠가 한그릇 1번 칸에 오게.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-h yg">
+        <h2>🟠 요기요 콜수 키우기</h2>
+        <span class="pill">12/30 4건 → 목표 10건+</span>
+      </div>
+      <div class="card-b">
+        <ol class="strategy">
+          <li><b>할인랭킹</b><span class="free">광고비 0원</span> — 할인율 높은 순 상단 노출. 대표 돈까스 세트 1~2개만 집중 할인.</li>
+          <li><b>요타임딜</b> — 신규·이탈 고객에게 앱 접속 즉시 <b>15분 전면 팝업</b>. 비용은 <b>할인 후 음식값의 9%</b>. 하루 수량 <b>1~100건</b> 제어로 소량(3~5건)부터 테스트. 15,000원 미만 주문엔 할인 없어도 9% 과금되니 주의.</li>
+          <li><b>추천광고</b> — 주문이 생길 때만 과금(<b>10~40%</b>), 일 한도 <b>1만 원~</b> 설정.</li>
+          <li><b>요기패스X</b> — 무한적립 5% 구독자(네이버·토스 연동) 유입 확인.</li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-h dd">
+        <h2>🟣 땡겨요 콜수 키우기</h2>
+        <span class="pill">12/30 0건 · 수수료 2% 이하</span>
+      </div>
+      <div class="card-b">
+        <ol class="strategy">
+          <li><b>인천시 민관협력 중개수수료 2% 이하</b> — 배민·쿠팡(7.8%)의 4분의 1 수준.</li>
+          <li><b>인천e음 · 디지털 온누리상품권</b> 결제 가능 가맹점 표시 확인 — 부평 손님이 지역화폐·온누리를 쓸 때 땡겨요로 몰려요.</li>
+          <li><b>리뷰 쿠폰</b> — 리뷰 작성 고객에게 다음 주문 쿠폰으로 재주문 유도.</li>
+          <li><b>가게 봉투 QR</b> — 포장·홀 전단지에 “다음엔 땡겨요에서 인천e음·온누리 결제 + 리뷰 쿠폰!” QR 1장 동봉 → <b>수수료 7.8% → 2% 전환</b>.</li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-h">
+        <h2>✅ 실행 체크리스트</h2>
+        <span class="pill">2027-01-01 실행</span>
+      </div>
+      <div class="card-b">
+        <div class="chk-head">
+          <div class="chk-progress"><div id="check-bar" class="chk-bar"></div></div>
+          <span id="check-progress" class="chk-progress-txt">0/7 완료</span>
+          <button type="button" class="btn ghost" id="check-reset">체크 리셋</button>
+        </div>
+        <div id="check-list" class="check-list"></div>
+        <p class="note">체크 상태는 이 기기 브라우저에만 저장돼요(localStorage <code>mkt_live_checklist_v1</code>).</p>
+      </div>
+    </article>
+  </section>
+  </main>
+
+  <div class="foot-links">
+    <a href="../">📊 종합상황실</a>
+    <a href="../cost/">📋 원가율 레시피</a>
+    <a href="../trading/">📈 모의투자</a>
+    <a href="../preview/">👀 미리보기 허브</a>
+  </div>
+  <p class="foot-note">하루엔소쿠 부평역점 내부용 마케팅실 · 실측(2026-12-30/31 기준)과 임시·가정을 구분 표기 · 개인정보·비밀값 없음 · 피클 사용량 0원(GitHub Pages 정적 파일)</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var LS_PREFIX = 'mkt_live_';
+  var LS_TRACKER = LS_PREFIX + 'tracker_v1';
+  var LS_CHECK = LS_PREFIX + 'checklist_v1';
+  var LS_CALC = LS_PREFIX + 'calc_v1';
+  var LS_TAB = LS_PREFIX + 'tab_v1';
+
+  /* ---------------- utilities ---------------- */
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmtN(n){
+    var v = Math.round(n); var neg = v < 0; if (neg) v = -v;
+    return (neg ? '-' : '') + String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n){ return fmtN(n) + '원'; }
+  function signed(n){ var v = Math.round(n); return (v > 0 ? '+' : '') + fmtN(v) + '원'; }
+  function num(v){ var n = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+  function roundTo(n, d){ var p = Math.pow(10, d); return Math.round(n * p) / p; }
+  function pct(n, d){ d = (d == null) ? 1 : d; return roundTo(n, d).toFixed(d); }
+  function signedFixed(v, d){ var r = roundTo(v, d); return (r > 0 ? '+' : '') + r.toFixed(d); }
+  function signedPp(v){ var r = roundTo(v, 2); return (r > 0 ? '+' : '') + r.toFixed(2) + '%p'; }
+  function signedPct(v){ var r = roundTo(v, 1); return (r > 0 ? '+' : '') + r.toFixed(1) + '%'; }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function nowStamp(){ try { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); } catch(e){ return ''; } }
+  function byId(id){ return document.getElementById(id); }
+  function setText(id, v){ var el = byId(id); if (el) el.textContent = v; }
+  function val(id){ var el = byId(id); return el && el.value != null ? String(el.value) : ''; }
+  function each(list, fn){ Array.prototype.forEach.call(list || [], fn); }
+
+  /* ---------------- 실측 기준선 데이터 (2026-12-31 기준) ---------------- */
+  var BASE = {
+    coupang: {
+      total: 21737400, adSales: 11332400, nonAd: 10405000, adOrders: 555, newUsers: 551,
+      adCost: 1133240, monthlyAd: 377747, impressions: 77328, clicks: 3673,
+      weekOrders: 60, weekSales: 1344100, weekNew: 60
+    },
+    baemin: {
+      impressions: 48295, clicks: 1723, orders: 323, sales: 6236400, aov: 19308,
+      adCost: 775350, zeroDays: 14, activeDays: 16, cpc: 450.0
+    }
+  };
+  /* 기준 비율 (기간 무관) */
+  var CP_RATIO = BASE.coupang.adCost / BASE.coupang.total;          // 0.0521332...
+  var BM_RATIO = BASE.baemin.adCost / BASE.baemin.sales;            // 0.1243265...
+  var BM_ROAS = BASE.baemin.sales / BASE.baemin.adCost;             // 8.0433...
+  var BM_PER_ORDER = BASE.baemin.adCost / BASE.baemin.orders;       // 2400.46...
+  var BM_CVR = BASE.baemin.orders / BASE.baemin.clicks * 100;       // 18.746...
+  var BM_AOV = BASE.baemin.sales / BASE.baemin.orders;              // 19307.74...
+
+  /* 배민 11월 일별: 일 → [주문건수, 광고비(원)] (실측) */
+  var BM_DAILY = {
+    2:[25,60750], 3:[25,57600], 6:[19,52650], 13:[26,60750], 17:[16,38700], 18:[14,48150],
+    19:[14,43200], 20:[20,45450], 21:[15,44100], 22:[16,32850], 24:[29,60300], 25:[21,40500],
+    26:[22,39600], 27:[22,57600], 28:[19,47250], 29:[20,45900]
+  };
+
+  /* 2027 배달비 지원 기준선: [상한(원), 배민, 쿠팡] */
+  var SUPPORT_TABLE = [
+    [9900, 800, 800],
+    [12000, 500, 500],
+    [13000, 400, 500],
+    [15000, 300, 500]
+  ];
+  function supportOf(plat, basisPrice){
+    for (var i = 0; i < SUPPORT_TABLE.length; i++){
+      if (basisPrice <= SUPPORT_TABLE[i][0]) return plat === 'baemin' ? SUPPORT_TABLE[i][1] : SUPPORT_TABLE[i][2];
+    }
+    return 0;
+  }
+
+  /* ---------------- 실측 정산 공식 ---------------- */
+  /* 배민 알뜰배달: 중개 7.8%(할인 후, round) · PG 3%(할인 후, round) · 배달 3,300−지원 · VAT 10% floor */
+  function baeminSettle(price, discount, basis){
+    var paid = Math.max(0, price - discount);
+    var ref = (basis === 'before') ? price : paid;
+    var sup = supportOf('baemin', ref);
+    var delivery = 3300 - sup;
+    var broker = Math.round(paid * 0.078);
+    var pg = Math.round(paid * 0.03);
+    var vat = Math.floor((broker + pg + delivery) * 0.10);
+    var payout = paid - broker - pg - delivery - vat;
+    return { paid:paid, support:sup, delivery:delivery, broker:broker, pg:pg, ad:0, vat:vat, payout:payout };
+  }
+  /* 쿠팡이츠: 중개 7.8%(할인 전, round) · PG 3%(할인 후, round) · 광고%(할인 전, round) · 배달 3,300−지원 · VAT 10% round */
+  function coupangSettle(price, discount, adPct, basis){
+    var paid = Math.max(0, price - discount);
+    var ref = (basis === 'before') ? price : paid;
+    var sup = supportOf('coupang', ref);
+    var delivery = 3300 - sup;
+    var broker = Math.round(price * 0.078);
+    var pg = Math.round(paid * 0.03);
+    var ad = Math.round(price * (adPct || 0) / 100);
+    var vat = Math.round((broker + pg + delivery + ad) * 0.10);
+    var payout = price - discount - broker - pg - delivery - ad - vat;
+    return { paid:paid, support:sup, delivery:delivery, broker:broker, pg:pg, ad:ad, vat:vat, payout:payout };
+  }
+  function settleOf(plat, price, discount, st){
+    return plat === 'baemin' ? baeminSettle(price, discount, st.basis) : coupangSettle(price, discount, st.adPct, st.basis);
+  }
+
+  /* 규칙 배지: 배민 10~40% & ≤12,000원 / 쿠팡 15% 이상 & 최종가 ≤12,000원 (2026-12-31 사장님 앱 실측 확인)
+   * 쿠팡 컷 = 100원 단위 올림(ceil): 10,900×15%=1,635 → −1,700 (15.6% · 9,200원). 내림(−1,600 · 14.7%)은 15% 미만이라 미달. */
+  function ruleOf(plat, price, discount){
+    var paid = price - discount;
+    var rate = price > 0 ? discount / price * 100 : 0;
+    var eps = 1e-9;
+    if (plat === 'baemin'){
+      var minD = Math.ceil(price * 0.10 / 100 - eps) * 100;
+      var passB = discount >= minD && rate <= 40 + eps && paid <= 12000;
+      var reasonB = '';
+      if (!passB){
+        if (discount <= 0) reasonB = '할인 없음';
+        else if (discount < minD) reasonB = '10% 미달 (최소 −' + fmtN(minD) + '원)';
+        else if (rate > 40 + eps) reasonB = '40% 초과';
+        else reasonB = '할인 후 12,000원 초과 (최소 −' + fmtN(Math.max(0, price - 12000)) + '원)';
+      }
+      return { pass: passB, rate: rate, cut: minD, minPct: 10, maxPaid: 12000, reason: reasonB, ruleText: '10~40% & ≤12,000원' };
+    }
+    var cutC = Math.max(Math.ceil(price * 0.15 / 100 - eps) * 100, price - 12000);
+    var passC = discount >= cutC && rate >= 15 - eps && paid <= 12000;
+    var reasonC = '';
+    if (!passC){
+      if (discount <= 0) reasonC = '할인 없음';
+      else if (rate < 15 - eps) reasonC = '15% 미달 (최소 −' + fmtN(cutC) + '원)';
+      else reasonC = '최종가 12,000원 초과 (최소 −' + fmtN(Math.max(0, price - 12000)) + '원)';
+    }
+    return { pass: passC, rate: rate, cut: cutC, minPct: 15, maxPaid: 12000, reason: reasonC, ruleText: '15% 이상 & ≤12,000원' };
+  }
+
+  function marginOf(plat, price, discount, st){
+    var s = settleOf(plat, price, discount, st);
+    var cost = Math.round(price * st.costRate / 100);
+    var pack = Math.round(st.packaging || 0);
+    var net = s.payout - cost - pack;
+    var netPct = price > 0 ? net / price * 100 : 0;
+    return { settle: s, cost: cost, pack: pack, net: net, netPct: netPct, rate: price > 0 ? discount / price * 100 : 0, rule: ruleOf(plat, price, discount) };
+  }
+
+  /* ---------------- 메뉴 6종 실측 정가 (2026-12-31 사용자 확인: 냉모밀·알밥도 10,900원) ---------------- */
+  var MENUS = [
+    { key:'ebiten', name:'에비텐우동', price:10900, cur20:2200, bm:1100, cp15:1700, cp20:2200 },
+    { key:'naeng',  name:'냉모밀',     price:10900, cur20:2200, bm:1100, cp15:1700, cp20:2200 },
+    { key:'albap',  name:'알밥',       price:10900, cur20:2200, bm:1100, cp15:1700, cp20:2200 },
+    { key:'kara',   name:'가라아게동', price:12500, cur20:2500, bm:1300, cp15:1900, cp20:2500 },
+    { key:'rosu',   name:'로스카츠',   price:13500, cur20:2700, bm:1500, cp15:2100, cp20:2700 },
+    { key:'suki',   name:'스키야키나베', price:14500, cur20:2900, bm:2500, cp15:2500, cp20:2900 }
+  ];
+  var PRESETS = {
+    bm:   { plat:'baemin' },
+    cp15: { plat:'coupang' },
+    cp20: { plat:'coupang' }
+  };
+  function presetDiscounts(name){
+    var out = {};
+    MENUS.forEach(function(m){
+      if (name === 'bm') out[m.key] = m.bm;
+      else if (name === 'cp15') out[m.key] = m.cp15;
+      else out[m.key] = m.cp20;
+    });
+    return out;
+  }
+  function maxDiscountOf(price){ return Math.floor(price * 0.40 / 100) * 100; }
+  function defaultCalc(){
+    return { plat:'baemin', costRate:34, packaging:0, adPct:5, basis:'after', discounts: presetDiscounts('bm') };
+  }
+  var calcSt = defaultCalc();
+
+  function saveCalc(){ lsSet(LS_CALC, JSON.stringify(calcSt)); }
+  function loadCalc(){
+    var raw = lsGet(LS_CALC);
+    if (!raw) return;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (o.plat === 'baemin' || o.plat === 'coupang') calcSt.plat = o.plat;
+      if (o.basis === 'after' || o.basis === 'before') calcSt.basis = o.basis;
+      var cr = num(o.costRate);
+      if (cr >= 25 && cr <= 45 && String(o.costRate).trim() !== '') calcSt.costRate = Math.round(cr);
+      var ap = num(o.adPct);
+      if (ap >= 0 && ap <= 15 && String(o.adPct).trim() !== '') calcSt.adPct = Math.round(ap);
+      var pk = num(o.packaging);
+      if (pk >= 0 && String(o.packaging).trim() !== '') calcSt.packaging = Math.round(pk);
+      if (o.discounts && typeof o.discounts === 'object'){
+        MENUS.forEach(function(m){
+          if (o.discounts[m.key] != null && String(o.discounts[m.key]).trim() !== ''){
+            var v = Math.round(num(o.discounts[m.key]) / 100) * 100;
+            calcSt.discounts[m.key] = Math.max(0, Math.min(maxDiscountOf(m.price), v));
+          }
+        });
+      }
+    } catch(e){ /* 깨진 저장값은 기본값으로 */ }
+  }
+
+  /* ---------------- 계산기 렌더 ---------------- */
+  function ruleBannerText(){
+    if (calcSt.plat === 'baemin'){
+      return '<b>배민 규칙 배지</b>: 할인율 <b>10% 이상 ~ 40% 이하</b> &amp; 할인 후 <b>12,000원 이하</b> — 6종 모두 통과해야 한그릇 조건에 맞아요.';
+    }
+    return '<b>쿠팡 규칙 배지</b>: 할인율 <b>15% 이상</b> &amp; 최종가 <b>12,000원 이하</b> — 최소 할인율 15%는 <b>2026-12-31 사장님 앱 실측 확인</b>. 100원 단위 할인액은 15%를 딱 넘는 <b>올림 컷</b>(10,900 −1,700 · 12,500 −1,900 · 13,500 −2,100 · 14,500 −2,500)을 쓰세요. −1,600(14.7%)처럼 15% 미만은 미달이에요.';
+  }
+
+  function renderCalcRows(){
+    var html = MENUS.map(function(m){
+      var maxD = maxDiscountOf(m.price);
+      return '<article class="mrow" id="row-' + m.key + '">' +
+        '<div class="mrow-top"><div class="mrow-name">' + esc(m.name) + ' <span class="mprice">정가 ' + fmtN(m.price) + '원</span></div><span class="badge" id="badge-' + m.key + '"></span></div>' +
+        '<div class="mrow-ctrl">' +
+          '<input type="range" id="sl-' + m.key + '" min="0" max="' + maxD + '" step="100" value="' + num(calcSt.discounts[m.key]) + '" data-disc="' + m.key + '" aria-label="' + esc(m.name) + ' 할인액">' +
+          '<div class="mrow-disc" id="disc-' + m.key + '"></div>' +
+        '</div>' +
+        '<div class="mrow-grid">' +
+          '<div><span>건당 실입금</span><b id="pay-' + m.key + '"></b></div>' +
+          '<div><span>순마진</span><b id="net-' + m.key + '"></b><small id="netpct-' + m.key + '"></small></div>' +
+          '<div><span>현재 20% 대비</span><b id="delta-' + m.key + '"></b></div>' +
+        '</div>' +
+        '<div class="mrow-detail" id="detail-' + m.key + '"></div>' +
+      '</article>';
+    }).join('');
+    byId('calc-rows').innerHTML = html;
+    bindRowSliders();
+  }
+
+  function bindRowSliders(){
+    var sl = document.querySelectorAll('#calc-rows input[type="range"]');
+    each(sl, function(inp){
+      inp.addEventListener('input', function(){
+        setDiscount(inp.getAttribute('data-disc'), num(inp.value));
+      });
+    });
+  }
+
+  function syncCalcControls(){
+    var cost = byId('calc-cost'); if (cost) cost.value = String(calcSt.costRate);
+    var ad = byId('calc-ad'); if (ad) ad.value = String(calcSt.adPct);
+    var pack = byId('calc-pack'); if (pack) pack.value = String(calcSt.packaging);
+    setText('calc-cost-v', calcSt.costRate + '%');
+    setText('calc-ad-v', calcSt.adPct + '%');
+    var adRow = byId('calc-ad-row'); if (adRow) adRow.style.display = (calcSt.plat === 'coupang') ? '' : 'none';
+    each(document.querySelectorAll('.seg-btn'), function(b){
+      var p = b.getAttribute('data-plat'), bs = b.getAttribute('data-basis');
+      if (p) b.setAttribute('aria-pressed', p === calcSt.plat ? 'true' : 'false');
+      if (bs) b.setAttribute('aria-pressed', bs === calcSt.basis ? 'true' : 'false');
+    });
+    var rb = byId('rule-banner'); if (rb) rb.innerHTML = ruleBannerText();
+  }
+
+  function paintCalcValues(){
+    var passCount = 0, sumPayout = 0, sumNet = 0, sumDelta = 0;
+    MENUS.forEach(function(m){
+      var d = num(calcSt.discounts[m.key]);
+      var r = marginOf(calcSt.plat, m.price, d, calcSt);
+      var cur = marginOf(calcSt.plat, m.price, m.cur20, calcSt);
+      var delta = r.settle.payout - cur.settle.payout;
+      if (r.rule.pass) passCount++;
+      sumPayout += r.settle.payout; sumNet += r.net; sumDelta += delta;
+
+      var row = byId('row-' + m.key);
+      if (row) row.className = 'mrow' + (r.rule.pass ? '' : ' miss');
+      var bd = byId('badge-' + m.key);
+      if (bd){
+        bd.innerHTML = r.rule.pass ? '✓ 규칙 통과 · ' + pct(r.rate, 1) + '%' : '✗ ' + esc(r.rule.reason);
+        bd.className = 'badge ' + (r.rule.pass ? 'pass' : 'fail');
+      }
+      var dc = byId('disc-' + m.key);
+      if (dc) dc.innerHTML = '−' + fmtN(d) + '원 <span>' + pct(r.rate, 1) + '%</span> → <b>' + fmtN(r.settle.paid) + '원</b>';
+      setText('pay-' + m.key, fmtN(r.settle.payout) + '원');
+      var nd = byId('net-' + m.key);
+      if (nd){ nd.textContent = signed(r.net); nd.className = (r.net >= 0 ? 'up' : 'down'); }
+      setText('netpct-' + m.key, pct(r.netPct, 1) + '%');
+      var dl = byId('delta-' + m.key);
+      if (dl){ dl.textContent = signed(delta); dl.className = (delta >= 0 ? 'up' : 'down'); }
+      setText('detail-' + m.key,
+        '배달비 지원 ' + fmtN(r.settle.support) + '원(실부담 ' + fmtN(r.settle.delivery) + ')' +
+        ' · 중개 −' + fmtN(r.settle.broker) +
+        ' · PG −' + fmtN(r.settle.pg) +
+        (r.settle.ad > 0 ? ' · 광고 −' + fmtN(r.settle.ad) : '') +
+        ' · 부가세 −' + fmtN(r.settle.vat) +
+        ' · 원가 −' + fmtN(r.cost) +
+        (r.pack > 0 ? ' · 포장 −' + fmtN(r.pack) : ''));
+    });
+    var sum = byId('calc-summary');
+    if (sum) sum.innerHTML =
+      '<div class="sum-box">' +
+        '<div><span>규칙 통과</span><b>' + passCount + ' / ' + MENUS.length + '개</b></div>' +
+        '<div><span>6종 각 1건 실입금 합계</span><b>' + fmtN(sumPayout) + '원</b></div>' +
+        '<div><span>순마진 합계</span><b>' + signed(sumNet) + '</b></div>' +
+        '<div><span>현재 20% 대비 회수 합계</span><b>' + signed(sumDelta) + '</b></div>' +
+      '</div>';
+  }
+
+  function renderCalc(){
+    syncCalcControls();
+    renderCalcRows();
+    paintCalcValues();
+  }
+
+  function setDiscount(key, value){
+    var m = null;
+    MENUS.forEach(function(x){ if (x.key === key) m = x; });
+    if (!m) return;
+    var maxD = maxDiscountOf(m.price);
+    var v = Math.round(num(value) / 100) * 100;
+    if (v < 0) v = 0; if (v > maxD) v = maxD;
+    calcSt.discounts[key] = v;
+    var inp = byId('sl-' + key);
+    if (inp && String(inp.value) !== String(v)) inp.value = String(v);
+    saveCalc();
+    paintCalcValues();
+  }
+  function setPlat(p){
+    if (p !== 'baemin' && p !== 'coupang') return;
+    calcSt.plat = p; saveCalc(); syncCalcControls(); paintCalcValues();
+  }
+  function setBasis(b){
+    if (b !== 'after' && b !== 'before') return;
+    calcSt.basis = b; saveCalc(); syncCalcControls(); paintCalcValues();
+  }
+  function setCostRate(v){
+    var n = Math.round(num(v)); if (n < 25) n = 25; if (n > 45) n = 45;
+    calcSt.costRate = n;
+    var el = byId('calc-cost'); if (el && String(el.value) !== String(n)) el.value = String(n);
+    saveCalc(); setText('calc-cost-v', n + '%'); paintCalcValues();
+  }
+  function setAdPct(v){
+    var n = Math.round(num(v)); if (n < 0) n = 0; if (n > 15) n = 15;
+    calcSt.adPct = n;
+    var el = byId('calc-ad'); if (el && String(el.value) !== String(n)) el.value = String(n);
+    saveCalc(); setText('calc-ad-v', n + '%'); paintCalcValues();
+  }
+  function setPack(v){
+    var n = Math.round(num(v)); if (n < 0) n = 0;
+    calcSt.packaging = n;
+    saveCalc(); paintCalcValues();
+  }
+  function applyPreset(name){
+    if (!PRESETS[name]) return;
+    calcSt.plat = PRESETS[name].plat;
+    var ds = presetDiscounts(name);
+    MENUS.forEach(function(m){ calcSt.discounts[m.key] = ds[m.key]; });
+    saveCalc();
+    renderCalc();
+  }
+
+  /* ---------------- 배민 11월 일별 차트 (HTML/SVG/CSS, 외부 CDN 0) ---------------- */
+  function renderChart(){
+    var W = 360, H = 158, padL = 6, padR = 4, top = 22, baseY = 124;
+    var slot = (W - padL - padR) / 30;
+    var bw = Math.max(4, slot - 2.2);
+    var maxCost = 60750;
+    var p = [];
+    p.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="배민 우리가게클릭 2026년 11월 일별 주문·광고비" preserveAspectRatio="xMidYMid meet">');
+    [0, 30000, 60000].forEach(function(v){
+      var y = baseY - (v / maxCost) * (baseY - top);
+      p.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? '#d9d6e8' : '#e9e6f4') + '" stroke-width="1"' + (v === 0 ? '' : ' stroke-dasharray="2 2"') + '/>');
+      p.push('<text x="' + (W - padR) + '" y="' + (y - 2).toFixed(1) + '" text-anchor="end" font-size="6.5" fill="#9ca3af">' + (v === 0 ? '0' : (v / 10000) + '만') + '</text>');
+    });
+    for (var d = 1; d <= 30; d++){
+      var rec = BM_DAILY[d];
+      var c = rec ? rec[1] : 0;
+      var o = rec ? rec[0] : 0;
+      var x = padL + (d - 1) * slot + (slot - bw) / 2;
+      var cx = padL + (d - 0.5) * slot;
+      if (c > 0){
+        var h = Math.max(3, (c / maxCost) * (baseY - top));
+        var y2 = baseY - h;
+        p.push('<g><title>' + d + '일: ' + o + '건 · ' + fmtN(c) + '원</title>');
+        p.push('<rect x="' + x.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.6" fill="#7C3AED"/>');
+        p.push('<text x="' + cx.toFixed(1) + '" y="' + (y2 - 2.5).toFixed(1) + '" text-anchor="middle" font-size="7.5" font-weight="700" fill="#5B21B6">' + o + '</text></g>');
+      } else {
+        p.push('<g><title>' + d + '일: 광고 0원</title>');
+        p.push('<rect x="' + x.toFixed(1) + '" y="' + (baseY - 2) + '" width="' + bw.toFixed(1) + '" height="2" rx="1" fill="#d1d5db"/></g>');
+      }
+      p.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 11) + '" text-anchor="middle" font-size="6.5" fill="' + (c > 0 ? '#4b5563' : '#9ca3af') + '">' + d + '</text>');
+    }
+    p.push('</svg>');
+    byId('bm-daily-chart').innerHTML = p.join('');
+  }
+
+  /* ---------------- 쿠팡 전고객 5% 비교 / 배민 CPC 시뮬 ---------------- */
+  function coupangAll5(rate){
+    return Math.round(BASE.coupang.total * rate * 0.05);
+  }
+  function cpcSim(unit){
+    var budget = BASE.baemin.adCost;
+    var clicks = Math.floor(budget / unit);
+    var orders = Math.round(clicks * (BASE.baemin.orders / BASE.baemin.clicks));
+    var sales = Math.round(orders * BM_AOV);
+    return { unit: unit, clicks: clicks, orders: orders, sales: sales };
+  }
+
+  /* ---------------- 1/14 전·후 트래커 ---------------- */
+  var TRACKER_FIELDS = ['tr-days', 'tr-cp-rev', 'tr-cp-ad', 'tr-bm-rev', 'tr-bm-ad', 'tr-bm-orders', 'tr-bm-clicks'];
+  var trackerState = {};
+  try { trackerState = JSON.parse(lsGet(LS_TRACKER) || '{}') || {}; } catch(e){ trackerState = {}; }
+  function saveTracker(){ lsSet(LS_TRACKER, JSON.stringify(trackerState)); }
+
+  function trackerCalc(t){
+    var days = num(t['tr-days']) > 0 ? num(t['tr-days']) : 14;
+    var out = { days: days, hasAny: false, totalSaved: 0, monthly: 0,
+      cp: { has: false }, bm: { has: false } };
+    var cpRev = num(t['tr-cp-rev']), cpAd = num(t['tr-cp-ad']);
+    if (cpRev > 0 && String(t['tr-cp-ad'] == null ? '' : t['tr-cp-ad']).trim() !== ''){
+      var baseAd = cpRev * CP_RATIO;
+      var saved = baseAd - cpAd;
+      out.cp = { has: true, rev: cpRev, ad: cpAd,
+        ratio: cpAd / cpRev * 100, baseRatio: CP_RATIO * 100,
+        diffPp: (cpAd / cpRev - CP_RATIO) * 100,
+        baseAd: baseAd, saved: saved,
+        savedPct: baseAd > 0 ? saved / baseAd * 100 : 0 };
+      out.hasAny = true;
+      out.totalSaved += saved;
+    }
+    var bmRev = num(t['tr-bm-rev']), bmAd = num(t['tr-bm-ad']);
+    if (bmRev > 0 && String(t['tr-bm-ad'] == null ? '' : t['tr-bm-ad']).trim() !== ''){
+      var baseAd2 = bmRev * BM_RATIO;
+      var saved2 = baseAd2 - bmAd;
+      var orders = num(t['tr-bm-orders']), clicks = num(t['tr-bm-clicks']);
+      var bm = { has: true, rev: bmRev, ad: bmAd,
+        ratio: bmAd / bmRev * 100, baseRatio: BM_RATIO * 100,
+        diffPp: (bmAd / bmRev - BM_RATIO) * 100,
+        baseAd: baseAd2, saved: saved2,
+        savedPct: baseAd2 > 0 ? saved2 / baseAd2 * 100 : 0,
+        orders: orders, clicks: clicks,
+        roas: bmAd > 0 ? bmRev / bmAd : null,
+        roasDiff: bmAd > 0 ? (bmRev / bmAd - BM_ROAS) : null,
+        perOrder: (orders > 0 && bmAd >= 0) ? bmAd / orders : null,
+        perOrderDiff: orders > 0 ? (bmAd / orders - BM_PER_ORDER) : null,
+        cpc: clicks > 0 ? bmAd / clicks : null,
+        cpcDiff: clicks > 0 ? (bmAd / clicks - BASE.baemin.cpc) : null,
+        cvr: (orders > 0 && clicks > 0) ? orders / clicks * 100 : null,
+        cvrDiff: (orders > 0 && clicks > 0) ? (orders / clicks * 100 - BM_CVR) : null,
+        baseRoas: BM_ROAS, basePerOrder: BM_PER_ORDER, baseCpc: BASE.baemin.cpc, baseCvr: BM_CVR };
+      out.bm = bm;
+      out.hasAny = true;
+      out.totalSaved += saved2;
+    }
+    out.monthly = out.hasAny ? (out.totalSaved / days * 30) : 0;
+    return out;
+  }
+
+  function trKpi(label, value, sub, cls){
+    return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + value + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  }
+
+  function renderTracker(){
+    var t = {};
+    TRACKER_FIELDS.forEach(function(id){ t[id] = trackerState[id] != null ? String(trackerState[id]) : val(id); });
+    var c = trackerCalc(t);
+    var html = [];
+    if (!c.hasAny){
+      html.push('<p class="tr-empty">아직 입력된 숫자가 없어요. 1/14 캡처의 매출·광고비를 위 칸에 넣으면 여기에 기준선 대비 결과가 바로 나와요.</p>');
+    } else {
+      html.push('<div class="tr-sum">' +
+        '<div><span>입력 기간 절약액 합계</span><b class="' + (c.totalSaved >= 0 ? 'up' : 'down') + '">' + signed(c.totalSaved) + '</b></div>' +
+        '<div><span>순이익 변화</span><b class="' + (c.totalSaved >= 0 ? 'up' : 'down') + '">' + signed(c.totalSaved) + '</b><small>매출이 같다면 광고비 절감 = 순이익 증가 (VAT 별도)</small></div>' +
+        '<div><span>월 환산 (' + fmtN(c.days) + '일 → 30일)</span><b>' + signed(c.monthly) + '</b></div>' +
+      '</div>');
+      if (c.cp.has){
+        html.push('<div class="tr-res"><h4>🟢 쿠팡이츠 결과</h4><div class="kpi-grid">' +
+          trKpi('광고비율', pct(c.cp.ratio, 2) + '%', '기준 5.21% 대비 ' + signedPp(c.cp.diffPp) + ' · 광고비 ' + signedPct(c.cp.savedPct), c.cp.saved >= 0 ? 'good' : 'bad') +
+          trKpi('기준 비율이었다면 광고비', fmtN(c.cp.baseAd) + '원', '실제 ' + fmtN(c.cp.ad) + '원') +
+          trKpi('절약액', signed(c.cp.saved), '매출 ' + fmtN(c.cp.rev) + '원 기준', c.cp.saved >= 0 ? 'good' : 'bad') +
+        '</div></div>');
+      }
+      if (c.bm.has){
+        var tiles = trKpi('광고비율', pct(c.bm.ratio, 2) + '%', '기준 12.43% 대비 ' + signedPp(c.bm.diffPp), c.bm.saved >= 0 ? 'good' : 'bad');
+        tiles += trKpi('기준 비율이었다면 광고비', fmtN(c.bm.baseAd) + '원', '실제 ' + fmtN(c.bm.ad) + '원');
+        tiles += trKpi('절약액', signed(c.bm.saved), '매출 ' + fmtN(c.bm.rev) + '원 기준', c.bm.saved >= 0 ? 'good' : 'bad');
+        if (c.bm.roas != null) tiles += trKpi('ROAS', pct(c.bm.roas, 2) + '배', '기준 8.04배 대비 ' + signedFixed(c.bm.roasDiff, 2) + '배');
+        if (c.bm.perOrder != null) tiles += trKpi('건당 광고비', fmtN(c.bm.perOrder) + '원', '기준 2,400원 대비 ' + signed(c.bm.perOrderDiff));
+        if (c.bm.cpc != null) tiles += trKpi('클릭당 과금', fmtN(c.bm.cpc) + '원', '기준 450.0원 대비 ' + signed(c.bm.cpcDiff));
+        if (c.bm.cvr != null) tiles += trKpi('전환율', pct(c.bm.cvr, 2) + '%', '기준 18.75% 대비 ' + signedPp(c.bm.cvrDiff));
+        html.push('<div class="tr-res"><h4>🟡 배민 우리가게클릭 결과</h4><div class="kpi-grid">' + tiles + '</div></div>');
+      }
+      html.push('<p class="note"><span class="tag-asm">가정</span> 절약액 = 입력 매출 × 기준 광고비율(쿠팡 5.21% · 배민 12.43%) − 실제 광고비. 기준 비율은 기간과 무관한 비율이라 1/14 캡처 기간이 달라도 비교할 수 있어요.</p>');
+    }
+    byId('tr-results').innerHTML = html.join('');
+    var st = byId('tr-status');
+    if (st){
+      var any = false;
+      ['tr-cp-rev','tr-cp-ad','tr-bm-rev','tr-bm-ad','tr-bm-orders','tr-bm-clicks'].forEach(function(k){ if (String(t[k] || '').trim() !== '') any = true; });
+      st.textContent = any ? ('저장됨 · ' + nowStamp()) : '아직 입력 없음';
+    }
+  }
+
+  function setTrackerField(id, v){
+    if (TRACKER_FIELDS.indexOf(id) < 0) return;
+    trackerState[id] = String(v == null ? '' : v);
+    var el = byId(id); if (el && el.value !== trackerState[id]) el.value = trackerState[id];
+    saveTracker();
+    renderTracker();
+  }
+  function loadTracker(){
+    TRACKER_FIELDS.forEach(function(id){
+      if (trackerState[id] != null){ var el = byId(id); if (el) el.value = String(trackerState[id]); }
+    });
+  }
+  function resetTracker(){
+    trackerState = {};
+    lsDel(LS_TRACKER);
+    TRACKER_FIELDS.forEach(function(id){ var el = byId(id); if (el) el.value = (id === 'tr-days') ? '14' : ''; });
+    trackerState['tr-days'] = '14';
+    renderTracker();
+  }
+
+  /* ---------------- 실행 체크리스트 7항목 ---------------- */
+  var CHECK_ITEMS = [
+    { id:'cp5', title:'쿠팡 광고: ‘신규 10%’ 끄고 ‘전고객 5%’로 전환',
+      desc:'삭제하지 말고 꺼짐만 · 반영 최대 4시간 · 첫주문 쿠폰 1,000원 유지 · 즉시할인 1,000원은 15,000원↑만',
+      where:'store.coupangeats.com → 광고 관리' },
+    { id:'smart', title:'배민 우리가게클릭: ‘스마트 모드’ ON (또는 300~350원 2주 테스트)',
+      desc:'11월 30일 중 14일이 광고 0원 — 월 예산이 안 마르게 30일 가동 유지',
+      where:'배민셀프서비스 → 마케팅 → 우리가게클릭' },
+    { id:'hg6', title:'배민 한그릇 6종 할인 조정 (20% → 10%↑ · ≤12,000원)',
+      desc:'🧮 계산기 탭의 ‘배민 추천’ 프리셋 사용: 에비텐·냉모밀·알밥 −1,100(3종 모두 10,900원 → 한 번에 묶어 등록) · 가라아게동 −1,300 · 로스카츠 −1,500 · 스키야키나베 −2,500',
+      where:'배민셀프서비스 → 할인관리 → 한그릇할인' },
+    { id:'opt', title:'배민 ‘추가선택’ 정리',
+      desc:'옵션 탭에서 숨김 / 선택옵션 전환 · 필수옵션엔 0원 옵션 필수(순차공개 가격책정)',
+      where:'배민셀프서비스 → 메뉴관리 → 옵션' },
+    { id:'cp1', title:'쿠팡 ‘딱 1인분’ 15%↑ 정액 반영 (실측 확인 완료)',
+      desc:'최소 할인율 15% 확정(2026-12-31 사장님 앱 실측) · 🧮 계산기 탭 ‘쿠팡 추천 15%↑’ 프리셋: 에비텐·냉모밀·알밥 −1,700 · 가라아게동 −1,900 · 로스카츠 −2,100 · 스키야키나베 −2,500 · 쿠팡은 즉시할인·쿠폰이 중복 적용되니 12,000원 아래에서 겹치지 않게',
+      where:'store.coupangeats.com → 메뉴 관리 → 딱 1인분' },
+    { id:'ytd', title:'요기요 ‘요타임딜’ 소량 테스트 시작 (하루 3~5건)',
+      desc:'신규·이탈 고객 15분 팝업 · 할인 후 음식값의 9% · 15,000원 미만 주문은 할인 없어도 9% 과금 주의',
+      where:'요기요 사장님 → 마케팅 → 요타임딜' },
+    { id:'dd', title:'땡겨요 ‘인천e음’·‘온누리상품권’ 표시 확인 + 가게 봉투 QR 동봉',
+      desc:'포장·홀 전단지에 QR 스티커 1장 → 수수료 7.8% → 2% 전환',
+      where:'땡겨요 사장님 → 가게 정보 / 봉투·전단지' }
+  ];
+  var checkState = {};
+  try { checkState = JSON.parse(lsGet(LS_CHECK) || '{}') || {}; } catch(e){ checkState = {}; }
+
+  function renderChecklist(){
+    var done = 0;
+    var html = CHECK_ITEMS.map(function(it){
+      var on = !!checkState[it.id]; if (on) done++;
+      return '<label class="chk' + (on ? ' done' : '') + '">' +
+        '<input type="checkbox" data-check="' + it.id + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="chk-body">' +
+          '<span class="chk-t">' + it.title + '</span>' +
+          '<span class="chk-d">' + it.desc + '</span>' +
+          '<span class="chk-w">📍 ' + it.where + '</span>' +
+        '</span></label>';
+    }).join('');
+    byId('check-list').innerHTML = html;
+    setText('check-progress', done + '/' + CHECK_ITEMS.length + ' 완료');
+    var bar = byId('check-bar'); if (bar) bar.style.width = Math.round(done / CHECK_ITEMS.length * 100) + '%';
+  }
+  function setCheck(id, on){
+    var known = false;
+    CHECK_ITEMS.forEach(function(it){ if (it.id === id) known = true; });
+    if (!known) return;
+    if (on) checkState[id] = true; else delete checkState[id];
+    lsSet(LS_CHECK, JSON.stringify(checkState));
+    renderChecklist();
+  }
+  function resetChecks(){
+    checkState = {};
+    lsDel(LS_CHECK);
+    renderChecklist();
+  }
+
+  /* ---------------- 탭 ---------------- */
+  var PANELS = { status: 'panel-status', calc: 'panel-calc', strategy: 'panel-strategy' };
+  function activateTab(name, silent){
+    if (!PANELS[name]) name = 'status';
+    Object.keys(PANELS).forEach(function(k){
+      var p = byId(PANELS[k]); if (p) p.hidden = (k !== name);
+      var b = byId('tab-' + k); if (b) b.setAttribute('aria-selected', k === name ? 'true' : 'false');
+    });
+    if (!silent) lsSet(LS_TAB, name);
+  }
+  function showTab(name){ activateTab(name, false); }
+
+  /* ---------------- 이벤트 바인딩 ---------------- */
+  function bindTabs(){
+    each(document.querySelectorAll('.tab'), function(b){
+      b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+    });
+  }
+  function bindCalcControls(){
+    var cost = byId('calc-cost');
+    if (cost) cost.addEventListener('input', function(){ setCostRate(cost.value); });
+    var ad = byId('calc-ad');
+    if (ad) ad.addEventListener('input', function(){ setAdPct(ad.value); });
+    var pack = byId('calc-pack');
+    if (pack) pack.addEventListener('input', function(){ setPack(pack.value); });
+    each(document.querySelectorAll('.seg-btn'), function(b){
+      b.addEventListener('click', function(){
+        var p = b.getAttribute('data-plat'), bs = b.getAttribute('data-basis');
+        if (p) setPlat(p);
+        if (bs) setBasis(bs);
+      });
+    });
+    each(document.querySelectorAll('[data-preset]'), function(b){
+      b.addEventListener('click', function(){ applyPreset(b.getAttribute('data-preset')); });
+    });
+  }
+  function bindTrackerInputs(){
+    TRACKER_FIELDS.forEach(function(id){
+      var el = byId(id);
+      if (el) el.addEventListener('input', function(){ setTrackerField(id, el.value); });
+    });
+    var rst = byId('tr-reset');
+    if (rst) rst.addEventListener('click', function(){ resetTracker(); });
+  }
+  function bindChecklistControls(){
+    var list = byId('check-list');
+    if (list) list.addEventListener('change', function(ev){
+      var t = ev && ev.target;
+      if (t && t.getAttribute && t.getAttribute('data-check')) setCheck(t.getAttribute('data-check'), !!t.checked);
+    });
+    var rst = byId('check-reset');
+    if (rst) rst.addEventListener('click', function(){ resetChecks(); });
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function init(){
+    loadCalc();
+    loadTracker();
+    bindTabs();
+    bindCalcControls();
+    bindTrackerInputs();
+    bindChecklistControls();
+    renderCalc();
+    renderChart();
+    renderTracker();
+    renderChecklist();
+    var start = lsGet(LS_TAB) || 'status';
+    activateTab(start, true);
+  }
+
+  init();
+
+  /* ---------------- 테스트·디버그용 API (전역) ---------------- */
+  try {
+    globalThis.__mkt = {
+      prefix: LS_PREFIX,
+      keys: { tracker: LS_TRACKER, checklist: LS_CHECK, calc: LS_CALC, tab: LS_TAB },
+      menus: MENUS,
+      base: BASE,
+      cpRatio: CP_RATIO, bmRatio: BM_RATIO, bmRoas: BM_ROAS, bmPerOrder: BM_PER_ORDER,
+      supportOf: supportOf,
+      baeminSettle: baeminSettle, coupangSettle: coupangSettle, settleOf: settleOf,
+      ruleOf: ruleOf, marginOf: marginOf,
+      coupangAll5: coupangAll5, cpcSim: cpcSim,
+      trackerCalc: trackerCalc,
+      calcState: function(){ return calcSt; },
+      trackerState: function(){ return trackerState; },
+      checkState: function(){ return checkState; },
+      showTab: showTab,
+      setPlat: setPlat, setBasis: setBasis, setCostRate: setCostRate, setAdPct: setAdPct, setPack: setPack,
+      setDiscount: setDiscount, applyPreset: applyPreset,
+      setTrackerField: setTrackerField, resetTracker: resetTracker,
+      setCheck: setCheck, resetChecks: resetChecks
+    };
+  } catch(e){}
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

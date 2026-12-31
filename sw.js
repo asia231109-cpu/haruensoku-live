@@ -6,7 +6,7 @@
  *    절대 가로채지도, 캐시하지도 않는다 → 항상 브라우저가 네트워크로 직통 조회한다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.0.4';
+const SW_VERSION = '1.0.5';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'haruensoku-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
@@ -59,6 +59,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith(BASE_PATH + 'cost/')) return; // 원가율 레시피 서브 PWA 보호
   if (url.pathname.startsWith(BASE_PATH + 'preview/')) return; // 미리보기 채널 3종 — 캐시 간섭 금지(항상 최신본)
   if (url.pathname.startsWith(BASE_PATH + 'trading/')) return; // 모의투자 본판 서브 PWA 보호 (trading/sw.js 가 자기 스코프만 캐시)
+  if (url.pathname.startsWith(BASE_PATH + 'marketing/')) return; // 마케팅실 본판 서브 PWA 보호 (marketing/sw.js 가 자기 스코프만 캐시)
   event.respondWith(handleAppShell(req, url));
 });
 
