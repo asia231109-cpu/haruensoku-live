@@ -4130,8 +4130,7 @@ a{color:inherit}
       if (src) src.textContent = '저장 시각 ' + (when || '—') + ' · 실돈 0원';
     } else if (mode === 'kb_waiting'){
       b.className = 'apibadge'; b.textContent = 'KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기';
-      var snapTxt = payload ? kbSnapText(payload.snapshot) : '';
-      if (src) src.textContent = (snapTxt ? snapTxt + ' · ' : '') + '내장 가상 시뮬 예시 12영업일(2026-12-14 ~ 12-30) · 실돈 0원';
+      if (src) src.textContent = '공개 시세 스냅샷 갱신 ' + (when || '방금') + ' (지연/참고용) · 내장 가상 시뮬 예시 12영업일(2026-12-14 ~ 12-30) · 실돈 0원';
     } else {
       b.className = 'apibadge'; b.textContent = 'KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기';
       if (src) src.textContent = '내장 가상 시뮬 예시 12영업일(2026-12-14 ~ 12-30) · 공개 시세 대기 · 실돈 0원';
