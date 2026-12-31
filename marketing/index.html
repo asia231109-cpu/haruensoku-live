@@ -273,6 +273,53 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
 .lv-channels{display:flex; flex-direction:column; gap:7px; margin-top:2px}
 .lv-hg-codes{font-size:11px; color:var(--muted); line-height:1.6; margin-top:4px; word-break:break-word}
 
+/* ---- 영업시간 · 영업 상태 · 시간대별 피크 카드 (v1.0.3) ---- */
+.card-h.sc{background:#eefaf5}
+.sc-state{font-weight:900}
+.sc-state.on{background:var(--okbg); color:var(--ok); border-color:#b7e4c7}
+.sc-state.brk{background:var(--warnbg); color:var(--warn); border-color:var(--warnline)}
+.sc-state.off{background:var(--badbg); color:var(--bad); border-color:#f6bcbc}
+.sc-state.pre{background:var(--purple-bg); color:var(--purple-d); border-color:var(--purple-line)}
+.sc-state.end{background:#eef2f7; color:#475569; border-color:#d7deea}
+.sc-now{margin:0 0 8px; font-size:12.5px; font-weight:800; color:var(--ink); line-height:1.5}
+.sc-week{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:0 0 8px}
+.sc-day{border:1px solid var(--line2); background:#f8f7fc; border-radius:9px; padding:5px 2px; text-align:center; font-size:9.5px; line-height:1.3; min-width:0}
+.sc-day b{display:block; font-size:11px; font-weight:900}
+.sc-day span{display:block; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sc-day.off span{color:var(--bad)}
+.sc-day.today{border-color:var(--purple); background:var(--purple-bg); box-shadow:0 0 0 1px var(--purple) inset}
+.sc-day.today b{color:var(--purple-d)}
+.sc-src{margin:0 0 6px; font-size:10.5px; color:var(--faint)}
+.sc-manage{margin:8px 0 4px; border:1px solid var(--line2); border-radius:12px; background:#f8f7fc; padding:0 10px}
+.sc-manage summary{cursor:pointer; padding:10px 2px; font-size:12.5px; font-weight:900; color:var(--purple-d); list-style:none}
+.sc-manage summary::-webkit-details-marker{display:none}
+.sc-manage summary::after{content:'\25BE'; float:right; color:var(--faint)}
+.sc-manage[open] summary::after{content:'\25B4'}
+.sc-man-body{padding:2px 0 10px; border-top:1px solid var(--line2)}
+.sc-block{padding-top:4px}
+.sc-break-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.sc-time{display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); font-weight:700}
+.sc-time input, .sc-add-row input{border:1px solid #d9d6e8; border-radius:9px; padding:7px 8px; font-size:13px; font-weight:700; background:#fff; color:var(--ink); min-width:0}
+.sc-add-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px}
+.btn.sc-toggle{background:#fff}
+.btn.sc-toggle.on{background:var(--warnbg); border-color:var(--warnline); color:var(--warn)}
+.sc-hint{margin:6px 0 0; font-size:11px; color:var(--muted); line-height:1.5}
+.sc-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
+.sc-none{font-size:11px; color:var(--faint)}
+.sc-chip{display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid var(--line2); border-radius:999px; padding:4px 6px 4px 10px; font-size:11.5px; font-weight:800}
+.sc-x{border:0; background:#f1eff8; color:var(--muted); border-radius:999px; width:20px; height:20px; font-size:10px; cursor:pointer; line-height:1}
+#sc-import-text{width:100%; margin-top:6px; border:1px solid #d9d6e8; border-radius:9px; padding:8px; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#fff; color:var(--ink)}
+.sc-peaks{display:flex; flex-direction:column; gap:7px; margin-top:4px}
+.pk-row{display:grid; grid-template-columns:104px minmax(0,1fr) auto; align-items:center; gap:7px; font-size:11.5px}
+.pk-name{font-weight:800; line-height:1.3; min-width:0}
+.pk-name small{display:block; font-weight:600; color:var(--faint); font-size:9.5px}
+.pk-bar{height:11px; background:#efeef6; border-radius:999px; overflow:hidden}
+.pk-bar i{display:block; height:100%; background:linear-gradient(90deg,#7C3AED,#a78bfa); border-radius:999px}
+.pk-row.zero .pk-bar{background:repeating-linear-gradient(90deg,#efeef6 0 6px,#e3e0f0 6px 12px)}
+.pk-val{font-weight:800; text-align:right; font-size:11px; white-space:nowrap}
+.sc-brk-tag{display:inline-block; margin-left:4px; font-size:9.5px; font-weight:900; background:var(--warnbg); color:var(--warn); border:1px solid var(--warnline); border-radius:999px; padding:0 5px; vertical-align:1px}
+@media (max-width:360px){ .pk-row{grid-template-columns:92px minmax(0,1fr) auto} }
+
 .plan-day{display:inline-block; font-size:10px; font-weight:900; background:rgba(124,58,237,.12); color:var(--purple-d); border-radius:6px; padding:1px 6px; margin-right:4px}
 </style>
 </head>
@@ -285,7 +332,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
   <header class="head">
     <h1>하루엔소쿠 부평역점 마케팅실</h1>
     <p class="sub">쿠팡·배민 광고 실측 기준선 → <b>2026-12-31 최종 확정 세팅</b> → <b>1/14 전·후 비교</b>까지 한 화면에서. 한그릇 마진 계산기 · 부평역 경쟁 · 4대 앱 전략 · 실행 체크리스트. 피클 사용량 0원(GitHub Pages + Apps Script 무료 직통 브리지 · 열면 자동 최신화).</p>
-    <p class="sub-updated">🕒 <b>최종 업데이트: 2026-12-31 (목) 오후</b> · 12/30 배민 31건 전수 분리 · 11월 ‘광고 0원 14일 = 휴무’ 정정 · 배민 한그릇 15% · 쿠팡 신규 10% 꺼짐/전고객 5% 확정 반영</p>
+    <p class="sub-updated">🕒 <b>최종 업데이트: 2026-12-31 (목) 밤 · v1.0.3</b> · 영업시간·정기 휴무·브레이크타임 DB(store_schedule.json) 연동 + 시간대별 피크 · 12/30 배민 31건 전수 분리 · 11월 ‘광고 0원 14일 = 휴무’ 정정 · 배민 한그릇 15% · 쿠팡 신규 10% 꺼짐/전고객 5% 확정 반영</p>
   </header>
 
   <div class="exec-banner" role="note" aria-label="12/31 최종 확정 실행 요약">
@@ -332,6 +379,69 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
           <p class="note lv-hg-codes" id="lv-hg-codes"></p>
         </div>
         <p class="note" id="lv-limit">🔎 <b>자동 vs 캡처</b> — 주문·매출·평균객단가·채널 비중·한그릇 건수는 전부 실시간 자동이에요. 배민·쿠팡 <b>광고비·노출수·클릭수</b>는 약관상 자동 조회가 불가해 캡처로만 갱신해요(1/14 트래커 입력).</p>
+      </div>
+    </article>
+
+    <!-- 영업시간 · 영업 상태 · 시간대별 피크 (store_schedule.json 연동 · v1.0.3) -->
+    <article class="card" id="schedule-card">
+      <div class="card-h sc">
+        <h2>🕒 영업시간 · 영업 상태</h2>
+        <span class="pill sc-state" id="sc-badge">불러오는 중</span>
+      </div>
+      <div class="card-b">
+        <p class="sc-now" id="sc-now">현재 시각(KST)과 영업 스케줄을 확인하는 중이에요.</p>
+        <div class="sc-week" id="sc-week"></div>
+        <p class="sc-src" id="sc-src">스케줄 출처: 내장 기본값</p>
+        <p class="note" id="sc-rule">📌 <b>확정 영업 스케줄</b> — 화~토 <b>09:00~20:30</b> · 일요일 <b>09:00~15:00</b> · 정기 휴무 <b>매주 월요일</b>(예: 12/28(월) 매출 0원은 정상 휴무). <b>월요일 정기 휴무일·임시 휴무일은 영업일 평균 계산에서 자동 제외</b>돼요.</p>
+
+        <details class="sc-manage" id="sc-manage">
+          <summary>⚙️ 영업시간 · 브레이크타임 · 휴무일 관리</summary>
+          <div class="sc-man-body">
+            <div class="sc-block">
+              <h3 class="sub-h">☕ 브레이크타임</h3>
+              <div class="sc-break-row">
+                <button type="button" class="btn sc-toggle" id="sc-break-toggle" aria-pressed="false">브레이크타임 OFF</button>
+                <label class="sc-time">시작 <input type="time" id="sc-break-start" value="15:00"></label>
+                <label class="sc-time">종료 <input type="time" id="sc-break-end" value="16:30"></label>
+              </div>
+              <p class="sc-hint" id="sc-break-status">브레이크타임 없음 (기본 슬롯 15:00~16:30 — 켜면 적용)</p>
+            </div>
+            <div class="sc-block">
+              <h3 class="sub-h">🚫 임시 휴무일</h3>
+              <div class="sc-break-row">
+                <button type="button" class="btn" id="sc-today-close">오늘을 임시 휴무로 지정</button>
+              </div>
+              <div class="sc-add-row">
+                <input type="date" id="sc-temp-date" aria-label="임시 휴무 날짜">
+                <button type="button" class="btn" id="sc-temp-add">＋ 추가</button>
+              </div>
+              <div class="sc-list" id="sc-temp-list"></div>
+            </div>
+            <div class="sc-block">
+              <h3 class="sub-h">⏱️ 단축 영업일</h3>
+              <div class="sc-add-row">
+                <input type="date" id="sc-short-date" aria-label="단축 영업 날짜">
+                <input type="time" id="sc-short-open" value="09:00" aria-label="단축 영업 시작">
+                <input type="time" id="sc-short-close" value="15:00" aria-label="단축 영업 종료">
+                <button type="button" class="btn" id="sc-short-add">＋ 추가</button>
+              </div>
+              <div class="sc-list" id="sc-short-list"></div>
+            </div>
+            <div class="sc-block">
+              <h3 class="sub-h">💾 설정 백업 · 복원</h3>
+              <div class="sc-add-row">
+                <button type="button" class="btn" id="sc-copy-btn">📋 설정 JSON 복사</button>
+                <button type="button" class="btn ghost" id="sc-import-btn">📥 붙여넣은 JSON 적용</button>
+              </div>
+              <textarea id="sc-import-text" rows="3" placeholder="여기에 백업 JSON을 붙여넣고 ‘붙여넣은 JSON 적용’을 누르세요"></textarea>
+              <p class="sc-hint" id="sc-backup-status">설정은 이 기기 브라우저(localStorage mkt_live_schedule_v1)에만 저장돼요.</p>
+            </div>
+          </div>
+        </details>
+
+        <h3 class="sub-h">⏰ 시간대별 피크 (실시간 주문 시각 자동 집계)</h3>
+        <div class="sc-peaks" id="sc-peaks"><p class="tr-empty">실시간 주문 데이터가 들어오면 오늘 주문 시각을 구간별로 자동 집계해요.</p></div>
+        <p class="note" id="sc-peaks-note">구간: <b>아침(09:00~11:00)</b> · <b>점심 피크(11:00~14:00)</b> · <b>오후(14:00~17:00)</b> · <b>저녁 피크(17:00~20:30)</b> · <b>영업 외</b>(~09:00 · 20:30~). 브레이크타임이 켜져 있으면 겹치는 구간에 <b>브레이크</b> 표시가 붙어요.</p>
       </div>
     </article>
 
@@ -843,6 +953,570 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
   function setText(id, v){ var el = byId(id); if (el) el.textContent = v; }
   function val(id){ var el = byId(id); return el && el.value != null ? String(el.value) : ''; }
   function each(list, fn){ Array.prototype.forEach.call(list || [], fn); }
+
+  /* =====================================================================
+   * 영업시간 · 휴무 · 브레이크타임 (v1.0.3)
+   *  · 단일 진실 데이터: store_schedule.json (marketing/sw.js 가 ./store_schedule.json 요청을
+   *    ../store_schedule.json 원본으로 네트워크 우선 중계 · 실패 시 캐시 폴백)
+   *  · 오프라인·폴백 시 store_schedule.json 과 100% 동일한 내장 기본값 SCHEDULE_DEFAULT 사용
+   *  · 사용자 오버라이드(브레이크타임 ON/OFF·시각, 임시 휴무일, 단축 영업일)는
+   *    이 기기 localStorage mkt_live_schedule_v1 에만 저장
+   * ===================================================================== */
+  var LS_SCHED = LS_PREFIX + 'schedule_v1';
+  var SCHEDULE_URL = './store_schedule.json';
+  var SCHEDULE_URL_DIRECT = '../store_schedule.json';
+  var DOW_KEYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  var DOW_KO = { SUN: '일', MON: '월', TUE: '화', WED: '수', THU: '목', FRI: '금', SAT: '토' };
+  var WEEK_ORDER = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  var SCHEDULE_DEFAULT = {
+    store_name: '하루엔소쿠 부평역점',
+    timezone: 'Asia/Seoul',
+    updated_at: '2026-12-31T17:25:00+09:00',
+    regular_closed_days: ['MON'],
+    hours: {
+      MON: { closed: true, open: null, close: null },
+      TUE: { closed: false, open: '09:00', close: '20:30' },
+      WED: { closed: false, open: '09:00', close: '20:30' },
+      THU: { closed: false, open: '09:00', close: '20:30' },
+      FRI: { closed: false, open: '09:00', close: '20:30' },
+      SAT: { closed: false, open: '09:00', close: '20:30' },
+      SUN: { closed: false, open: '09:00', close: '15:00' }
+    },
+    default_break_time: { enabled: false, start: '15:00', end: '16:30', note: '기본 없음 — 필요 시 수시 ON/OFF 및 시간 변경' },
+    temporary_overrides: [],
+    notes: '비정기 휴무·단축 영업·임시 브레이크타임은 사용자가 말로 알려주거나 마케팅실 화면에서 직접 추가해 반영.'
+  };
+  var BREAK_DEFAULT = { enabled: false, start: '15:00', end: '16:30' };
+  /* 시간대별 피크 구간 (고정 시각 구간) */
+  var PEAK_BANDS = [
+    { key: 'morning',   label: '아침',      range: '09:00~11:00', start: 540,  end: 660 },
+    { key: 'lunch',     label: '점심 피크', range: '11:00~14:00', start: 660,  end: 840 },
+    { key: 'afternoon', label: '오후',      range: '14:00~17:00', start: 840,  end: 1020 },
+    { key: 'dinner',    label: '저녁 피크', range: '17:00~20:30', start: 1020, end: 1230 },
+    { key: 'outside',   label: '영업 외',   range: '~09:00 · 20:30~', start: null, end: null }
+  ];
+  /* 12/30 실측 배달 CSV 24건 기준선 스냅샷 (fixture_orders_2026-12-30.csv) */
+  var PEAKS_1230 = {
+    date: '2026-12-30', totalCount: 24, totalSales: 391600,
+    bands: [
+      { key: 'morning',   label: '아침',      range: '09:00~11:00', start: 540,  end: 660,  count: 6,  sales: 90600 },
+      { key: 'lunch',     label: '점심 피크', range: '11:00~14:00', start: 660,  end: 840,  count: 14, sales: 215800 },
+      { key: 'afternoon', label: '오후',      range: '14:00~17:00', start: 840,  end: 1020, count: 4,  sales: 85200 },
+      { key: 'dinner',    label: '저녁 피크', range: '17:00~20:30', start: 1020, end: 1230, count: 0,  sales: 0 },
+      { key: 'outside',   label: '영업 외',   range: '~09:00 · 20:30~', start: null, end: null, count: 0, sales: 0 }
+    ]
+  };
+
+  function scHmToMin(hm){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm == null ? '' : hm).trim());
+    if (!m) return null;
+    var h = Number(m[1]), mm = Number(m[2]);
+    if (h > 23 || mm > 59) return null;
+    return h * 60 + mm;
+  }
+  function scMinToHm(v){
+    if (v == null) return '';
+    v = Math.max(0, Math.round(v));
+    return pad2(Math.floor(v / 60)) + ':' + pad2(v % 60);
+  }
+  function scKstHm(ms){
+    var d = new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000);
+    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+  function scDateDow(date){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || ''));
+    if (!m) return '';
+    var y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    var dt = new Date(Date.UTC(y, mo - 1, da));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return '';
+    return DOW_KEYS[dt.getUTCDay()];
+  }
+  function scDateKo(date){
+    var dow = scDateDow(date);
+    if (!dow) return String(date || '');
+    return Number(String(date).slice(5, 7)) + '/' + Number(String(date).slice(8, 10)) + '(' + DOW_KO[dow] + ')';
+  }
+  function scNormalizeSchedule(raw){
+    var src = (raw && typeof raw === 'object') ? raw : {};
+    var def = SCHEDULE_DEFAULT;
+    var closedDays = [];
+    if (Array.isArray(src.regular_closed_days)){
+      src.regular_closed_days.forEach(function(d){
+        var k = String(d || '').toUpperCase();
+        if (DOW_KEYS.indexOf(k) >= 0 && closedDays.indexOf(k) < 0) closedDays.push(k);
+      });
+    }
+    var hours = {};
+    DOW_KEYS.forEach(function(k){
+      var h = (src.hours && typeof src.hours === 'object' && src.hours[k]) ? src.hours[k] : null;
+      var dh = def.hours[k];
+      if (!h || typeof h !== 'object'){
+        hours[k] = (closedDays.indexOf(k) >= 0 || dh.closed) ? { closed: true, open: null, close: null } : { closed: false, open: dh.open, close: dh.close };
+        return;
+      }
+      var closed = !!h.closed || closedDays.indexOf(k) >= 0;
+      var om = scHmToMin(h.open), cm = scHmToMin(h.close);
+      if (!closed && (om === null || cm === null || cm <= om)) closed = true;
+      hours[k] = closed ? { closed: true, open: null, close: null } : { closed: false, open: scMinToHm(om), close: scMinToHm(cm) };
+    });
+    var dbt = (src.default_break_time && typeof src.default_break_time === 'object') ? src.default_break_time : {};
+    var bs = scHmToMin(dbt.start), be = scHmToMin(dbt.end);
+    var bStart = bs === null ? BREAK_DEFAULT.start : scMinToHm(bs);
+    var bEnd = be === null ? BREAK_DEFAULT.end : scMinToHm(be);
+    return {
+      store_name: typeof src.store_name === 'string' && src.store_name ? src.store_name : def.store_name,
+      timezone: typeof src.timezone === 'string' && src.timezone ? src.timezone : def.timezone,
+      updated_at: typeof src.updated_at === 'string' ? src.updated_at : def.updated_at,
+      regular_closed_days: closedDays,
+      hours: hours,
+      default_break_time: { enabled: !!dbt.enabled, start: bStart, end: bEnd, note: typeof dbt.note === 'string' ? dbt.note : def.default_break_time.note },
+      temporary_overrides: Array.isArray(src.temporary_overrides) ? src.temporary_overrides.slice(0, 60) : [],
+      notes: typeof src.notes === 'string' ? src.notes : def.notes
+    };
+  }
+  function scNormalizeOverride(raw){
+    var src = (raw && typeof raw === 'object') ? raw : {};
+    var bs = scHmToMin(src.breakStart), be = scHmToMin(src.breakEnd);
+    var temp = [];
+    (Array.isArray(src.tempClosed) ? src.tempClosed : []).forEach(function(d){
+      d = String(d || '').trim();
+      if (scDateDow(d) && temp.indexOf(d) < 0) temp.push(d);
+    });
+    temp.sort();
+    var shorts = {};
+    var sd = (src.shortDays && typeof src.shortDays === 'object') ? src.shortDays : {};
+    Object.keys(sd).forEach(function(d){
+      if (!scDateDow(d)) return;
+      var o = sd[d] || {};
+      var om = scHmToMin(o.open), cm = scHmToMin(o.close);
+      if (om === null || cm === null || cm <= om) return;
+      shorts[d] = { open: scMinToHm(om), close: scMinToHm(cm) };
+    });
+    return {
+      breakEnabled: !!src.breakEnabled,
+      breakStart: bs === null ? BREAK_DEFAULT.start : scMinToHm(bs),
+      breakEnd: be === null ? BREAK_DEFAULT.end : scMinToHm(be),
+      tempClosed: temp,
+      shortDays: shorts
+    };
+  }
+  /* 날짜 1일의 영업 여부·영업시간 (임시 휴무 → 단축 영업 → 정기 휴무 → 기본 시간표 순) */
+  function scDayInfo(schedule, override, date){
+    var sch = schedule || SCHEDULE_DEFAULT;
+    var ov = scNormalizeOverride(override);
+    var dow = scDateDow(date);
+    var info = { date: date, dow: dow, dowKo: DOW_KO[dow] || '', business: false, closed: false, reason: '', open: null, close: null, shortDay: false };
+    if (!dow) return info;
+    if (ov.tempClosed && ov.tempClosed.indexOf(date) >= 0){ info.closed = true; info.reason = 'temp'; return info; }
+    if (ov.shortDays && ov.shortDays[date]){
+      info.business = true; info.shortDay = true; info.reason = 'short';
+      info.open = ov.shortDays[date].open; info.close = ov.shortDays[date].close;
+      return info;
+    }
+    var base = (sch.hours && sch.hours[dow]) ? sch.hours[dow] : SCHEDULE_DEFAULT.hours[dow];
+    if (base.closed || (sch.regular_closed_days || []).indexOf(dow) >= 0){ info.closed = true; info.reason = 'regular'; return info; }
+    info.business = true; info.open = base.open; info.close = base.close;
+    return info;
+  }
+  /* 영업 상태: 영업 중 / 브레이크타임 / 정기 휴무(월) / 임시 휴무 / 영업 전 / 영업 마감 */
+  function scState(schedule, override, nowMs){
+    var sch = schedule || SCHEDULE_DEFAULT;
+    var ov = scNormalizeOverride(override);
+    var now = (nowMs == null) ? Date.now() : nowMs;
+    var date = lvKstDate(now);
+    var clock = scKstHm(now);
+    var nowMin = scHmToMin(clock);
+    var day = scDayInfo(sch, ov, date);
+    var bStart = scHmToMin(ov.breakStart), bEnd = scHmToMin(ov.breakEnd);
+    var breakValid = !!(ov.breakEnabled && bStart !== null && bEnd !== null && bEnd > bStart);
+    var st = { date: date, dow: day.dow, dowKo: day.dowKo, clock: clock, nowMin: nowMin, day: day,
+      open: day.open, close: day.close, businessDay: day.business,
+      breakEnabled: !!ov.breakEnabled, breakValid: breakValid, breakStart: ov.breakStart, breakEnd: ov.breakEnd,
+      status: '', label: '' };
+    if (!day.dow){ st.status = 'after'; st.label = '영업 마감'; return st; }
+    if (day.closed){
+      st.status = day.reason === 'temp' ? 'temp_closed' : 'regular_closed';
+      st.label = day.reason === 'temp' ? '임시 휴무' : ('정기 휴무(' + day.dowKo + ')');
+      return st;
+    }
+    var oM = scHmToMin(day.open), cM = scHmToMin(day.close);
+    if (oM !== null && nowMin < oM){ st.status = 'before'; st.label = '영업 전'; return st; }
+    if (cM !== null && nowMin >= cM){ st.status = 'after'; st.label = '영업 마감'; return st; }
+    if (breakValid && nowMin >= bStart && nowMin < bEnd){ st.status = 'break'; st.label = '브레이크타임'; return st; }
+    st.status = 'open'; st.label = '영업 중';
+    return st;
+  }
+  function scBandOf(hmOrMin){
+    var min = (typeof hmOrMin === 'number') ? hmOrMin : scHmToMin(hmOrMin);
+    if (min === null) return 'outside';
+    for (var i = 0; i < PEAK_BANDS.length; i++){
+      var b = PEAK_BANDS[i];
+      if (b.start !== null && min >= b.start && min < b.end) return b.key;
+    }
+    return 'outside';
+  }
+  /* 주문 시각 → 구간별 건수·매출 자동 집계 (배달 CSV 주문 + 홀 영수증 시각이 있으면 함께) */
+  function scPeaksFor(orders, hallRecs, date){
+    var d = String(date || '').slice(0, 10);
+    var bands = PEAK_BANDS.map(function(b){
+      return { key: b.key, label: b.label, range: b.range, start: b.start, end: b.end, count: 0, sales: 0, sharePct: 0 };
+    });
+    var byKey = {};
+    bands.forEach(function(b){ byKey[b.key] = b; });
+    (orders || []).forEach(function(o){
+      if (!o || o.date !== d) return;
+      var b = byKey[scBandOf(o.time)];
+      b.count += 1; b.sales += Number(o.paid) || 0;
+    });
+    (hallRecs || []).forEach(function(r){
+      if (!r) return;
+      var b = byKey[scBandOf(r.time)];
+      b.count += 1; b.sales += Number(r.amount) || 0;
+    });
+    var totalCount = 0, totalSales = 0;
+    bands.forEach(function(b){ totalCount += b.count; totalSales += b.sales; });
+    bands.forEach(function(b){ b.sharePct = totalCount > 0 ? roundTo(b.count / totalCount * 100, 1) : 0; });
+    return { date: d, bands: bands, totalCount: totalCount, totalSales: totalSales };
+  }
+  /* 영업일 평균 — 월요일 정기 휴무일·임시 휴무일은 자동 제외 (단축 영업일은 영업일로 포함) */
+  function scBusinessDayAverage(rows, schedule, override){
+    var sch = schedule || SCHEDULE_DEFAULT;
+    var ov = scNormalizeOverride(override);
+    var kept = [], excluded = [];
+    (rows || []).forEach(function(r){
+      if (!r || !scDateDow(r.date)) return;
+      var info = scDayInfo(sch, ov, r.date);
+      if (!info.business){
+        excluded.push({ date: r.date, reason: info.reason === 'temp' ? '임시 휴무' : ('정기 휴무(' + info.dowKo + ')') });
+        return;
+      }
+      kept.push({ date: r.date, count: Number(r.count) || 0, sales: Number(r.sales) || 0 });
+    });
+    var tc = 0, ts = 0;
+    kept.forEach(function(k){ tc += k.count; ts += k.sales; });
+    var n = kept.length;
+    excluded.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
+    return { businessDays: n, excluded: excluded, totalCount: tc, totalSales: ts,
+      avgCount: n ? roundTo(tc / n, 1) : 0, avgSales: n ? Math.round(ts / n) : 0 };
+  }
+
+  var scSchedule = scNormalizeSchedule(SCHEDULE_DEFAULT);
+  var scOverride = scNormalizeOverride(null);
+  var scSource = 'default';
+  var scSourceDetail = '내장 기본값 (store_schedule.json 과 동일) · 오프라인 폴백';
+  var scFetchPending = false;
+
+  function scLoadOverride(){
+    var raw = lsGet(LS_SCHED);
+    if (!raw){ scOverride = scNormalizeOverride(null); return; }
+    try { scOverride = scNormalizeOverride(JSON.parse(raw)); } catch (e){ scOverride = scNormalizeOverride(null); }
+  }
+  function scSaveOverride(){ lsSet(LS_SCHED, JSON.stringify(scOverride)); }
+  function scCloneOverride(ov){
+    var o = scNormalizeOverride(ov);
+    return { breakEnabled: o.breakEnabled, breakStart: o.breakStart, breakEnd: o.breakEnd,
+      tempClosed: o.tempClosed.slice(), shortDays: JSON.parse(JSON.stringify(o.shortDays)) };
+  }
+  function scExportOverrideJson(){ return JSON.stringify(scNormalizeOverride(scOverride)); }
+
+  function scSetBreakEnabled(on){
+    var next = scCloneOverride(scOverride); next.breakEnabled = !!on;
+    scOverride = scNormalizeOverride(next); scSaveOverride(); renderSchedule(); renderPeaks();
+  }
+  function scSetBreakTime(start, end){
+    var next = scCloneOverride(scOverride);
+    if (scHmToMin(start) !== null) next.breakStart = start;
+    if (scHmToMin(end) !== null) next.breakEnd = end;
+    scOverride = scNormalizeOverride(next); scSaveOverride(); renderSchedule(); renderPeaks();
+  }
+  function scAddTempClosed(date){
+    date = String(date || '').trim();
+    if (!scDateDow(date)) return false;
+    var next = scCloneOverride(scOverride);
+    if (next.tempClosed.indexOf(date) < 0) next.tempClosed.push(date);
+    if (next.shortDays[date]) delete next.shortDays[date];
+    scOverride = scNormalizeOverride(next); scSaveOverride(); renderSchedule(); renderPeaks();
+    return true;
+  }
+  function scRemoveTempClosed(date){
+    var next = scCloneOverride(scOverride);
+    next.tempClosed = next.tempClosed.filter(function(d){ return d !== date; });
+    scOverride = scNormalizeOverride(next); scSaveOverride(); renderSchedule(); renderPeaks();
+  }
+  function scToggleTempClosed(date){
+    date = date || lvKstDate(Date.now());
+    if (!scDateDow(date)) return false;
+    if (scOverride.tempClosed.indexOf(date) >= 0){ scRemoveTempClosed(date); return false; }
+    return scAddTempClosed(date);
+  }
+  function scAddShortDay(date, open, close){
+    date = String(date || '').trim();
+    if (!scDateDow(date)) return false;
+    var om = scHmToMin(open), cm = scHmToMin(close);
+    if (om === null || cm === null || cm <= om) return false;
+    var next = scCloneOverride(scOverride);
+    next.shortDays[date] = { open: scMinToHm(om), close: scMinToHm(cm) };
+    next.tempClosed = next.tempClosed.filter(function(d){ return d !== date; });
+    scOverride = scNormalizeOverride(next); scSaveOverride(); renderSchedule(); renderPeaks();
+    return true;
+  }
+  function scRemoveShortDay(date){
+    var next = scCloneOverride(scOverride);
+    delete next.shortDays[date];
+    scOverride = scNormalizeOverride(next); scSaveOverride(); renderSchedule(); renderPeaks();
+  }
+  function scImportOverrideJson(text){
+    try {
+      var o = JSON.parse(String(text == null ? '' : text));
+      if (!o || typeof o !== 'object') throw new Error('bad');
+      scOverride = scNormalizeOverride(o);
+      scSaveOverride(); renderSchedule(); renderPeaks();
+      setText('sc-backup-status', '붙여넣은 JSON 설정을 불러왔어요.');
+      return true;
+    } catch (e){
+      setText('sc-backup-status', 'JSON을 읽지 못했어요 — 백업 JSON 전체를 그대로 붙여넣었는지 확인해 주세요.');
+      return false;
+    }
+  }
+  function scCopyOverride(){
+    var json = scExportOverrideJson();
+    var done = function(ok){
+      setText('sc-backup-status', ok ? '설정 JSON을 클립보드에 복사했어요 — 메모·카톡 등에 붙여 두면 백업 끝!'
+        : '백업 JSON을 아래 칸에 채워 뒀어요. 길게 눌러 전체 복사해 두세요.');
+    };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+        var p = navigator.clipboard.writeText(json);
+        if (p && typeof p.then === 'function'){ p.then(function(){ done(true); }).catch(function(){ done(false); }); return; }
+      }
+    } catch (e){}
+    var ta = byId('sc-import-text');
+    if (ta) ta.value = json;
+    done(false);
+  }
+
+  function scFetchJson(url){
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return fetch(url, { method: 'GET', cache: 'no-store', credentials: 'omit' }).then(function(res){
+      if (!res || !res.ok) return null;
+      return res.text().then(function(txt){
+        try {
+          var o = JSON.parse(txt);
+          return (o && typeof o === 'object' && o.hours) ? o : null;
+        } catch (e){ return null; }
+      });
+    }).catch(function(){ return null; });
+  }
+  /* store_schedule.json 최신화
+   *  · marketing SW 가 제어 중이면 ./store_schedule.json 중계 경로 우선 (SW 가 원본을 네트워크 우선 + 캐시 폴백으로 중계)
+   *  · 첫 방문(SW 활성 전)에는 ../store_schedule.json 원본 직접 (없는 중계 경로 404 없이) */
+  function scScheduleUrls(){
+    try {
+      var ctrl = (typeof navigator !== 'undefined' && navigator.serviceWorker) ? navigator.serviceWorker.controller : null;
+      if (ctrl && String(ctrl.scriptURL || '').indexOf('/marketing/sw.js') >= 0) return [SCHEDULE_URL, SCHEDULE_URL_DIRECT];
+    } catch (e){}
+    return [SCHEDULE_URL_DIRECT, SCHEDULE_URL];
+  }
+  function scFetchSchedule(){
+    if (scFetchPending) return Promise.resolve(false);
+    scFetchPending = true;
+    var urls = scScheduleUrls();
+    var step = function(i){
+      if (i >= urls.length) return Promise.resolve(null);
+      return scFetchJson(urls[i]).then(function(obj){ return obj ? obj : step(i + 1); });
+    };
+    return step(0).then(function(obj){
+      scFetchPending = false;
+      if (obj){
+        scSchedule = scNormalizeSchedule(obj);
+        scSource = 'file';
+        scSourceDetail = 'store_schedule.json (실시간 최신)';
+        renderSchedule(); renderPeaks();
+        return true;
+      }
+      if (scSource !== 'file') scSourceDetail = '내장 기본값 (store_schedule.json 과 동일) · 오프라인 폴백';
+      renderSchedule(); renderPeaks();
+      return false;
+    });
+  }
+
+  function scStateClass(status){
+    if (status === 'open') return 'on';
+    if (status === 'break') return 'brk';
+    if (status === 'regular_closed' || status === 'temp_closed') return 'off';
+    if (status === 'before') return 'pre';
+    return 'end';
+  }
+
+  function renderSchedule(nowMs){
+    var now = (nowMs == null) ? Date.now() : nowMs;
+    var st = scState(scSchedule, scOverride, now);
+    var badge = byId('sc-badge');
+    if (badge){ badge.textContent = st.label; badge.className = 'pill sc-state ' + scStateClass(st.status); }
+    var todayDate = lvKstDate(now);
+    var dayTxt;
+    if (st.status === 'regular_closed') dayTxt = '오늘은 정기 휴무(' + st.dowKo + ') — 매주 월요일은 쉽니다';
+    else if (st.status === 'temp_closed') dayTxt = '오늘은 임시 휴무로 지정돼 있어요';
+    else dayTxt = '오늘 영업 ' + st.open + '~' + st.close + (st.day.shortDay ? ' (단축 영업)' : '');
+    setText('sc-now', '지금 ' + scDateKo(st.date) + ' ' + st.clock + ' KST · ' + dayTxt + ' · ' +
+      (st.breakValid ? ('브레이크타임 ' + st.breakStart + '~' + st.breakEnd) : '브레이크타임 없음'));
+    setText('sc-src', '스케줄 출처: ' + scSourceDetail);
+
+    var w = '';
+    WEEK_ORDER.forEach(function(dw){
+      var h = scSchedule.hours[dw] || SCHEDULE_DEFAULT.hours[dw];
+      var closed = h.closed || scSchedule.regular_closed_days.indexOf(dw) >= 0;
+      var isToday = dw === st.dow;
+      var lines = closed ? ['휴무'] : [h.open, '~' + h.close];
+      var offCls = closed;
+      if (isToday && st.day.shortDay && !st.day.closed){ lines = ['단축', st.day.open, '~' + st.day.close]; offCls = false; }
+      if (isToday && st.status === 'temp_closed'){ lines = ['임시', '휴무']; offCls = true; }
+      w += '<div class="sc-day' + (isToday ? ' today' : '') + (offCls ? ' off' : '') + '">' +
+        '<b>' + DOW_KO[dw] + '</b>' + lines.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
+    });
+    var weekEl = byId('sc-week'); if (weekEl) weekEl.innerHTML = w;
+
+    var tg = byId('sc-break-toggle');
+    if (tg){
+      tg.textContent = '브레이크타임 ' + (scOverride.breakEnabled ? 'ON' : 'OFF');
+      tg.setAttribute('aria-pressed', scOverride.breakEnabled ? 'true' : 'false');
+      tg.className = 'btn sc-toggle' + (scOverride.breakEnabled ? ' on' : '');
+    }
+    var bsEl = byId('sc-break-start'); if (bsEl && bsEl.value !== scOverride.breakStart) bsEl.value = scOverride.breakStart;
+    var beEl = byId('sc-break-end'); if (beEl && beEl.value !== scOverride.breakEnd) beEl.value = scOverride.breakEnd;
+    var bStart = scHmToMin(scOverride.breakStart), bEnd = scHmToMin(scOverride.breakEnd);
+    var brkNote;
+    if (!scOverride.breakEnabled) brkNote = '브레이크타임 없음 (기본 슬롯 ' + scOverride.breakStart + '~' + scOverride.breakEnd + ' — 켜면 적용)';
+    else if (bStart === null || bEnd === null || bEnd <= bStart) brkNote = '⚠️ 종료 시각이 시작보다 빨라 브레이크타임이 적용되지 않아요 (' + scOverride.breakStart + '~' + scOverride.breakEnd + ')';
+    else brkNote = '브레이크타임 ON · ' + scOverride.breakStart + '~' + scOverride.breakEnd + ' (영업시간 안에서만 적용)';
+    setText('sc-break-status', brkNote);
+
+    var tcBtn = byId('sc-today-close');
+    if (tcBtn) tcBtn.textContent = (scOverride.tempClosed.indexOf(todayDate) >= 0)
+      ? ('오늘(' + scDateKo(todayDate) + ') 임시 휴무 해제')
+      : ('오늘(' + scDateKo(todayDate) + ') 임시 휴무로 지정');
+
+    var tl = byId('sc-temp-list');
+    if (tl){
+      if (!scOverride.tempClosed.length) tl.innerHTML = '<span class="sc-none">등록된 임시 휴무일 없음</span>';
+      else tl.innerHTML = scOverride.tempClosed.map(function(d){
+        return '<span class="sc-chip">' + esc(scDateKo(d)) + ' <button type="button" class="sc-x" data-temp-del="' + esc(d) + '" aria-label="' + esc(d) + ' 삭제">✕</button></span>';
+      }).join('');
+    }
+    var sl = byId('sc-short-list');
+    if (sl){
+      var sdates = Object.keys(scOverride.shortDays).sort();
+      if (!sdates.length) sl.innerHTML = '<span class="sc-none">등록된 단축 영업일 없음</span>';
+      else sl.innerHTML = sdates.map(function(d){
+        var s = scOverride.shortDays[d];
+        return '<span class="sc-chip">' + esc(scDateKo(d)) + ' ' + esc(s.open + '~' + s.close) + ' <button type="button" class="sc-x" data-short-del="' + esc(d) + '" aria-label="' + esc(d) + ' 삭제">✕</button></span>';
+      }).join('');
+    }
+  }
+
+  function scBreakOverlapTag(band, st){
+    if (!st.breakValid) return '';
+    if (band.start === null || band.end === null) return '';
+    var bs = scHmToMin(st.breakStart), be = scHmToMin(st.breakEnd);
+    if (band.start < be && band.end > bs) return '<span class="sc-brk-tag" title="브레이크타임 ' + esc(st.breakStart + '~' + st.breakEnd) + '">브레이크</span>';
+    return '';
+  }
+
+  function renderPeaks(nowMs){
+    var now = (nowMs == null) ? Date.now() : nowMs;
+    var st = scState(scSchedule, scOverride, now);
+    var box = byId('sc-peaks');
+    var note = byId('sc-peaks-note');
+    if (!box) return;
+    var sum = liveState.summary;
+    var peaks = sum && sum.peaks;
+    if (!peaks || !peaks.totalCount){
+      box.innerHTML = '<p class="tr-empty">' + (liveState.conn === 'ok'
+        ? '오늘 들어온 주문이 아직 없어요. 주문이 들어오면 시각 구간별로 자동 집계돼요.'
+        : '실시간 주문 데이터가 들어오면 오늘 주문 시각을 아침·점심 피크·오후·저녁 피크·영업 외 구간으로 자동 집계해요.') + '</p>';
+    } else {
+      var maxCount = 0;
+      peaks.bands.forEach(function(b){ if (b.count > maxCount) maxCount = b.count; });
+      var html = '';
+      peaks.bands.forEach(function(b){
+        var w = b.count > 0 ? Math.max(3, Math.round(b.count / (maxCount || 1) * 100)) : 0;
+        var tag = scBreakOverlapTag(b, st);
+        html += '<div class="pk-row' + (b.count === 0 ? ' zero' : '') + '" data-band="' + b.key + '">' +
+          '<span class="pk-name">' + esc(b.label) + ' <small>' + esc(b.range) + '</small>' + tag + '</span>' +
+          '<div class="pk-bar"><i style="width:' + w + '%"></i></div>' +
+          '<span class="pk-val">' + fmtN(b.count) + '건 · ' + won(b.sales) + '</span></div>';
+      });
+      box.innerHTML = html;
+    }
+    if (note){
+      var lines = [];
+      if (peaks && peaks.totalCount){
+        lines.push('오늘(' + peaks.date.slice(5).replace('-', '/') + ') <b>' + fmtN(peaks.totalCount) + '건 · ' + won(peaks.totalSales) + '</b> 기준 — 실시간 CSV 주문 시각 자동 집계'
+          + (sum && sum.hall && sum.hall.source === 'receipts' ? ' (홀 영수증 시각 포함)' : ''));
+      }
+      if (st.breakValid) lines.push('브레이크타임 <b>' + esc(st.breakStart) + '~' + esc(st.breakEnd) + '</b> ON → 겹치는 구간에 <b>브레이크</b> 표시');
+      if (PEAKS_1230 && PEAKS_1230.totalCount){
+        lines.push('12/30(수) 기준선(배달 ' + PEAKS_1230.totalCount + '건): ' + PEAKS_1230.bands.map(function(b){ return b.label + ' ' + b.count + '건'; }).join(' · '));
+      }
+      var avgLine = '<b>영업일 평균</b>은 월요일 정기 휴무(예: 12/28(월) 매출 0원)와 임시 휴무일을 자동 제외하고 계산해요';
+      if (sum && sum.dailyAvg && sum.dailyAvg.businessDays){
+        var da = sum.dailyAvg;
+        avgLine += ' — 배달 기준 최근 ' + da.businessDays + '영업일 평균 <b>' + da.avgCount + '건 · ' + won(da.avgSales) + '</b>';
+        if (da.excluded.length) avgLine += ' (제외 ' + da.excluded.length + '일: ' + da.excluded.map(function(x){ return x.date.slice(5).replace('-', '/') + ' ' + x.reason; }).join(', ') + ')';
+      }
+      lines.push(avgLine);
+      note.innerHTML = lines.join('<br>');
+    }
+  }
+
+  function bindScheduleControls(){
+    var tg = byId('sc-break-toggle');
+    if (tg) tg.addEventListener('click', function(){ scSetBreakEnabled(!scOverride.breakEnabled); });
+    var bs = byId('sc-break-start');
+    if (bs) bs.addEventListener('change', function(){ scSetBreakTime(bs.value, scOverride.breakEnd); });
+    var be = byId('sc-break-end');
+    if (be) be.addEventListener('change', function(){ scSetBreakTime(scOverride.breakStart, be.value); });
+    var tcBtn = byId('sc-today-close');
+    if (tcBtn) tcBtn.addEventListener('click', function(){ scToggleTempClosed(lvKstDate(Date.now())); });
+    var ta = byId('sc-temp-add');
+    if (ta) ta.addEventListener('click', function(){
+      var v = val('sc-temp-date');
+      if (v && scAddTempClosed(v)){ var inp = byId('sc-temp-date'); if (inp) inp.value = ''; }
+    });
+    var tlist = byId('sc-temp-list');
+    if (tlist) tlist.addEventListener('click', function(ev){
+      var t = ev && ev.target;
+      var d = t && t.getAttribute ? t.getAttribute('data-temp-del') : null;
+      if (d) scRemoveTempClosed(d);
+    });
+    var sa = byId('sc-short-add');
+    if (sa) sa.addEventListener('click', function(){
+      var d = val('sc-short-date');
+      if (d && scAddShortDay(d, val('sc-short-open') || '09:00', val('sc-short-close') || '15:00')){
+        var inp = byId('sc-short-date'); if (inp) inp.value = '';
+      }
+    });
+    var slist = byId('sc-short-list');
+    if (slist) slist.addEventListener('click', function(ev){
+      var t = ev && ev.target;
+      var d = t && t.getAttribute ? t.getAttribute('data-short-del') : null;
+      if (d) scRemoveShortDay(d);
+    });
+    var cp = byId('sc-copy-btn');
+    if (cp) cp.addEventListener('click', function(){ scCopyOverride(); });
+    var im = byId('sc-import-btn');
+    if (im) im.addEventListener('click', function(){ scImportOverrideJson(val('sc-import-text')); });
+  }
+
+  function scheduleInit(){
+    scLoadOverride();
+    scSchedule = scNormalizeSchedule(SCHEDULE_DEFAULT);
+    bindScheduleControls();
+    renderSchedule();
+    renderPeaks();
+    if (typeof setInterval === 'function') setInterval(function(){ renderSchedule(); renderPeaks(); }, 30000);
+    scFetchSchedule();
+  }
 
   /* ---------------- 실측 기준선 데이터 (2026-12-31 최종 확정 반영) ---------------- */
   var BASE = {
@@ -1869,6 +2543,17 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       return { no: o.no, discount: o.disc, paid: o.paid, time: o.time, items: o.items };
     }).sort(function(a, b){ return String(a.time || '').localeCompare(String(b.time || '')); });
 
+    /* 시간대별 피크 (오늘 배달 CSV 주문 시각 + 홀 영수증 시각이 있으면 함께) · 영업일 평균(휴무일 자동 제외) */
+    var hRecs = (hall && hall.receipts_by_date && Array.isArray(hall.receipts_by_date[date])) ? hall.receipts_by_date[date] : [];
+    var peaks = scPeaksFor(dayOrders, hRecs, date);
+    var byDate = {};
+    orders.forEach(function(o){
+      var row = byDate[o.date] || (byDate[o.date] = { date: o.date, count: 0, sales: 0 });
+      row.count += 1; row.sales += Number(o.paid) || 0;
+    });
+    var dailyRows = Object.keys(byDate).sort().map(function(d){ return byDate[d]; });
+    var dailyAvg = scBusinessDayAverage(dailyRows, scSchedule, scOverride);
+
     return {
       date: date, nowMs: now, clock: lvKstClock(now),
       total: { count: totalCount, sales: totalSales, aov: aov },
@@ -1877,6 +2562,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       hall: { count: h.count, sales: h.sales, observedAt: h.observedAt, source: h.source },
       hanggeureut: { count: hgList.length, list: hgList, baeminCount: baeminCount,
         sharePctOfBaemin: baeminCount > 0 ? roundTo(hgList.length / baeminCount * 100, 1) : 0 },
+      peaks: peaks, dailyAvg: dailyAvg,
       baseline: LIVE_BASE_1230,
       delta: { baemin: groups.baemin.count - LIVE_BASE_1230.baemin, hanggeureut: hgList.length - LIVE_BASE_1230.hanggeureut, coupang: groups.coupang.count - LIVE_BASE_1230.coupang },
       orderCount: dayOrders.length
@@ -1917,6 +2603,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       codes += (x.no || '-') + '(−' + fmtN(x.discount) + ')';
     });
     setText('lv-hg-codes', res.hanggeureut.count > 0 ? ('오늘 한그릇 주문: ' + codes) : '오늘 들어온 한그릇 주문이 아직 없어요.');
+    renderPeaks();
   }
 
   /* ---------- 연결 상태 ---------- */
@@ -2111,6 +2798,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
     var start = lsGet(LS_TAB) || 'status';
     activateTab(start, true);
     liveInit();
+    scheduleInit();
   }
 
   init();
@@ -2148,7 +2836,28 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size
       liveSetConn: liveSetConn,
       liveRefresh: liveRefresh,
       liveState: function(){ return liveState; },
-      liveBase1230: LIVE_BASE_1230
+      liveBase1230: LIVE_BASE_1230,
+      scheduleKeys: { override: LS_SCHED, url: SCHEDULE_URL, urlDirect: SCHEDULE_URL_DIRECT },
+      scheduleDefault: SCHEDULE_DEFAULT,
+      breakDefault: BREAK_DEFAULT,
+      peakBands: PEAK_BANDS,
+      peaks1230: PEAKS_1230,
+      hmToMin: scHmToMin, minToHm: scMinToHm, dateDow: scDateDow, dateKo: scDateKo,
+      normalizeSchedule: scNormalizeSchedule, normalizeOverride: scNormalizeOverride,
+      dayInfo: scDayInfo, scheduleState: scState, bandOf: scBandOf,
+      peaksFor: scPeaksFor, businessDayAverage: scBusinessDayAverage,
+      renderSchedule: renderSchedule, renderPeaks: renderPeaks,
+      scheduleSetBreak: function(on, start, end){ scSetBreakEnabled(on); if (start != null || end != null) scSetBreakTime(start == null ? scOverride.breakStart : start, end == null ? scOverride.breakEnd : end); },
+      scheduleSetBreakTime: scSetBreakTime,
+      scheduleToggleToday: scToggleTempClosed,
+      scheduleAddTempClosed: scAddTempClosed, scheduleRemoveTempClosed: scRemoveTempClosed,
+      scheduleAddShortDay: scAddShortDay, scheduleRemoveShortDay: scRemoveShortDay,
+      scheduleImport: scImportOverrideJson, scheduleExport: scExportOverrideJson,
+      scheduleCopy: scCopyOverride, scheduleFetch: scFetchSchedule,
+      getSchedule: function(){ return scSchedule; },
+      getOverride: function(){ return scOverride; },
+      getScheduleSource: function(){ return scSource; },
+      getScheduleSourceDetail: function(){ return scSourceDetail; }
     };
   } catch(e){}
 })();

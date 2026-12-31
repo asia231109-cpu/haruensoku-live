@@ -1,0 +1,23 @@
+{
+  "store_name": "하루엔소쿠 부평역점",
+  "timezone": "Asia/Seoul",
+  "updated_at": "2026-12-31T17:25:00+09:00",
+  "regular_closed_days": ["MON"],
+  "hours": {
+    "MON": { "closed": true, "open": null, "close": null },
+    "TUE": { "closed": false, "open": "09:00", "close": "20:30" },
+    "WED": { "closed": false, "open": "09:00", "close": "20:30" },
+    "THU": { "closed": false, "open": "09:00", "close": "20:30" },
+    "FRI": { "closed": false, "open": "09:00", "close": "20:30" },
+    "SAT": { "closed": false, "open": "09:00", "close": "20:30" },
+    "SUN": { "closed": false, "open": "09:00", "close": "15:00" }
+  },
+  "default_break_time": {
+    "enabled": false,
+    "start": "15:00",
+    "end": "16:30",
+    "note": "기본 없음 — 필요 시 수시 ON/OFF 및 시간 변경"
+  },
+  "temporary_overrides": [],
+  "notes": "비정기 휴무·단축 영업·임시 브레이크타임은 사용자가 말로 알려주거나 마케팅실 화면에서 직접 추가해 반영."
+}
