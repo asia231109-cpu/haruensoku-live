@@ -6,7 +6,7 @@
  *  - 실시간 API(script.google.com 등 교차 출처)는 절대 캐시하지 않는다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = 'haruensoku-marketing-1.0.0';
+const SW_VERSION = 'haruensoku-marketing-1.0.1';
 const CACHE_PREFIX = 'haruensoku-marketing-';
 const CACHE_NAME = SW_VERSION;
 const SCOPE_URL = new URL('./', self.location.href).href;
