@@ -1,12 +1,328 @@
 {
-  "status": "pending_api",
-  "contract_version": 1,
-  "updated_at": null,
-  "generated_at": null,
-  "note": "한국투자증권 모의투자 API 연동 대기 중입니다. 연동 후 paper-trader가 이 파일을 status=\"live\" + dashboard/sim 페이로드로 갱신하면 /trading/ 화면이 자동으로 실시간 모의투자 수치를 표시합니다(없거나 대기 중이면 내장 가상 시뮬 예시로 폴백).",
+  "status": "awaiting_telegram_bot",
+  "execution_mode": "kb_signal_only",
+  "broker": "KB증권",
+  "contract_version": 2,
+  "updated_at": "2026-12-31T12:29:52+09:00",
+  "generated_at": "2026-12-31T12:29:52+09:00",
+  "note": "KB증권 전용(execution_mode=kb_signal_only) 모드입니다. KB증권 Open API 는 2026-11 기준 국내·해외 주식 REST만 지원(선물·옵션 API · WebSocket · 모의투자 서버 없음) → 지수 선물 자동주문은 불가합니다. 공개 시세로 신호를 만들어 새 텔레그램 봇으로 KB M-able/H-able 1탭 주문 카드를 보내고, 실제 체결은 record_fill 로 별도 장부(state/kb_fills.jsonl)에 기록합니다(가상 시뮬과 합산 안 함). 현재: 새 텔레그램 봇(@BotFather) 연결 대기 — 내장 가상 시뮬 예시는 그대로 표시됩니다.",
+  "kb_signal": {
+    "execution_mode": "kb_signal_only",
+    "broker": "KB증권",
+    "order_channel": "KB증권 M-able(모바일) / H-able(PC) 상시모의투자",
+    "auto_order_supported": false,
+    "kb_openapi_note": "KB증권 Open API(openapi.kbsec.com / developer.kbsec.com:32484)는 2026-11 기준 국내주식·해외주식 REST만 지원합니다. 선물·옵션(파생) API · WebSocket · 모의투자 서버 없음 → 지수 선물 자동주문 불가. 향후 KB 파생 Open API 오픈 시 자동주문 연결 가능.",
+    "derivatives_broker_stub": "KBDerivativesBroker — 향후 KB 파생 Open API 오픈 시 자동주문 연결 가능",
+    "telegram_status": "awaiting_telegram_bot",
+    "telegram_token_env": "TRADING_TELEGRAM_BOT_TOKEN",
+    "telegram_chat_id_env": "TRADING_TELEGRAM_CHAT_ID",
+    "telegram_note": "새 주식 전용 텔레그램 봇(@BotFather)을 만들어 토큰을 보안 입력 카드로 전달하면 TRADING_TELEGRAM_BOT_TOKEN · TRADING_TELEGRAM_CHAT_ID 환경변수로 연결합니다. 가게 알림 봇(하루엔소쿠 부평역점)은 절대 사용/변경하지 않습니다.",
+    "calendar": {
+      "KR": {
+        "next_open": "2027-01-04T09:45:00+09:00",
+        "note": "2026-12-31(목) 연말 휴장 · 다음 개장 2027-01-04(월) 파생 정규장 09:45(개장식 1회 지연) · 평일 주간 08:45~15:35 · 종가단일가 15:35~15:45 · 야간 18:00~05:50"
+      },
+      "US": {
+        "next_open": "2027-01-04T08:00:00+09:00",
+        "note": "CME 지수선물: 2026-12-31 정규장(17:00 ET 마감, 야간 세션 없음) · 2027-01-01 휴장 · 2027-01-04(월) 08:00 KST 재개 · 주간 08:00~07:00 KST 연속거래"
+      }
+    },
+    "latest_signal": null,
+    "latest_signal_note": "2026-12-31 KRX 연말 휴장 · 2027-01-04(월) 개장 후 공개 시세와 레짐으로 새 텔레그램 봇에 첫 신호 카드가 생성됩니다."
+  },
+  "snapshot": {
+    "as_of": "2026-12-31T12:29:52+09:00",
+    "source": "Naver Finance fchart(KOSPI200 일봉) + Yahoo Finance chart API(^KS200 · NQ=F · ^NDX) — 비인증 공개 시세",
+    "is_delayed": true,
+    "market_status": "closed_holiday",
+    "market_status_by_market": {
+      "KR": "closed_holiday",
+      "US": "open"
+    },
+    "market_status_note": "최상위 market_status 는 한국(KRX) 2026-12-31 연말 휴장 기준입니다. 미국 CME 지수선물은 2026-12-31 정규장(17:00 ET 마감 · 야간 세션 없음)으로 open, 2027-01-01 휴장, 2027-01-04(월) 08:00 KST(일 18:00 ET) 재개. 시장별 상태는 markets 참고.",
+    "source_note": "비인증 공개 시세 — 거래소 직통 아님 · 지연/참고용(is_delayed=true). 시세 실패·휴장 시 가격을 지어내지 않고 unavailable 로 표시합니다.",
+    "markets": {
+      "KR": {
+        "ok": true,
+        "market": "KR",
+        "symbol": "KPI200 (KOSPI200 지수)",
+        "instrument": "미니코스피200 선물 (기초지수 KOSPI200)",
+        "price": 786.79,
+        "prev_close": 800.17,
+        "change_pct": -1.672,
+        "currency": "KRW",
+        "quote_date": "2026-12-30",
+        "as_of": "2026-12-30T15:30:00+09:00",
+        "provider_time": "2026-12-30T20:05:32+09:00",
+        "source": "Naver Finance fchart KPI200 일봉 + Yahoo Finance chart ^KS200",
+        "is_delayed": true,
+        "market_status": "closed_holiday",
+        "market_status_note": "2026-12-31(목) 연말 휴장 · 다음 개장 2027-01-04(월) 파생 정규장 09:45(개장식 1회 지연) · 평일 주간 08:45~15:35 · 종가단일가 15:35~15:45 · 야간 18:00~05:50",
+        "daily_bar_partial": false,
+        "cross_check": {
+          "yahoo_price": 786.79,
+          "yahoo_provider_time": "2026-12-30T20:05:32+09:00",
+          "match_within_1pct": true
+        },
+        "bars_count": 70,
+        "bars": [
+          {
+            "date": "2026-12-14",
+            "open": 792.72,
+            "high": 796.83,
+            "low": 782.81,
+            "close": 785.42,
+            "volume": 93281
+          },
+          {
+            "date": "2026-12-15",
+            "open": 781.21,
+            "high": 781.52,
+            "low": 748.68,
+            "close": 765.87,
+            "volume": 135985
+          },
+          {
+            "date": "2026-12-16",
+            "open": 744.82,
+            "high": 778.68,
+            "low": 741.7,
+            "close": 771.85,
+            "volume": 99306
+          },
+          {
+            "date": "2026-12-17",
+            "open": 798.01,
+            "high": 798.57,
+            "low": 782.3,
+            "close": 790.84,
+            "volume": 92801
+          },
+          {
+            "date": "2026-12-18",
+            "open": 788.96,
+            "high": 805.5,
+            "low": 784.53,
+            "close": 790.88,
+            "volume": 120242
+          },
+          {
+            "date": "2026-12-21",
+            "open": 801.07,
+            "high": 816.97,
+            "low": 790.57,
+            "close": 813.95,
+            "volume": 99963
+          },
+          {
+            "date": "2026-12-22",
+            "open": 808.41,
+            "high": 813.74,
+            "low": 788.63,
+            "close": 792.02,
+            "volume": 76652
+          },
+          {
+            "date": "2026-12-23",
+            "open": 796.13,
+            "high": 814.63,
+            "low": 792.23,
+            "close": 798.56,
+            "volume": 102502
+          },
+          {
+            "date": "2026-12-24",
+            "open": 810.79,
+            "high": 811.67,
+            "low": 800.68,
+            "close": 803.61,
+            "volume": 74064
+          },
+          {
+            "date": "2026-12-28",
+            "open": 790.89,
+            "high": 800.81,
+            "low": 782.75,
+            "close": 784.95,
+            "volume": 84722
+          },
+          {
+            "date": "2026-12-29",
+            "open": 792.01,
+            "high": 800.85,
+            "low": 790.88,
+            "close": 800.17,
+            "volume": 96914
+          },
+          {
+            "date": "2026-12-30",
+            "open": 786.31,
+            "high": 788.96,
+            "low": 780.74,
+            "close": 786.79,
+            "volume": 83096
+          }
+        ],
+        "regime": {
+          "ok": true,
+          "regime": "short",
+          "direction": -1,
+          "risk_on": false,
+          "risk_off": true,
+          "close": 786.79,
+          "ma": 793.36,
+          "ma_long": 839.97,
+          "diff_pct": -0.83,
+          "mom_pct": -2.09,
+          "below_ma20": true,
+          "vol_expanding": false
+        },
+        "regime_basis_date": "2026-12-30",
+        "note": "휴장일 종가는 마지막 거래일(2026-12-30) 값 — 실시간 아님(지연/참고용)."
+      },
+      "US": {
+        "ok": true,
+        "market": "US",
+        "symbol": "NQ=F (CME E-mini Nasdaq-100 선물)",
+        "instrument": "Micro E-mini NASDAQ100 (MNQ)",
+        "price": 27863.5,
+        "prev_close": 27819.25,
+        "change_pct": 0.159,
+        "currency": "USD",
+        "quote_date": "2026-12-31",
+        "as_of": "2026-12-31T12:04:58+09:00",
+        "provider_time": "2026-12-31T12:04:58+09:00",
+        "source": "Yahoo Finance chart API NQ=F (CME 연속선물)",
+        "is_delayed": true,
+        "market_status": "open",
+        "market_status_note": "CME 지수선물: 2026-12-31 정규장(17:00 ET 마감, 야간 세션 없음) · 2027-01-01 휴장 · 2027-01-04(월) 08:00 KST 재개 · 주간 08:00~07:00 KST 연속거래",
+        "daily_bar_partial": true,
+        "ndx_index_reference": {
+          "price": 27555.184,
+          "as_of": "2026-12-31T07:15:59+09:00"
+        },
+        "bars_count": 65,
+        "bars": [
+          {
+            "date": "2026-12-15",
+            "open": 26040.25,
+            "high": 26302.0,
+            "low": 25731.5,
+            "close": 25748.5,
+            "volume": 240196
+          },
+          {
+            "date": "2026-12-16",
+            "open": 25800.0,
+            "high": 26374.25,
+            "low": 25550.0,
+            "close": 26249.0,
+            "volume": 158698
+          },
+          {
+            "date": "2026-12-17",
+            "open": 26310.0,
+            "high": 27436.5,
+            "low": 26227.5,
+            "close": 27385.75,
+            "volume": 89306
+          },
+          {
+            "date": "2026-12-18",
+            "open": 27255.0,
+            "high": 27375.0,
+            "low": 27092.75,
+            "close": 27370.6797,
+            "volume": 681155
+          },
+          {
+            "date": "2026-12-21",
+            "open": 28126.0,
+            "high": 28342.25,
+            "low": 27972.5,
+            "close": 28177.5,
+            "volume": 509069
+          },
+          {
+            "date": "2026-12-22",
+            "open": 28165.5,
+            "high": 28278.0,
+            "low": 27577.75,
+            "close": 27814.5,
+            "volume": 495206
+          },
+          {
+            "date": "2026-12-23",
+            "open": 27880.5,
+            "high": 28205.0,
+            "low": 27585.0,
+            "close": 28142.5,
+            "volume": 427268
+          },
+          {
+            "date": "2026-12-24",
+            "open": 28215.25,
+            "high": 28389.5,
+            "low": 28057.75,
+            "close": 28272.5,
+            "volume": 226140
+          },
+          {
+            "date": "2026-12-28",
+            "open": 28230.0,
+            "high": 28283.0,
+            "low": 27861.0,
+            "close": 28184.75,
+            "volume": 373389
+          },
+          {
+            "date": "2026-12-29",
+            "open": 28210.75,
+            "high": 28262.25,
+            "low": 27962.75,
+            "close": 28020.75,
+            "volume": 384932
+          },
+          {
+            "date": "2026-12-30",
+            "open": 28001.0,
+            "high": 28196.0,
+            "low": 27631.0,
+            "close": 27819.25,
+            "volume": 384932
+          },
+          {
+            "date": "2026-12-31",
+            "open": 0.0,
+            "high": 0.0,
+            "low": 0.0,
+            "close": 27863.5,
+            "volume": 0
+          }
+        ],
+        "regime": {
+          "ok": true,
+          "regime": "flat",
+          "direction": 0,
+          "risk_on": false,
+          "risk_off": false,
+          "close": 27819.25,
+          "ma": 27743.72,
+          "ma_long": 28140.57,
+          "diff_pct": 0.27,
+          "mom_pct": -1.6,
+          "below_ma20": false,
+          "vol_expanding": false
+        },
+        "regime_basis_date": "2026-12-30",
+        "note": "NQ=F 는 E-mini(대형) Nasdaq-100 선물 — MNQ(마이크로)와 같은 지수·같은 가격대(승수만 1/10). 비인증 공개 시세 · 지연/참고용."
+      }
+    }
+  },
   "expected_schema": {
     "status": "live",
-    "generated_at": "2026-01-05T15:45:00+09:00 (ISO-8601)",
+    "generated_at": "2027-01-04T09:50:00+09:00 (ISO-8601)",
+    "note": "status='live' + dashboard/sim 이 채워지면 /trading/ 화면이 내장 가상 시뮬 대신 그 수치를 표시합니다.",
     "dashboard": "paper-trader/state/dashboard.json 과 동일 구조",
     "sim": "paper-trader/state/sim_data.json 과 동일 구조"
   }

@@ -74,7 +74,8 @@
 |---|---|---|---|---|
 | `/cost/` | 메뉴 원가율 레시피 | 초록 `#15803D` | `rc_` | `cost/sw.js` 가 자기 스코프만 캐시 |
 | `/preview/` | 미리보기 허브(스테이징 4종) | 주황 `#D97706` | `*_preview_` | SW 미등록 · 루트 SW 가 `preview/` 제외 |
-| `/trading/` | **지수 선물 모의투자 종합상황실 (본판)** | 로열 블루 `#1D4ED8` | `pt_live_` | `trading/sw.js` 가 `trading/` 스코프만 캐시 · 루트 SW 는 `trading/` 제외 |
+| `/trading/` | **KB증권 전용 지수 선물 모의투자·신호 종합상황실 (본판)** | 로열 블루 `#1D4ED8` | `pt_live_` | `trading/sw.js` 가 `trading/` 스코프만 캐시 · 루트 SW 는 `trading/` 제외 |
 
-- `/trading/` 은 `preview/trading/index.html` 을 승격한 본판입니다. 상단 파란 헤더 + **`⏳ API 연결 대기 · 현재 가상 시뮬 예시`** 배지가 붙고, `trading/data.json` 이 `{"status":"live","generated_at":"…","dashboard":{…},"sim":{…}}` 로 갱신되면 `fetch('./data.json?t=…', {cache:'no-store'})` 로더가 자동으로 실시간 모의투자 수치를 반영합니다(없거나 대기 중이면 내장 가상 시뮬 데이터로 폴백). `data.json` 은 SW 가 캐시하지 않습니다.
+- `/trading/` 은 `preview/trading/index.html` 을 승격한 본판입니다. 상단 파란 헤더 + **`KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기`** 배지가 붙고, `trading/data.json` 은 `{"status":"awaiting_telegram_bot","execution_mode":"kb_signal_only","broker":"KB증권","snapshot":{…},"kb_signal":{…}}` 형태입니다. `fetch('./data.json?t=…', {cache:'no-store'})` 로더가 공개 시세 스냅샷(지연/참고용)과 KB 신호 상태를 반영하고, `status:"live"` + `dashboard/sim` 이 채워지면 그 수치로 전환합니다(대기 중이면 내장 가상 시뮬 예시로 폴백). `data.json` 은 SW 가 캐시하지 않습니다.
+- **KB증권 전용(`kb_signal_only`)**: KB증권 Open API는 2026-11 기준 국내·해외 주식 REST만 지원(선물·옵션 API·WebSocket·모의투자 서버 없음) → 지수 선물 자동주문은 불가합니다. 공개 시세로 신호를 만들어 새 텔레그램 봇으로 **KB M-able/H-able 1탭 주문 카드**를 보내고, KB증권 M-able 상시모의투자에서 직접 주문·기록합니다. 화면의 **가상 시뮬 예시**와 **실제 KB 체결 기록**(`record_fill` 장부)은 합산하지 않습니다.
 - 실돈 0원 · 수익 보장 없음 · 실전 계좌/실제 주문 없음 · 네이키드 옵션 매도 하드 차단 원칙은 미리보기와 동일합니다.

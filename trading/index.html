@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1D4ED8">
-<meta name="description" content="지수 선물 모의투자 종합상황실 (코스피200 선물 5,000만 원 · 나스닥100 선물 $37,509 = 5,000만 원 상당 · 옵션 가드 · 모의투자 가상 시뮬레이션)">
+<meta name="description" content="KB증권 전용 지수 선물 모의투자 신호·1탭 주문 종합상황실 (코스피200 선물 5,000만 원 · 나스닥100 선물 $37,509 = 5,000만 원 상당 · 공개 시세 자동 검증 · KB M-able/H-able 1탭 주문 · 옵션 가드)">
 <title>📈 지수 선물 모의투자 종합상황실</title>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=1">
 <link rel="shortcut icon" type="image/png" href="./icons/icon-192.png?v=1">
 <link rel="apple-touch-icon" href="./icons/icon-192.png?v=1">
-<link rel="manifest" href="./manifest.json?v=1">
+<link rel="manifest" href="./manifest.json?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="모의투자">
@@ -313,6 +313,26 @@ a{color:inherit}
   .msum .big{font-size:26px}
   .tab{padding:8px 13px; font-size:12.5px}
 }
+
+/* KB증권 전용 · KB M-able 주문 요약 */
+.kbnote{margin-top:9px; display:flex; align-items:flex-start; gap:8px; background:#eef4ff; border:1px solid #c7d7fb; border-radius:12px; padding:9px 12px; font-size:12px; color:#1e3a8a; line-height:1.5}
+.kbnote b{color:#12306e}
+.kbsig{margin-bottom:14px; background:var(--card); border:1px solid #c7d7fb; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+.kbsig-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:10px 14px; background:linear-gradient(90deg,#173DB5,#1D4ED8 60%,#2563EB); color:#fff}
+.kbsig-head h3{margin:0; font-size:14.5px; font-weight:900; letter-spacing:-.02em}
+.kbsig-head .tag{font-size:10.5px; font-weight:800; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:2px 8px}
+.kbsig-body{padding:11px 14px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.kbcard{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--soft); min-width:0}
+.kbcard h4{margin:0 0 6px; font-size:12.5px; font-weight:900; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.kbtag{font-size:9.5px; font-weight:800; background:var(--amberbg); color:var(--amberink); border:1px solid #f8d998; border-radius:999px; padding:1px 7px}
+.kbrow{display:flex; justify-content:space-between; gap:8px; font-size:11.5px; padding:2px 0; border-bottom:1px dashed var(--line2)}
+.kbrow:last-child{border-bottom:0}
+.kbrow span{color:var(--muted); flex:none}
+.kbrow b{font-weight:800; text-align:right; min-width:0}
+.kbcopy{margin-top:7px; font-size:11px; color:#1e3a8a; background:#eef4ff; border:1px solid #c7d7fb; border-radius:8px; padding:6px 8px; word-break:break-all; font-weight:700}
+.kbsig-foot{padding:8px 14px 11px; font-size:11px; color:var(--muted); line-height:1.5}
+.gatecard.kbc{background:linear-gradient(180deg,#f5f9ff,#fff); border-color:#c7d7fb}
+@media (max-width:680px){ .kbsig-body{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -324,14 +344,16 @@ a{color:inherit}
 
 <div class="wrap">
   <header class="head">
-    <h1>📈 지수 선물 모의투자 종합상황실 <span style="font-size:12px;font-weight:800;color:#9a5a00;background:#fff5e0;border:1px solid #f8d998;border-radius:999px;padding:2px 8px;vertical-align:middle">v2.0 선물·옵션 가드</span></h1>
-    <p class="sub">🇰🇷 <b>한국장 · 코스피(KOSPI)200 선물</b> (5,000만 원) · 🇺🇸 <b>미국장 · 나스닥(NASDAQ)100 선물</b> ($37,509 = 5,000만 원 상당 · 2026-12-30 종가 1,333.0원/$) · 2026-12-30(수) 기준 · 모의투자 가상 시뮬레이션</p>
+    <h1>📈 지수 선물 모의투자 종합상황실 <span style="font-size:12px;font-weight:800;color:#9a5a00;background:#fff5e0;border:1px solid #f8d998;border-radius:999px;padding:2px 8px;vertical-align:middle">KB증권 전용 · v2.0 선물·옵션 가드</span></h1>
+    <p class="sub">🇰🇷 <b>한국장 · 코스피(KOSPI)200 선물</b> (5,000만 원) · 🇺🇸 <b>미국장 · 나스닥(NASDAQ)100 선물</b> ($37,509 = 5,000만 원 상당 · 2026-12-30 종가 1,333.0원/$) · 2026-12-30(수) 기준 · <b>KB증권 전용</b> · 공개 시세 자동 검증 · M-able/H-able 1탭 주문 · 모의투자 가상 시뮬레이션</p>
     <div class="databar" aria-live="polite">
-      <span class="apibadge" id="api-status">⏳ API 연결 대기 · 현재 가상 시뮬 예시</span>
-      <span class="datasrc" id="data-source">내장 가상 시뮬 데이터 · 12영업일(2026-12-14 ~ 12-30) 예시 · 실돈 0원</span>
+      <span class="apibadge" id="api-status">KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기</span>
+      <span class="datasrc" id="data-source">내장 가상 시뮬 예시 12영업일(2026-12-14 ~ 12-30) · 공개 시세 대기 · 실돈 0원</span>
     </div>
-    <div class="notice">🔔 <span><b>2026-12-30(수)은 올해 마지막 거래일 폐장</b> · 12/31~01/01 휴장 · 다음 개장 <b>2027-01-04(월) 08:45</b> · 코스피200 선물: 주간 08:45~15:35 · 종가단일가 15:35~15:45 · 야간 18:00~05:50 · 최종거래일 각 결제월 두 번째 목요일 / 나스닥100 선물(CME): 08:00~07:00 KST 연속거래</span></div>
+    <div class="notice">🔔 <span><b>2026-12-31(목) KRX 연말 휴장</b>(미국 CME는 정규장 · 17:00 ET 마감) · <b>2027-01-01 휴장</b> · 다음 개장 <b>2027-01-04(월)</b> — 🇰🇷 파생 정규장 <b>09:45</b>(개장식 1회 지연 · 평소 08:45) · 증권 10:00 / 🇺🇸 08:00 KST 재개 · 코스피200 선물: 주간 08:45~15:35 · 종가단일가 15:35~15:45 · 야간 18:00~05:50 · 최종거래일 각 결제월 두 번째 목요일 / 나스닥100 선물(CME): 08:00~07:00 KST 연속거래</span></div>
     <div class="guardbanner">🛡 <span><b>옵션 가드</b>: 코스피200 옵션 <b>네이키드 매도 절대 금지</b>(코드 하드 차단 · <code>allow_naked_option_sell: false</code>) — 방향성 손실 한정 <b>옵션 매수 / 콜·풋 스프레드</b>만 선택적 리서치 카드. <b>실전 제도</b>: 금융투자교육원 사전교육 + 모의거래 의무 이수 + 기본예탁금(선물·옵션매수 1,000만 원 수준 · 옵션매도 2,000만 원+추가 요건 · 증권사별 차이 → 증권사 확인 필요).</span></div>
+    <div class="kbnote">🧭 <span><b>KB증권 전용 · 공개 시세 자동 검증 · M-able/H-able 1탭 주문</b> — <b>KB 공식 API 파생(선물·옵션) 미지원</b>: KB증권 Open API는 2026-11 기준 국내·해외 주식 REST만 지원(선물·옵션 API · WebSocket · 모의투자 서버 없음) → 지수 선물 자동주문은 불가합니다. 공개 시세로 신호를 만들어 <b>새 텔레그램 봇</b>으로 <b>KB M-able/H-able 1탭 주문 카드</b>를 보내고, KB증권 M-able 상시모의투자에서 직접 주문·기록합니다. 이 화면의 <b>가상 시뮬 예시</b>(고정 시드 12영업일)와 <b>실제 KB 체결 기록</b>(직접 기록한 장부)은 서로 다른 데이터이며 합산하지 않습니다. 가게 알림 봇은 사용하지 않습니다.</span></div>
+    <div class="kbnote" id="kb-snap-note" hidden></div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 전환">
@@ -347,8 +369,8 @@ a{color:inherit}
   </main>
 
   <footer class="foot">
-    <div class="dis">⚠️ <span>모의투자 · 가상 돈 · 시뮬레이션 예시 데이터이며 실제 수익을 보장하지 않아요. 실전 계좌·실제 주문 없음. 실전 검토는 졸업 게이트 통과 후 최소 1계약부터.</span></div>
-    <div>이 화면의 숫자는 <b>paper-trader v2.0</b> 엔진이 고정 시드로 만든 12영업일(2026-12-14 ~ 12-30) 가상 시세 시뮬레이션 결과예요. 한국장은 <b>코스피200 선물(미니코스피200: 승수 50,000원/pt · 틱 0.02pt=1,000원)</b>, 미국장은 <b>나스닥100 선물(MNQ: 승수 $2/pt · 틱 0.25pt=$0.50)</b>로 매매하며 수수료·슬리피지를 반영했습니다(선물 거래세 0%). 매형 ‘인사이트 종합상황실’ 실측(−9,917,519원 / −$658.76)은 <b>현물+ETF · 5억/$10만 기준</b>이라 자본금·상품이 달라 <b>% 기준으로만</b> 비교했어요.</div>
+    <div class="dis">⚠️ <span>KB증권 전용 · 모의투자 · 가상 돈 · 가상 시뮬 예시 데이터이며 실제 수익을 보장하지 않아요. KB 공식 API 파생 미지원(자동주문 없음) — KB M-able/H-able에서 직접 주문. 실전 계좌·실제 주문 없음. 실전 검토는 졸업 게이트 통과 후 최소 1계약부터.</span></div>
+    <div>이 화면의 숫자는 <b>paper-trader v2.0</b> 엔진이 고정 시드로 만든 12영업일(2026-12-14 ~ 12-30) 가상 시세 시뮬레이션 결과예요. 한국장은 <b>코스피200 선물(미니코스피200: 승수 50,000원/pt · 틱 0.02pt=1,000원)</b>, 미국장은 <b>나스닥100 선물(MNQ: 승수 $2/pt · 틱 0.25pt=$0.50)</b>로 매매하며 수수료·슬리피지를 반영했습니다(선물 거래세 0%). 매형 ‘인사이트 종합상황실’ 실측(−9,917,519원 / −$658.76)은 <b>현물+ETF · 5억/$10만 기준</b>이라 자본금·상품이 달라 <b>% 기준으로만</b> 비교했어요. 이 화면은 <b>KB증권 전용(kb_signal_only)</b>으로, 공개 시세 스냅샷은 data.json의 snapshot(지연/참고용)에서, 실제 KB 체결 기록은 별도 장부(record_fill)에서 따로 집계합니다.</div>
     <div class="foot-links">
       <a href="../preview/trading/">← 미리보기 (trading)</a>
       <a href="../preview/">← 미리보기 허브</a>
@@ -357,8 +379,25 @@ a{color:inherit}
 </div>
 
 <script type="application/json" id="dash-data">{
-  "generated_at": "2026-12-31T00:59:29+09:00",
+  "generated_at": "2026-12-31T12:26:03+09:00",
   "as_of": "2026-12-30 (수) 15:35 KST · 올해 마지막 거래일 폐장",
+  "execution_mode": "kb_signal_only",
+  "broker_name": "KB증권",
+  "kb_signal": {
+    "execution_mode": "kb_signal_only",
+    "broker": "KB증권",
+    "order_channel": "KB증권 M-able(모바일) / H-able(PC) 상시모의투자",
+    "auto_order_supported": false,
+    "kb_openapi_note": "KB증권 Open API(openapi.kbsec.com / developer.kbsec.com:32484)는 2026-11 기준 국내주식·해외주식 REST만 지원합니다. 선물·옵션(파생) API · WebSocket · 모의투자 서버 없음 → 지수 선물 자동주문 불가. 향후 KB 파생 Open API 오픈 시 자동주문 연결 가능.",
+    "derivatives_broker_stub": "KBDerivativesBroker — 향후 KB 파생 Open API 오픈 시 자동주문 연결 가능(현재 place_order 는 항상 차단)",
+    "telegram_status": "awaiting_telegram_bot",
+    "telegram_token_env": "TRADING_TELEGRAM_BOT_TOKEN",
+    "telegram_chat_id_env": "TRADING_TELEGRAM_CHAT_ID",
+    "calendar": {
+      "KR": "2027-01-04T09:45:00+09:00",
+      "US": "2027-01-04T08:00:00+09:00"
+    }
+  },
   "disclaimer": "지수 선물 모의투자 · 가상 돈 · 시뮬레이션 예시 데이터입니다. 실제 수익을 보장하지 않아요. 실전 계좌·실제 주문 없음.",
   "fx": {
     "usd_krw": 1333.0,
@@ -432,7 +471,7 @@ a{color:inherit}
     "profit_factor_min": 1.4,
     "mdd_pct_max": 8.0,
     "rule_violations_max": 0,
-    "note": "최소 체결 30~50회 이상(상승·하락·횡보장 모두 포함) + 수수료·슬리피지 차감 후 PF ≥ 1.4 + MDD ≤ -8% + 규칙 위반 0회 → 통과 시에만 '최소 1계약' 소액 실전 검토 가능. 현재는 가상 데이터 예시라 모의 검증 진행 중."
+    "note": "최소 체결 30~50회 이상(상승·하락·횡보장 모두 포함) + 수수료·슬리피지 차감 후 PF ≥ 1.4 + MDD ≤ -8% + 규칙 위반 0회 → 통과 시에만 '최소 1계약' 소액 실전 검토 가능. 가상 시뮬 예시와 KB M-able 상시모의투자 실제 체결 기록(state/kb_fills.jsonl)은 각각 따로 집계하며 합산하지 않습니다. 현재는 가상 데이터 예시라 모의 검증 진행 중."
   },
   "costs": {
     "KR": {
@@ -458,22 +497,33 @@ a{color:inherit}
         "2027-01-01"
       ],
       "last_trading_day": "2026-12-30",
-      "next_open": "2027-01-04T08:45:00+09:00"
+      "next_open": "2027-01-04T09:45:00+09:00",
+      "next_open_note": "2027-01-04(월) 개장식으로 파생상품 정규장 1회 09:45 개장(평소 08:45) · 증권 정규장 10:00 (KRX 2026-12-17 안내)",
+      "note": "2026-12-31(목) 연말 휴장 · 다음 개장 2027-01-04(월) 파생 정규장 09:45(개장식 1회 지연) · 평일 주간 08:45~15:35 · 종가단일가 15:35~15:45 · 야간 18:00~05:50"
     },
     "US": {
       "closed": [
         "2026-12-25",
         "2027-01-01"
       ],
-      "next_open": "2026-12-31T08:00:00+09:00"
+      "last_trading_day": "2026-12-31",
+      "next_open": "2027-01-04T08:00:00+09:00",
+      "next_open_note": "CME 지수선물 2026-12-31 정규장(17:00 ET 마감 · 야간 세션 없음) → 2027-01-01 휴장 → 2027-01-04(월) 08:00 KST(일 18:00 ET) 재개",
+      "note": "CME 지수선물: 2026-12-31 정규장(17:00 ET 마감, 야간 세션 없음) · 2027-01-01 휴장 · 2027-01-04(월) 08:00 KST 재개 · 주간 08:00~07:00 KST 연속거래"
     }
   },
   "programs": [
     {
       "key": "collector",
-      "name": "지수 시세 수집",
+      "name": "공개 시세 수집",
       "on": true,
-      "note": "KOSPI200 · NASDAQ100 모의 시세 수집 (평일 장전)"
+      "note": "KOSPI200 · NQ=F 공개 시세(지연) 수집 — 휴장·실패 시 가격을 지어내지 않음"
+    },
+    {
+      "key": "kb_signal",
+      "name": "KB 신호 카드",
+      "on": false,
+      "note": "KB증권 전용 · 새 텔레그램 봇 연결 대기 — M-able/H-able 1탭 주문 카드"
     },
     {
       "key": "regime",
@@ -3681,8 +3731,45 @@ a{color:inherit}
     "total_costs_pct": 0.138
   },
   "broker": {
-    "KR": "mock",
-    "US": "mock"
+    "KR": "kb_signal_only",
+    "US": "kb_signal_only"
+  },
+  "kb_fill_review": {
+    "passed": false,
+    "status": "⏳ KB 실제 체결 기록 누적 중 — 아직 졸업 게이트 미통과 (체결 0/30회)",
+    "trades": 0,
+    "min_trades": 30,
+    "preferred_trades": 50,
+    "pf": null,
+    "pf_min": 1.4,
+    "mdd_pct": 0.0,
+    "mdd_pct_max": 8.0,
+    "rule_violations": 0,
+    "rule_violations_max": 0,
+    "checks": {
+      "trades": false,
+      "profit_factor": false,
+      "mdd_pct": true,
+      "rule_violations": true
+    },
+    "basis": "actual_kb_fills",
+    "basis_label": "KB M-able 상시모의투자 실제 체결 기록 (가상 시뮬과 분리 · 합산 안 함)",
+    "summary": {
+      "basis": "actual_kb_fills",
+      "basis_label": "KB M-able 상시모의투자 실제 체결 기록 (가상 시뮬과 분리 · 합산 안 함)",
+      "execution": "actual_kb_mable_paper",
+      "fills_recorded": 0,
+      "trades": 0,
+      "open_fills": 0,
+      "win_rate": null,
+      "pf": null,
+      "rr_ratio": null,
+      "mdd_pct": 0.0,
+      "rule_violations": 0,
+      "net_by_market": {},
+      "total_net_pct": 0.0,
+      "disclaimer": "직접 기록한 모의투자 체결 기준 · 수익 보장 없음 · 투자 자문 아님."
+    }
   }
 }</script>
 <script type="application/json" id="sim-data">{"KR":{"kind":"KR","dates":["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-28","2026-12-29","2026-12-30"],"days":[{"d":"2026-12-14","bar":[446.34,447.22,442.54,443.1],"dir":-1,"ret":-0.65,"rng":1.0493,"avgRng":0.8495,"week":0,"ma":455.21,"diff":-2.02,"mom":-1.44},{"d":"2026-12-15","bar":[443.2,443.96,433.1,434.68],"dir":-1,"ret":-1.9,"rng":2.4509,"avgRng":0.8695,"week":0,"ma":453.09,"diff":-2.21,"mom":-1.49},{"d":"2026-12-16","bar":[434.66,435.74,430.74,432.72],"dir":-1,"ret":-0.45,"rng":1.1503,"avgRng":1.0297,"week":0,"ma":450.34,"diff":-3.48,"mom":-2.93},{"d":"2026-12-17","bar":[432.42,436.14,430.94,435.1],"dir":-1,"ret":0.55,"rng":1.2017,"avgRng":1.0599,"week":0,"ma":447.54,"diff":-3.31,"mom":-2.98},{"d":"2026-12-18","bar":[435.06,438.68,432.58,436.62],"dir":-1,"ret":0.35,"rng":1.402,"avgRng":1.095,"week":0,"ma":445.23,"diff":-2.27,"mom":-1.8},{"d":"2026-12-21","bar":[436.36,440.5,435.7,439.46],"dir":0,"ret":0.65,"rng":1.0993,"avgRng":1.1505,"week":1,"ma":443.25,"diff":-1.49,"mom":0.45},{"d":"2026-12-22","bar":[440.04,443.28,439.1,441.22],"dir":0,"ret":0.4,"rng":0.9512,"avgRng":1.1754,"week":1,"ma":441.78,"diff":-0.52,"mom":1.56},{"d":"2026-12-23","bar":[441.3,443.46,439.48,442.32],"dir":0,"ret":0.25,"rng":0.902,"avgRng":1.1855,"week":1,"ma":440.65,"diff":0.13,"mom":1.41},{"d":"2026-12-24","bar":[442.72,446.02,441.38,444.54],"dir":1,"ret":0.5,"rng":1.049,"avgRng":1.1909,"week":1,"ma":439.91,"diff":0.55,"mom":1.31},{"d":"2026-12-28","bar":[444.6,446.2,441.98,443.66],"dir":1,"ret":-0.2,"rng":0.9493,"avgRng":1.2104,"week":2,"ma":439.58,"diff":1.13,"mom":1.15},{"d":"2026-12-29","bar":[443.44,447.4,442.52,446.32],"dir":1,"ret":0.6,"rng":1.1,"avgRng":1.2205,"week":2,"ma":439.35,"diff":0.98,"mom":0.55},{"d":"2026-12-30","bar":[446.32,450.32,445.2,448.32],"dir":1,"ret":0.45,"rng":1.1472,"avgRng":1.2256,"week":2,"ma":439.67,"diff":1.51,"mom":0.9}],"benchmark":{"initial":500000000,"cum_pct":-1.98,"history":[{"date":"2026-12-14","pnl":-239005,"pct":-0.05},{"date":"2026-12-15","pnl":-11188561,"pct":-2.24},{"date":"2026-12-16","pnl":-2586112,"pct":-0.53},{"date":"2026-12-17","pnl":-1267641,"pct":-0.26},{"date":"2026-12-18","pnl":-1176537,"pct":-0.24},{"date":"2026-12-21","pnl":886025,"pct":0.18},{"date":"2026-12-22","pnl":379491,"pct":0.08},{"date":"2026-12-23","pnl":816832,"pct":0.17},{"date":"2026-12-24","pnl":-1814014,"pct":-0.37},{"date":"2026-12-28","pnl":1600148,"pct":0.33},{"date":"2026-12-29","pnl":1981372,"pct":0.41},{"date":"2026-12-30","pnl":2690483,"pct":0.55}]}},"US":{"kind":"US","dates":["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-28","2026-12-29","2026-12-30"],"days":[{"d":"2026-12-14","bar":[25288.5,25368.0,25051.75,25097.5],"dir":-1,"ret":-0.8,"rng":1.25,"avgRng":0.9499,"week":0,"ma":25822.24,"diff":-2.02,"mom":-1.44},{"d":"2026-12-15","bar":[25071.25,25172.5,24444.75,24545.5],"dir":-1,"ret":-2.2,"rng":2.8997,"avgRng":0.9798,"week":0,"ma":25698.51,"diff":-2.34,"mom":-1.64},{"d":"2026-12-16","bar":[24548.0,24692.0,24360.5,24422.75],"dir":-1,"ret":-0.5,"rng":1.3506,"avgRng":1.1747,"week":0,"ma":25531.41,"diff":-3.86,"mom":-3.37},{"d":"2026-12-17","bar":[24402.0,24704.0,24350.0,24642.5],"dir":-1,"ret":0.9,"rng":1.4495,"avgRng":1.2148,"week":0,"ma":25359.9,"diff":-3.7,"mom":-3.47},{"d":"2026-12-18","bar":[24624.75,24784.0,24537.5,24741.0],"dir":-1,"ret":0.4,"rng":1.0003,"avgRng":1.2648,"week":0,"ma":25224.75,"diff":-2.31,"mom":-1.81},{"d":"2026-12-21","bar":[24734.75,25016.0,24694.25,24926.75],"dir":0,"ret":0.75,"rng":1.3005,"avgRng":1.2699,"week":1,"ma":25109.85,"diff":-1.47,"mom":0.8},{"d":"2026-12-22","bar":[24904.5,25084.0,24809.75,25014.0],"dir":0,"ret":0.35,"rng":1.1002,"avgRng":1.3049,"week":1,"ma":25026.46,"diff":-0.4,"mom":2.06},{"d":"2026-12-23","bar":[25060.0,25233.75,24958.5,25164.0],"dir":0,"ret":0.6,"rng":1.1004,"avgRng":1.3199,"week":1,"ma":24960.8,"diff":0.21,"mom":1.51},{"d":"2026-12-24","bar":[25160.75,25278.25,25051.75,25227.0],"dir":1,"ret":0.25,"rng":0.9001,"avgRng":1.335,"week":1,"ma":24925.56,"diff":0.96,"mom":1.71},{"d":"2026-12-28","bar":[25215.25,25419.75,25142.25,25365.75],"dir":1,"ret":0.55,"rng":1.1,"avgRng":1.3301,"week":2,"ma":24908.08,"diff":1.28,"mom":1.2},{"d":"2026-12-29","bar":[25309.75,25449.0,25132.0,25289.5],"dir":1,"ret":-0.3,"rng":1.2497,"avgRng":1.3451,"week":2,"ma":24914.65,"diff":1.81,"mom":1.41},{"d":"2026-12-30","bar":[25311.25,25551.25,25210.0,25416.0],"dir":1,"ret":0.5,"rng":1.3494,"avgRng":1.3451,"week":2,"ma":24933.84,"diff":1.43,"mom":0.5}],"benchmark":{"initial":100000,"cum_pct":-0.66,"history":[{"date":"2026-12-14","pnl":-12.4,"pct":-0.01},{"date":"2026-12-15","pnl":-95.3,"pct":-0.1},{"date":"2026-12-16","pnl":-128.45,"pct":-0.13},{"date":"2026-12-17","pnl":-64.2,"pct":-0.06},{"date":"2026-12-18","pnl":-237.3,"pct":-0.24},{"date":"2026-12-21","pnl":-58.7,"pct":-0.06},{"date":"2026-12-22","pnl":-110.35,"pct":-0.11},{"date":"2026-12-23","pnl":-31.6,"pct":-0.03},{"date":"2026-12-24","pnl":41.2,"pct":0.04},{"date":"2026-12-28","pnl":22.15,"pct":0.02},{"date":"2026-12-29","pnl":56.3,"pct":0.06},{"date":"2026-12-30","pnl":-40.11,"pct":-0.04}]}}}</script>
@@ -3975,6 +4062,7 @@ a{color:inherit}
       rows.push(['거래세', '0% (선물·옵션 거래세 없음)']);
       rows.push(['증거금(참고)', money(C.margin_per_contract, m.currency) + ' / 계약 · 사용률 ≤ 30%']);
       rows.push(['손절·목표', '손절 ' + C.stop_pt + 'pt · 목표 R:R ' + STRAT.take_profit_r + '배']);
+      rows.push(['주문 채널', 'KB증권 M-able(모바일) / H-able(PC) 상시모의투자 · 1탭 주문 카드 · 자동주문 없음']);
       if (R.name){
         rows.push(['참조 계약', esc(R.name) + ' · 승수 ' + (isKR ? fmtNum(R.multiplier) + '원/pt · 틱 ' + fmtNum(R.tick_value) + '원' : '$' + R.multiplier + '/pt · 틱 $' + fmtNum(R.tick_value, 2))]);
       }
@@ -3995,7 +4083,7 @@ a{color:inherit}
       '</div>';
   }
 
-  // ---------- data.json 로더 (한투 모의투자 API 연동 대비) ----------
+  // ---------- data.json 로더 (KB증권 전용 · 공개 시세 스냅샷 + 새 텔레그램 봇 상태) ----------
   function isUsableData(d, s){
     try {
       return !!(d && d.markets && d.markets.KR && d.markets.US && d.benchmark && d.benchmark.KR && d.benchmark.US &&
@@ -4005,20 +4093,48 @@ a{color:inherit}
         Array.isArray(d.markets.KR.history) && Array.isArray(d.markets.US.history));
     } catch (e) { return false; }
   }
-  function setDataStatus(mode, ts){
+  function kbSnapText(snap){
+    if (!snap || !snap.markets) return '';
+    function one(k){
+      var s = snap.markets[k]; if (!s) return '';
+      var flag = k === 'KR' ? '🇰🇷' : '🇺🇸';
+      if (!s.ok || s.price == null) return flag + ' 조회 실패(unavailable)';
+      var when = String(s.as_of || '').replace('T', ' ').replace(/\+09:00$/, ' KST');
+      return flag + ' ' + (s.symbol || k) + ' ' + kbPlain(s.price, s.currency) + ' (' + pct(s.change_pct) + ' · ' + when + ' · ' + (KB_STATUS_KO[s.market_status] || s.market_status) + ')';
+    }
+    return '공개 시세 스냅샷(지연/참고용 · is_delayed=' + (snap.is_delayed ? 'true' : 'false') + ') — ' + one('KR') + ' / ' + one('US') + ' · 출처: ' + (snap.source || '—');
+  }
+  function applyKbMeta(j){
+    if (!j) return;
+    if (j.kb_signal) DASH.kb_signal = j.kb_signal;
+    if (j.snapshot) DASH.snapshot = j.snapshot;
+    var note = document.getElementById('kb-snap-note');
+    if (note){
+      var txt = kbSnapText(j.snapshot);
+      if (txt){
+        note.innerHTML = '📡 <span>' + esc(txt + (j.snapshot.market_status_note ? ' · ' + j.snapshot.market_status_note : '')) + '</span>';
+        note.hidden = false;
+      }
+    }
+  }
+  function setDataStatus(mode, ts, payload){
     DATA_STATE = { mode: mode, ts: ts || null };
     var b = document.getElementById('api-status'), src = document.getElementById('data-source');
     if (!b) return;
     var when = ts ? String(ts).replace('T', ' ').replace(/\+09:00$/, ' KST') : '';
     if (mode === 'live'){
-      b.className = 'apibadge live'; b.textContent = '🟢 실시간 모의투자 데이터 · 한투 API 연동';
-      if (src) src.textContent = '기준 ' + (when || '방금') + ' · 실돈 0원 · 모의투자 계좌만';
+      b.className = 'apibadge live'; b.textContent = '🟢 실시간 모의투자 데이터 · KB증권 전용';
+      if (src) src.textContent = '기준 ' + (when || '방금') + ' · 실돈 0원 · KB M-able 상시모의투자';
     } else if (mode === 'offline'){
-      b.className = 'apibadge offline'; b.textContent = '📦 오프라인 · 마지막 저장 데이터';
+      b.className = 'apibadge offline'; b.textContent = '📦 오프라인 · 마지막 저장 데이터 (KB증권 전용)';
       if (src) src.textContent = '저장 시각 ' + (when || '—') + ' · 실돈 0원';
+    } else if (mode === 'kb_waiting'){
+      b.className = 'apibadge'; b.textContent = 'KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기';
+      var snapTxt = payload ? kbSnapText(payload.snapshot) : '';
+      if (src) src.textContent = (snapTxt ? snapTxt + ' · ' : '') + '내장 가상 시뮬 예시 12영업일(2026-12-14 ~ 12-30) · 실돈 0원';
     } else {
-      b.className = 'apibadge'; b.textContent = '⏳ API 연결 대기 · 현재 가상 시뮬 예시';
-      if (src) src.textContent = '내장 가상 시뮬 데이터 · 12영업일(2026-12-14 ~ 12-30) 예시 · 실돈 0원';
+      b.className = 'apibadge'; b.textContent = 'KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기';
+      if (src) src.textContent = '내장 가상 시뮬 예시 12영업일(2026-12-14 ~ 12-30) · 공개 시세 대기 · 실돈 0원';
     }
   }
   function applyData(d, s){
@@ -4041,6 +4157,11 @@ a{color:inherit}
           lsSet(LS_CACHE, JSON.stringify({ saved_at: new Date().toISOString(), generated_at: ts, dashboard: j.dashboard, sim: j.sim }));
           applyData(j.dashboard, j.sim);
           setDataStatus('live', ts);
+        } else if (j && (j.execution_mode === 'kb_signal_only' || j.status === 'awaiting_telegram_bot')){
+          // KB증권 전용(kb_signal_only) 대기 상태 — 내장 가상 시뮬 예시는 그대로 두고 공개 시세 스냅샷·KB 신호 카드만 갱신
+          applyKbMeta(j);
+          setDataStatus('kb_waiting', j.updated_at || j.generated_at, j);
+          renderLive();
         } else {
           setDataStatus('fallback', (j && (j.updated_at || j.generated_at)) || null);
         }
@@ -4057,9 +4178,98 @@ a{color:inherit}
       });
   }
 
+  // ---------- KB증권 전용 · KB M-able / H-able 1탭 주문 요약 ----------
+  var KB_STATUS_KO = {open: '정규장', closed_holiday: '휴장', closed_after_hours: '장 마감 후', closed_weekend: '주말 휴장', unavailable: '시세 조회 실패'};
+  function kbSnapMarket(key){
+    var s = (DASH.snapshot && DASH.snapshot.markets) ? DASH.snapshot.markets[key] : null;
+    return (s && s.ok && s.price != null) ? s : null;
+  }
+  function kbPlain(v, cur){
+    if (v == null) return '—';
+    if (cur === 'KRW') return fmtNum(v, 2);
+    return '$' + fmtNum(v, 2);
+  }
+  function kbOrderExample(key){
+    // ① 공개 시세 기반 실제 신호(data.json kb_signal.latest_signal)가 있으면 그것을 쓴다
+    var kb = DASH.kb_signal || {};
+    var latest = kb.latest_signal || null;
+    if (latest && latest[key]){
+      var L = latest[key];
+      L.example = false;
+      if (!L.currency) L.currency = DASH.markets[key].currency;
+      return L;
+    }
+    // ② 없으면 내장 가상 시뮬 예시(마지막 보유 포지션 또는 마지막 청산 거래) — 실제 주문 아님
+    var m = DASH.markets[key], C = m.contract, cur = m.currency;
+    var h = (m.holdings && m.holdings.length) ? m.holdings[m.holdings.length - 1] : null;
+    if (h){
+      var dir = h.direction === 'short' ? -1 : 1;
+      var word = dir > 0 ? '매수' : '매도';
+      var loss = Math.round(h.qty * Math.abs(h.avg - h.stop_price) * C.multiplier);
+      return {example: true, market: key, contract_name: h.name, contract_short: C.short_name,
+        side_label: dir > 0 ? '매수(롱)' : '매도(숏)', order_word: word,
+        entry_price: h.avg, stop_price: h.stop_price, target_price: h.target_price, qty: h.qty, currency: cur,
+        max_loss: loss, reason: '가상 시뮬 보유 포지션 (' + h.entry_date + ' 진입 · ' + h.direction_label + ')',
+        copy_summary: 'KB M-able → 상시모의투자 → ' + C.short_name + ' → ' + word + ' ' + h.qty + '계약 지정가 ' + kbPlain(h.avg, cur) + ' (손절 ' + kbPlain(h.stop_price, cur) + ' / 목표 ' + kbPlain(h.target_price, cur) + ')'};
+    }
+    var t = (m.recent_trades && m.recent_trades.length) ? m.recent_trades[m.recent_trades.length - 1] : null;
+    if (t && t.entry != null){
+      var d2 = t.direction === 'short' ? -1 : 1;
+      var sp2 = d2 > 0 ? t.entry - C.stop_pt : t.entry + C.stop_pt;
+      var tp2 = d2 > 0 ? t.entry + C.stop_pt * C.take_profit_r : t.entry - C.stop_pt * C.take_profit_r;
+      var w2 = d2 > 0 ? '매수' : '매도';
+      return {example: true, market: key, contract_name: C.name, contract_short: C.short_name,
+        side_label: d2 > 0 ? '매수(롱)' : '매도(숏)', order_word: w2,
+        entry_price: t.entry, stop_price: sp2, target_price: tp2, qty: t.qty, currency: cur,
+        max_loss: Math.round(t.qty * C.stop_pt * C.multiplier),
+        reason: '가상 시뮬 마지막 청산 예시 (' + t.date + ' · ' + (t.reason || '') + ')',
+        copy_summary: 'KB M-able → 상시모의투자 → ' + C.short_name + ' → ' + w2 + ' ' + t.qty + '계약 지정가 ' + kbPlain(t.entry, cur) + ' (손절 ' + kbPlain(sp2, cur) + ' / 목표 ' + kbPlain(tp2, cur) + ')'};
+    }
+    return null;
+  }
+  function kbSignalCard(){
+    var kb = DASH.kb_signal || {};
+    var cards = ['KR', 'US'].map(function(key){
+      var m = DASH.markets[key], flag = key === 'KR' ? '🇰🇷' : '🇺🇸';
+      var s = kbOrderExample(key);
+      var snapM = kbSnapMarket(key);
+      var isReal = !!(s && s.example === false);
+      var head = '<div class="kbcard"><h4>' + flag + ' ' + esc(m.short_label || m.label) +
+        ' <span class="kbtag">' + (isReal ? '공개 시세 신호 · 실제 주문 아님' : '가상 시뮬 예시 · 실제 주문 아님') + '</span></h4>';
+      if (s){
+        var cur = s.currency || m.currency;
+        return head +
+          '<div class="kbrow"><span>종목</span><b>' + esc(s.contract_name || m.contract.name) + '</b></div>' +
+          '<div class="kbrow"><span>방향</span><b>' + esc(s.side_label) + '</b></div>' +
+          '<div class="kbrow"><span>진입가</span><b>' + kbPlain(s.entry_price, cur) + '</b></div>' +
+          '<div class="kbrow"><span>손절가</span><b>' + kbPlain(s.stop_price, cur) + '</b></div>' +
+          '<div class="kbrow"><span>익절가</span><b>' + kbPlain(s.target_price, cur) + '</b></div>' +
+          '<div class="kbrow"><span>계약 수</span><b>' + s.qty + '계약</b></div>' +
+          '<div class="kbrow"><span>최대손실</span><b>' + money(s.max_loss, cur) + '</b></div>' +
+          '<div class="kbrow"><span>사유</span><b>' + esc(s.reason || '') + '</b></div>' +
+          '<div class="kbcopy">📋 복사: ' + esc(s.copy_summary || '') + '</div></div>';
+      }
+      return head +
+        '<div class="kbrow"><span>종목</span><b>' + esc(m.contract.name) + '</b></div>' +
+        '<div class="kbrow"><span>신호 상태</span><b>⏳ 2027-01-04(월) 개장 후 공개 시세로 생성</b></div>' +
+        '<div class="kbrow"><span>공개 시세</span><b>' + (snapM ? kbPlain(snapM.price, snapM.currency) + ' (' + pct(snapM.change_pct) + ')' : 'data.json 대기') + '</b></div></div>';
+    }).join('');
+    var foot = kb.latest_signal
+      ? '공개 시세 스냅샷과 추세 레짐으로 만든 신호입니다. KB증권 Open API 파생 미지원 — 자동주문 없음, KB M-able/H-able에서 직접 주문하세요.'
+      : '아직 실제 신호가 없습니다 — 새 텔레그램 봇 연결 + 2027-01-04(월) 개장 후 첫 신호 카드가 텔레그램으로 전송됩니다. 위 카드는 내장 가상 시뮬 예시이며 실제 주문이 아닙니다.';
+    return '<div class="kbsig" id="kb-signal-card" aria-label="KB증권 M-able 1탭 주문 요약">' +
+      '<div class="kbsig-head"><h3>🟦 KB M-able 주문 요약</h3><span class="tag">KB증권 전용 · ⏳ 새 텔레그램 봇 연결 대기</span></div>' +
+      '<div class="kbsig-body">' + cards + '</div>' +
+      '<div class="kbsig-foot">' + foot + ' · KB 공식 API 파생(선물·옵션) 미지원 · 투자 자문 아님 · 실돈 0원</div>' +
+      '</div>';
+  }
+
   function renderLive(){
     var panel = document.getElementById('panel-live');
     panel.innerHTML = '';
+    var kbHolder = document.createElement('div');
+    kbHolder.innerHTML = kbSignalCard();
+    panel.appendChild(kbHolder);
     ['KR', 'US'].forEach(function(key){ panel.appendChild(marketCard(key)); });
     var holder = document.createElement('div');
     holder.innerHTML = specCard();
@@ -4483,8 +4693,34 @@ a{color:inherit}
         '<div><div class="gt">' + it.t + '</div><div class="gd">' + it.d + '</div></div></div>';
     }).join('');
     return '<div class="gatecard" aria-label="실전 검토 합격 기준 게이트">' +
-      '<h3>🚦 실전 검토 합격 기준 게이트 (Graduation Gate)</h3>' +
-      '<div class="sub">몇 달 기다리지 않고 <b>최대한 빨리 검증</b>하기 위한 최소 기준 — 통과 시에만 <b>“최소 1계약” 소액 실전 검토</b> 가능. 현재는 가상 데이터 예시라 모의 검증 진행 중이에요.</div>' +
+      '<h3>🚦 실전 검토 합격 기준 게이트 — 가상 시뮬 예시 (Graduation Gate)</h3>' +
+      '<div class="sub">몇 달 기다리지 않고 <b>최대한 빨리 검증</b>하기 위한 최소 기준 — 통과 시에만 <b>“최소 1계약” 소액 실전 검토</b> 가능. 현재는 고정 시드 12영업일 <b>가상 시뮬 예시</b>라 모의 검증 진행 중이고, <b>실제 KB 체결 기록</b>은 바로 아래 게이트에서 따로 셉니다(합산 안 함).</div>' +
+      '<div class="gate-grid">' + grid + '</div>' +
+      '<div class="gate-status' + (g.passed ? ' ok' : '') + '">' + esc(g.status) + '</div>' +
+    '</div>';
+  }
+
+  function kbGateCard(){
+    var kb = DASH.kb_fill_review || null;
+    var s = (kb && kb.summary) ? kb.summary : null;
+    var g = kb || {passed: false, trades: 0, min_trades: 30, preferred_trades: 50, pf_min: 1.4, mdd_pct_max: 8.0, rule_violations_max: 0,
+      checks: {trades: false, profit_factor: false, mdd_pct: false, rule_violations: true},
+      status: '⏳ KB 실제 체결 기록 누적 중 — 아직 졸업 게이트 미통과 (체결 0/30회)'};
+    var cnt = s ? (s.trades || 0) : (g.trades || 0);
+    var items = [
+      {ok: g.checks.trades, t: '최소 체결 ' + g.min_trades + '~' + g.preferred_trades + '회 이상', d: 'KB M-able 상시모의투자 직접 체결 기록 · 현재 ' + cnt + '회 / ' + g.min_trades + '회'},
+      {ok: g.checks.profit_factor, t: '수수료·슬리피지 차감 후 PF ≥ ' + g.pf_min, d: '현재 PF ' + (g.pf == null ? '—' : g.pf)},
+      {ok: g.checks.mdd_pct, t: '최대 낙폭 MDD ≤ -' + g.mdd_pct_max + '%', d: '현재 MDD -' + (g.mdd_pct == null ? '—' : g.mdd_pct) + '%'},
+      {ok: g.checks.rule_violations, t: '규칙 위반 ' + g.rule_violations_max + '회', d: '2연패 중단 · 일일 한도(-1.5%) · 주간 한도(-3.5%) · 증거금 30% 캡 · 현재 ' + g.rule_violations + '회'}
+    ];
+    var grid = items.map(function(it){
+      return '<div class="gate-item' + (it.ok ? ' ok' : '') + '"><div class="mark">' + (it.ok ? '✓' : '·') + '</div>' +
+        '<div><div class="gt">' + it.t + '</div><div class="gd">' + it.d + '</div></div></div>';
+    }).join('');
+    var fillsN = s ? (s.fills_recorded || 0) : 0;
+    return '<div class="gatecard kbc" aria-label="KB 실제 체결 기록 기준 졸업 게이트">' +
+      '<h3>🟦 KB 실제 체결 기록 기준 게이트 (Graduation Gate)</h3>' +
+      '<div class="sub"><b>실제 KB 체결 기록</b>(<code>record_fill</code> 장부 · 누적 기록 ' + fillsN + '건)만 따로 집계합니다 — 위 <b>가상 시뮬 예시</b> 게이트와 합산하지 않아요. KB증권 M-able 상시모의투자에서 직접 체결한 뒤 기록하면 여기에 쌓입니다.</div>' +
       '<div class="gate-grid">' + grid + '</div>' +
       '<div class="gate-status' + (g.passed ? ' ok' : '') + '">' + esc(g.status) + '</div>' +
     '</div>';
@@ -4506,6 +4742,8 @@ a{color:inherit}
       '</div>';
 
     html += gateCard();
+
+    html += kbGateCard();
 
     var vs = [
       {badTag: '약점 1', badT: '무조건 보유형 KODEX 인버스 물림', badD: '12/29 개별종목 <b>+390만 원</b>을 벌고도 인버스 <b>-406만 원</b>이 다 깎아먹음. 지수가 올라가는 날마다 인버스가 계속 손실.',
@@ -4658,6 +4896,11 @@ a{color:inherit}
     globalThis.__isUsableData = isUsableData;
     globalThis.__dataState = function(){ return DATA_STATE; };
     globalThis.__lsPrefix = LS_PREFIX;
+    globalThis.__kbSignalCard = kbSignalCard;
+    globalThis.__kbGateCard = kbGateCard;
+    globalThis.__kbSnapText = kbSnapText;
+    globalThis.__applyKbMeta = applyKbMeta;
+
   }
 })();
 </script>

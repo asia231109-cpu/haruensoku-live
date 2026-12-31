@@ -1,12 +1,12 @@
-/* 지수 선물 모의투자 본판 PWA — Service Worker (/trading/ 스코프 전용)
+/* KB증권 전용 지수 선물 모의투자·신호 본판 PWA — Service Worker (/trading/ 스코프 전용)
  *
  * 원칙
  *  - 이 SW 는 자기 스코프(BASE + 'trading/') 아래 경로만 가로채고 캐시한다.
  *  - 루트(/) · /cost/ · /preview/ · 교차 출처(실시간 API)는 respondWith 자체를 하지 않는다 → 각자 스코프 / 네트워크 직통.
- *  - data.json(모의투자 수치)은 캐시하지 않는다 → 항상 네트워크 직통(cache: 'no-store').
+ *  - data.json(KB증권 전용 신호·공개 시세 스냅샷)은 캐시하지 않는다 → 항상 네트워크 직통(cache: 'no-store').
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.0.0';
+const SW_VERSION = '1.1.0';
 const CACHE_PREFIX = 'haruensoku-trading-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 const SCOPE_URL = new URL('./', self.location.href).href;
@@ -70,7 +70,7 @@ async function handleScope(req, url) {
     } catch (_) { /* 오프라인 → 아래 캐시 */ }
     const cached = await cache.match(INDEX_URL) || await cache.match(SCOPE_URL);
     if (cached) return cached;
-    return new Response('오프라인 상태예요. 지수 선물 모의투자 앱 셸을 불러오지 못했습니다.', {
+    return new Response('오프라인 상태예요. KB증권 전용 모의투자 앱 셸을 불러오지 못했습니다.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });
