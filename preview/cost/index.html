@@ -251,6 +251,28 @@ table.cmp{ border-collapse:collapse; width:100%; min-width:780px; font-size:13px
 
 /* ---------- toast ---------- */
 .toast{ position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:80; background:var(--key); color:var(--on-key); font-size:13px; font-weight:600; padding:10px 16px; border-radius:999px; box-shadow:0 8px 28px rgb(0 0 0 / .14); max-width:90vw; text-align:center; }
+
+/* ---------- 홀·배달 원가 (preview 시안) ---------- */
+.src-note{ font-size:11.5px; color:var(--quiet); line-height:1.45; margin:0 2px 8px; }
+.m-price{ display:flex; align-items:center; flex-wrap:wrap; gap:2px 4px; font-size:12.5px; color:var(--text); margin-top:2px; }
+.m-price .m-vat{ font-size:11.5px; }
+.p-tag{ display:inline-block; min-width:30px; text-align:center; padding:0 5px; border-radius:6px; font-size:10.5px; font-weight:800; line-height:1.6; margin-right:2px; }
+.p-tag.hall{ background:var(--fill); color:var(--quiet); }
+.p-tag.deliv{ background:var(--fill); color:var(--good); }
+.m-net{ font-size:11.5px; color:var(--quiet); margin-top:2px; line-height:1.35; }
+.m-net b{ color:var(--text); font-weight:700; }
+.m-rate{ flex-shrink:0; text-align:right; min-width:72px; }
+.m-rate .r-line{ display:flex; align-items:center; justify-content:flex-end; gap:0; white-space:nowrap; }
+.m-rate .r-line .basis{ display:inline; font-size:11px; color:var(--quiet); margin-left:3px; }
+.m-rate .r-line.sub{ margin-top:2px; }
+.m-rate .r-line.sub b{ font-size:13px; }
+.m-rate .r-line.sub .basis{ font-size:10px; }
+.price-block{ padding:10px 0 4px; border-top:1px solid var(--fill); }
+.price-block:first-of-type{ border-top:0; padding-top:0; }
+.pb-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.pb-head b{ font-size:14px; }
+.pb-head .note{ font-size:11.5px; color:var(--quiet); font-weight:500; }
+.input[readonly]{ opacity:.72; }
 </style>
 <meta name="theme-color" content="#15803D">
 <meta name="mobile-web-app-capable" content="yes">
@@ -288,7 +310,7 @@ table.cmp{ border-collapse:collapse; width:100%; min-width:780px; font-size:13px
   <div class="topbar-inner">
     <div id="topTitleWrap">
       <h1 class="app-title">메뉴 원가율 레시피</h1>
-      <p class="app-sub">하루엔소쿠 부평역점 · 원가는 VAT 별도 기준 · 목표 원가율 <span id="topTarget">35</span>%</p>
+      <p class="app-sub">하루엔소쿠 부평역점 · 홀·배달 실측가(2026-12) · 원가는 VAT 별도 기준 · 목표 원가율 <span id="topTarget">35</span>%</p>
     </div>
     <div class="detail-bar" id="detailBar" hidden>
       <button type="button" class="icon-btn" data-act="back" aria-label="뒤로 가기"><svg class="glyph"><use href="#glyph-arrow-left"></use></svg></button>
@@ -317,7 +339,7 @@ table.cmp{ border-collapse:collapse; width:100%; min-width:780px; font-size:13px
 <div id="toast" class="toast" hidden role="status"></div>
 
 <script>
-var DATA = {"meta":{"store":"하루엔소쿠 부평역점","sheetLabel":"기존 원가표 (VAT 별도) · 2023 메뉴 갱신","ingredientLabel":"식봄 실측 2026-12-29 결제 기준","builtAt":"2026-12-30"},"targetDefault":35,"categories":["돈카츠","돈부리","식사","모밀","우동","라멘","나베","세트","사이드","음료·주류"],"ingredients":[{"id":"ing_egg_strip","name":"계란지단","packPrice":6204,"packQty":600,"unit":"g","source":"식봄 실측","note":"파머스 계란지단채 (1.2mm 600g/EA) · 결제 6,204원 ÷ 600g = 10.34원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_danmuji","name":"단무지","packPrice":24816,"packQty":15000,"unit":"g","source":"식봄 실측","note":"세천팜 단무지(깍둑 2.5Kg/EA) 6개 결제 24,816원 ÷ (6×2,500g) = 1.654원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_kimchi","name":"김치","packPrice":34996,"packQty":30000,"unit":"g","source":"식봄 실측","note":"수미 맛김치(슬라이스 10Kg/BOX) 3박스 결제 34,996원 ÷ (3×10,000g) = 1.167원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_rice","name":"쌀","packPrice":107835,"packQty":40000,"unit":"g","source":"식봄 실측","note":"농협 온미 쌀 (20Kg/EA) 2포 결제 107,835원 ÷ (2×20,000g) = 2.696원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_oil","name":"식용유","packPrice":42112,"packQty":18000,"unit":"ml","source":"식봄 실측","note":"굿딜 행복콩식용유 (18L 16.5Kg/EA) 결제 42,112원 ÷ 18,000ml = 2.340원/ml · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_shrimp","name":"왕새우튀김","packPrice":43767,"packQty":160,"unit":"ea","source":"식봄 실측","note":"이츠웰 빵가루왕새우튀김(30g×10미 300g/EA) 16팩 결제 43,767원 ÷ 160미 = 273.54원/ea · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_sprout","name":"숙주나물","packPrice":3845,"packQty":3500,"unit":"g","source":"식봄 실측","note":"숙주나물(3.5Kg/BOX) 결제 3,845원 ÷ 3,500g = 1.099원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_egg","name":"계란","packPrice":23936,"packQty":150,"unit":"ea","source":"식봄 실측","note":"무항생제 대란 (30입, 5판) 결제 23,936원 ÷ 150입 = 159.57원/ea · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_momil_noodle","name":"모밀면","packPrice":null,"packQty":null,"unit":"ea","source":"미입력","note":"정량 1ea(250g) · 계약 단가 확인 필요","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_bibim_sauce","name":"하루 비빔장","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 80g · 매장 제조/계약 단가 확인 필요","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_cabbage","name":"양배추","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 30g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_red_cabbage","name":"적채","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 10g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_gim","name":"김가루","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 3g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_young_leaf","name":"어린잎","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 5g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_tobiko","name":"날치알","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 15g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_musun","name":"무순","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 5g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_furikake","name":"후리가케","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 1g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_sesame_oil","name":"참기름","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 2g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_udon_broth","name":"우동국물","packPrice":null,"packQty":null,"unit":"ea","source":"미입력","note":"정량 1ea","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_banchan","name":"반찬","packPrice":null,"packQty":null,"unit":"ea","source":"미입력","note":"정량 1ea · 단무지·김치 등 2종 세트로 추정 → 세트 구성 확인 필요. 참고(2026-12-29 식봄 실측): 단무지 1.654원/g, 김치 1.167원/g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null}],"menus":[{"id":"kc_rosu","name":"로스카츠","cat":"돈카츠","img":"../../cost/img/kc_rosu.jpg","priceEx":8636,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3098.8,"setCost":3467.4,"costPct":35.9,"setCostPct":35.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 10,500원 / 배민 13,500원"},{"id":"sh_2","name":"특로스카츠","cat":"돈카츠","img":null,"priceEx":10818,"setPriceEx":11909,"costSheet":{"priceEx":10818,"setPriceEx":11909,"cost":3956.6,"setCost":4325.2,"costPct":36.6,"setCostPct":36.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"kc_haru","name":"하루카츠","cat":"돈카츠","img":"../../cost/img/kc_haru.jpg","priceEx":9545,"setPriceEx":10636,"costSheet":{"priceEx":9545,"setPriceEx":10636,"cost":3732.5,"setCost":4101.1,"costPct":39.1,"setCostPct":38.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,500원 / 배민 14,500원"},{"id":"sh_4","name":"히레카츠","cat":"돈카츠","img":null,"priceEx":9545,"setPriceEx":10636,"costSheet":{"priceEx":9545,"setPriceEx":10636,"cost":3558.8,"setCost":3927.4,"costPct":37.3,"setCostPct":36.9,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"kc_hire","name":"특히레카츠","cat":"돈카츠","img":"../../cost/img/kc_hire.jpg","priceEx":11364,"setPriceEx":12455,"costSheet":{"priceEx":11364,"setPriceEx":12455,"cost":4270.5,"setCost":4639.1,"costPct":37.6,"setCostPct":37.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,500원 / 배민 16,500원"},{"id":"kc_cheese","name":"치즈카츠","cat":"돈카츠","img":"../../cost/img/kc_cheese.jpg","priceEx":10909,"setPriceEx":12000,"costSheet":{"priceEx":10909,"setPriceEx":12000,"cost":4106.6,"setCost":4475.2,"costPct":37.6,"setCostPct":37.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,000원 / 배민 15,900원"},{"id":"kc_modum","name":"모둠카츠","cat":"돈카츠","img":"../../cost/img/kc_modum.jpg","priceEx":11727,"setPriceEx":12818,"costSheet":{"priceEx":11727,"setPriceEx":12818,"cost":4334.4,"setCost":4685.1,"costPct":37.0,"setCostPct":36.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,900원 / 배민 16,900원"},{"id":"kc_hot","name":"핫카츠","cat":"돈카츠","img":"../../cost/img/kc_hot.jpg","priceEx":9000,"setPriceEx":10091,"costSheet":{"priceEx":9000,"setPriceEx":10091,"cost":3713.5,"setCost":4082.1,"costPct":41.3,"setCostPct":40.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 10,900원 / 배민 13,900원"},{"id":"kc_wang","name":"왕돈까스","cat":"돈카츠","img":"../../cost/img/kc_wang.jpg","priceEx":11364,"setPriceEx":12455,"costSheet":{"priceEx":11364,"setPriceEx":12455,"cost":4600.0,"setCost":4968.5,"costPct":40.5,"setCostPct":39.9,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,500원 / 배민 16,900원"},{"id":"kc_fish","name":"생선카츠","cat":"돈카츠","img":"../../cost/img/kc_fish.jpg","priceEx":8636,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3483.8,"setCost":3852.3,"costPct":40.34,"setCostPct":39.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 10,900원 / 배민 13,900원"},{"id":"kc_spicy_pan","name":"매콤철판까스","cat":"돈카츠","img":"../../cost/img/kc_spicy_pan.jpg","priceEx":9909,"setPriceEx":11000,"costSheet":{"priceEx":9909,"setPriceEx":11000,"cost":3642.0,"setCost":4010.5,"costPct":36.8,"setCostPct":36.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,900원 / 배민 14,900원"},{"id":"kc_hambag","name":"하루철판함바그","cat":"돈카츠","img":"../../cost/img/kc_hambag.jpg","priceEx":9545,"setPriceEx":10636,"costSheet":{"priceEx":9545,"setPriceEx":10636,"cost":3053.2,"setCost":3421.8,"costPct":32.0,"setCostPct":32.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,500원 / 배민 14,500원"},{"id":"db_katsu","name":"돈카츠돈부리","cat":"돈부리","img":"../../cost/img/db_katsu.jpg","priceEx":7182,"setPriceEx":8273,"costSheet":{"priceEx":7182,"setPriceEx":8273,"cost":2350.2,"setCost":2718.8,"costPct":32.7,"setCostPct":32.9,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 8,900원 / 배민 11,900원"},{"id":"db_kara","name":"치킨가라아게돈부리","cat":"돈부리","img":"../../cost/img/db_kara.jpg","priceEx":7727,"setPriceEx":8818,"costSheet":{"priceEx":7727,"setPriceEx":8818,"cost":2610.2,"setCost":2978.8,"costPct":33.8,"setCostPct":33.8,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 9,500원 / 배민 12,500원"},{"id":"db_dcs","name":"돈치새돈부리","cat":"돈부리","img":"../../cost/img/db_dcs.jpg","priceEx":8182,"setPriceEx":9273,"costSheet":{"priceEx":8182,"setPriceEx":9273,"cost":3075.5,"setCost":3444.1,"costPct":37.6,"setCostPct":37.1,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,000원 / 배민 13,900원"},{"id":"sh_16","name":"등심스테이크돈부리","cat":"돈부리","img":null,"priceEx":10818,"setPriceEx":11909,"costSheet":{"priceEx":10818,"setPriceEx":11909,"cost":3820.9,"setCost":4189.5,"costPct":35.3,"setCostPct":35.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"sh_17","name":"규동부리","cat":"돈부리","img":null,"priceEx":8636,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":2993.7,"setCost":3362.3,"costPct":34.7,"setCostPct":34.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"ud_kimchi","name":"김치나베우동","cat":"우동","img":"../../cost/img/ud_kimchi.jpg","priceEx":9000,"setPriceEx":11455,"costSheet":{"priceEx":9000,"setPriceEx":11455,"cost":3455.7,"setCost":4264.4,"costPct":38.4,"setCostPct":37.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 10,900원 / 배민 13,900원"},{"id":"nm_kimchi","name":"김치카츠나베","cat":"나베","img":"../../cost/img/nm_kimchi.jpg","priceEx":9545,"setPriceEx":null,"costSheet":{"priceEx":9545,"setPriceEx":null,"cost":3431.6,"setCost":null,"costPct":36.0,"setCostPct":null,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,500원 / 배민 14,500원"},{"id":"ud_sanu","name":"사누끼우동","cat":"우동","img":null,"priceEx":5000,"setPriceEx":7455,"costSheet":{"priceEx":5000,"setPriceEx":7455,"cost":1084.8,"setCost":1893.5,"costPct":21.7,"setCostPct":25.4,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 5,900원"},{"id":"ud_ebi","name":"새우튀김우동","cat":"우동","img":"../../cost/img/ud_ebi.jpg","priceEx":6818,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1811.6,"setCost":2620.3,"costPct":26.6,"setCostPct":28.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"sh_22","name":"돈코츠라멘","cat":"라멘","img":null,"priceEx":7727,"setPriceEx":10182,"costSheet":{"priceEx":7727,"setPriceEx":10182,"cost":2494.5,"setCost":3303.2,"costPct":32.3,"setCostPct":32.4,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"sh_23","name":"매운돈코츠라멘","cat":"라멘","img":null,"priceEx":8091,"setPriceEx":10545,"costSheet":{"priceEx":8091,"setPriceEx":10545,"cost":2231.2,"setCost":3039.9,"costPct":27.6,"setCostPct":28.8,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"ml_al","name":"알밥","cat":"식사","img":"../../cost/img/ml_al.jpg","priceEx":6273,"setPriceEx":9000,"costSheet":{"priceEx":6273,"setPriceEx":9000,"cost":1493.7,"setCost":2670.9,"costPct":23.8,"setCostPct":29.7,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"sh_25","name":"돈카츠김치볶음밥","cat":"식사","img":null,"priceEx":8636,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3333.0,"setCost":3701.5,"costPct":38.6,"setCostPct":38.1,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"ml_curry","name":"돈카츠카레","cat":"식사","img":"../../cost/img/ml_curry.jpg","priceEx":8182,"setPriceEx":9273,"costSheet":{"priceEx":8182,"setPriceEx":9273,"cost":3218.4,"setCost":3587.0,"costPct":39.3,"setCostPct":38.7,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 10,000원 / 배민 12,900원"},{"id":"ml_kara_cur","name":"치킨가라아게카레","cat":"식사","img":"../../cost/img/ml_kara_cur.jpg","priceEx":8636,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3474.6,"setCost":3843.2,"costPct":40.2,"setCostPct":39.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,000원 / 배민 13,900원"},{"id":"sh_28","name":"연어회덮밥","cat":"식사","img":null,"priceEx":8636,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3262.5,"setCost":3631.0,"costPct":37.8,"setCostPct":37.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"nm_cold","name":"냉모밀","cat":"모밀","img":"../../cost/img/nm_cold.jpg","priceEx":6818,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1350.6,"setCost":2159.3,"costPct":19.8,"setCostPct":23.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"nm_pan","name":"판모밀","cat":"모밀","img":"../../cost/img/nm_pan.jpg","priceEx":6818,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1280.7,"setCost":2089.4,"costPct":18.8,"setCostPct":22.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"nm_bibim","name":"비빔모밀","cat":"모밀","img":"../../cost/img/bibim_momil_recipe.jpg","priceEx":7727,"setPriceEx":10182,"costSheet":{"priceEx":7727,"setPriceEx":10182,"cost":2190.7,"setCost":2999.4,"costPct":28.3,"setCostPct":29.5,"src":"2023 원가표"},"recipe":[{"ingId":"ing_momil_noodle","qty":1,"unit":"ea","note":"250g"},{"ingId":"ing_bibim_sauce","qty":80,"unit":"g","note":""},{"ingId":"ing_cabbage","qty":30,"unit":"g","note":""},{"ingId":"ing_egg_strip","qty":15,"unit":"g","note":""},{"ingId":"ing_red_cabbage","qty":10,"unit":"g","note":""},{"ingId":"ing_gim","qty":3,"unit":"g","note":""},{"ingId":"ing_young_leaf","qty":5,"unit":"g","note":""},{"ingId":"ing_tobiko","qty":15,"unit":"g","note":""},{"ingId":"ing_musun","qty":5,"unit":"g","note":""},{"ingId":"ing_furikake","qty":1,"unit":"g","note":""},{"ingId":"ing_sesame_oil","qty":2,"unit":"g","note":""},{"ingId":"ing_udon_broth","qty":1,"unit":"ea","note":""},{"ingId":"ing_banchan","qty":1,"unit":"ea","note":""}],"setRecipe":null,"comp":"비빔모밀+비빔모밀소스+반찬+우동국물","prep":"4분","memo":"레시피 정량표(2026-07-28 서민형주임님 자료) 기준 · 단가는 식봄 2026-12-29 결제 실측만 반영, 미확인 재료는 비워 둠","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 8,900원 / 배민 11,900원"},{"id":"nm_deul","name":"들기름갓소바","cat":"모밀","img":"../../cost/img/nm_deul.jpg","priceEx":6818,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1657.4,"setCost":2466.1,"costPct":24.3,"setCostPct":26.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"sh_33","name":"마제소바","cat":"모밀","img":null,"priceEx":8091,"setPriceEx":10545,"costSheet":{"priceEx":8091,"setPriceEx":10545,"cost":2890.6,"setCost":3699.3,"costPct":35.7,"setCostPct":35.1,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":""},{"id":"bm_set_meal_udon","name":"가성비set[1~2인] 식사+사누끼우동","cat":"세트","img":"../../cost/img/bm_set_meal_udon.jpg","priceEx":17182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"식사(선택)+사누끼우동+2종반찬","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 18,900원"},{"id":"bm_set_meal_soba","name":"가성비set[1~2인] 식사+냉모밀","cat":"세트","img":"../../cost/img/bm_set_meal_soba.jpg","priceEx":19000,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"식사(선택)+냉모밀+2종반찬","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 20,900원"},{"id":"bm_set_don_udon","name":"가성비set[1~2인] 돈부리+사누끼우동","cat":"세트","img":"../../cost/img/bm_set_don_udon.jpg","priceEx":18091,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"시작가 19,900원~ (선택 메뉴별 상이)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 19,900원"},{"id":"bm_set_don_soba","name":"가성비set[1~2인] 돈부리+냉모밀","cat":"세트","img":"../../cost/img/bm_set_don_soba.jpg","priceEx":19909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"시작가 21,900원~ (선택 메뉴별 상이)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 21,900원"},{"id":"bm_set_katsu_udon","name":"가성비set[1~2인] 돈카츠+사누끼우동","cat":"세트","img":"../../cost/img/bm_set_katsu_udon.jpg","priceEx":19545,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"돈카츠(선택)+사누끼우동+2종반찬+샐러드+밥","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 21,500원"},{"id":"bm_set_katsu_soba","name":"가성비set[1~2인] 돈카츠+냉모밀","cat":"세트","img":"../../cost/img/bm_set_katsu_soba.jpg","priceEx":21364,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"돈카츠(선택)+냉모밀+2종반찬+샐러드+밥","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 23,500원"},{"id":"set_a","name":"A SET (치즈카츠+사누끼우동+새우튀김2)","cat":"세트","img":null,"priceEx":19909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 세트 (배민 미노출)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 21,900원"},{"id":"set_c","name":"C SET (특히레카츠+사누끼우동+새우튀김2)","cat":"세트","img":null,"priceEx":20455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"EasyPOS 명칭: B SET(히레+사누끼+새우튀김2)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 22,500원"},{"id":"set_d","name":"D SET (왕돈까스+사누끼우동+새우튀김2)","cat":"세트","img":null,"priceEx":20818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"EasyPOS 명칭: C SET(왕돈까스+사누끼+새우튀김2)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 22,900원"},{"id":"kc_cheddar","name":"체다철판카츠","cat":"돈카츠","img":"../../cost/img/kc_cheddar.jpg","priceEx":12273,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,500원 / 배민 16,500원"},{"id":"kc_modum_fish","name":"모둠카츠 (생선ver)","cat":"돈카츠","img":"../../cost/img/kc_modum_fish.jpg","priceEx":12636,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"생선카츠+치즈+로스+2종반찬+샐러드+우동국물+밥","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,900원 / 배민 16,900원"},{"id":"kc_snow","name":"스노우치즈카츠","cat":"돈카츠","img":"../../cost/img/kc_snow.jpg","priceEx":10455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,500원 / 배민 14,500원"},{"id":"db_snow","name":"스노우치즈돈부리","cat":"돈부리","img":"../../cost/img/db_snow.jpg","priceEx":9000,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 9,900원 / 배민 12,900원"},{"id":"nm_suki","name":"스키야키나베","cat":"나베","img":"../../cost/img/nm_suki.jpg","priceEx":10455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 한그릇할인 -2,900원 (~12/31)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,500원 / 배민 14,500원"},{"id":"nm_kimchz","name":"김치치즈카츠나베","cat":"나베","img":"../../cost/img/nm_kimchz.jpg","priceEx":10455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 11,500원 / 배민 14,500원"},{"id":"ud_buk","name":"붓카케우동 (냉우동)","cat":"우동","img":"../../cost/img/ud_buk.jpg","priceEx":7182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"ud_bibim","name":"비빔우동","cat":"우동","img":"../../cost/img/ud_bibim.jpg","priceEx":7182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 7,900원 / 배민 10,900원"},{"id":"bm_broth_u_s","name":"우동 육수팩 (소)","cat":"사이드","img":"../../cost/img/bm_broth_u_s.jpg","priceEx":909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 1,000원"},{"id":"bm_broth_u_l","name":"우동 육수팩 (대)","cat":"사이드","img":"../../cost/img/bm_broth_u_l.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 2,000원"},{"id":"bm_broth_s_s","name":"모밀 육수팩 (소)","cat":"사이드","img":"../../cost/img/bm_broth_s_s.jpg","priceEx":909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 1,000원"},{"id":"bm_broth_s_l","name":"모밀 육수팩 (대)","cat":"사이드","img":"../../cost/img/bm_broth_s_l.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 2,000원"},{"id":"sd_kara5","name":"치킨가라아게 (5ea)","cat":"사이드","img":"../../cost/img/sd_kara5.jpg","priceEx":4091,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"+1,000","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 4,500원 / 배민 5,500원"},{"id":"sd_kara12","name":"치킨가라아게박스 (12ea)","cat":"사이드","img":"../../cost/img/sd_kara12.jpg","priceEx":8182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"+1,500","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 9,000원 / 배민 10,500원"},{"id":"bm_crab2","name":"게살튀김 (2ea)","cat":"사이드","img":"../../cost/img/bm_crab2.jpg","priceEx":2273,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배달 사이드 메뉴 (네이버 미등록)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 배민 2,500원"},{"id":"ep_shrimp2","name":"새우튀김 (2ea)","cat":"사이드","img":"../../cost/img/ep_shrimp2.jpg","priceEx":4545,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"✅ 쿠팡 0577PW 3,500 = 새우튀김 2ea 2,500 + 타르타르소스 1,000 확인! (EasyPOS 5,000원만 규격 별도 확인)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 5,000원 / 배민 2,500원"},{"id":"sd_shrimp1","name":"왕새우튀김 (1ea / 2ea 6,500)","cat":"사이드","img":"../../cost/img/sd_shrimp1.jpg","priceEx":2364,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 1ea 3,500원 (+900) · 2ea 6,500원","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,600원 / 배민 3,500원"},{"id":"sd_fry","name":"맛감자튀김","cat":"사이드","img":"../../cost/img/sd_fry.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"+500","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,500원"},{"id":"sd_stick","name":"포테이토치즈스틱 (1ea / 2ea 5,500)","cat":"사이드","img":"../../cost/img/sd_stick.jpg","priceEx":2273,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 1ea 3,000원 (+500) · 2ea 5,500원","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,500원 / 배민 3,000원"},{"id":"sd_rice","name":"공기밥","cat":"사이드","img":"../../cost/img/sd_rice.jpg","priceEx":909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민·쿠팡 동일 (+500)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 1,000원 / 배민 1,500원"},{"id":"sd_hire1","name":"특히레카츠 1ea","cat":"사이드","img":null,"priceEx":2727,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 사이드 탭 미노출(옵션 확인 필요)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 3,000원"},{"id":"sd_chz1","name":"치즈카츠 1ea","cat":"사이드","img":null,"priceEx":5000,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 추가옵션(치즈카츠 1P 노컷) 6,000원 (+500)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 5,500원 / 배민 6,000원"},{"id":"sd_minik","name":"미니카츠 (반카츠)","cat":"사이드","img":null,"priceEx":4545,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"네이버 5,000 ↔ EasyPOS 7개월 반카츠 5,300 (+300)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 5,000원"},{"id":"sd_minim","name":"미니모밀 (반모밀)","cat":"사이드","img":null,"priceEx":3636,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"네이버 4,000 ↔ EasyPOS 12월 반모밀 4,300 (+300)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 4,000원"},{"id":"sd_miniu","name":"미니우동","cat":"사이드","img":null,"priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원"},{"id":"dr_coke","name":"코카콜라 335/355ml","cat":"음료·주류","img":"../../cost/img/dr_coke.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"네이버 335ml / 배민 355ml","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_zero","name":"코카콜라제로 335ml","cat":"음료·주류","img":"../../cost/img/dr_zero.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_cider","name":"칠성사이다 335/355ml","cat":"음료·주류","img":"../../cost/img/dr_cider.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"네이버 335ml / 배민 355ml","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_pb","name":"뽀로로음료 보리차","cat":"음료·주류","img":"../../cost/img/dr_pb.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_pm","name":"뽀로로음료 밀크","cat":"음료·주류","img":"../../cost/img/dr_pm.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_ps","name":"뽀로로음료 샤인머스켓","cat":"음료·주류","img":"../../cost/img/dr_ps.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_pst","name":"뽀로로음료 딸기","cat":"음료·주류","img":"../../cost/img/dr_pst.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"dr_pp","name":"뽀로로음료 복숭아","cat":"음료·주류","img":"../../cost/img/dr_pp.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 2,000원 / 배민 2,000원"},{"id":"ep_combo","name":"콤보카츠","cat":"돈카츠","img":null,"priceEx":12636,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"12월 29개 판매 · 네이버/배민 메뉴판 미등록","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 13,900원"},{"id":"ep_rosu_set","name":"로스카츠정식 (포장불가)","cat":"세트","img":null,"priceEx":9818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 행사 메뉴 (12월 75개)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 10,800원"},{"id":"ep_don_set","name":"돈카츠돈부리정식 (포장불가)","cat":"세트","img":null,"priceEx":8364,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 행사 메뉴 (12월 43개)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 9,200원"},{"id":"ep_udon_set","name":"사누끼우동정식 (포장불가)","cat":"세트","img":null,"priceEx":7727,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 행사 메뉴 (12월 12개)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 8,500원"},{"id":"ep_cass","name":"카스","cat":"음료·주류","img":null,"priceEx":3182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"7개월 단가 기준 (12월 0개)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 3,500원"},{"id":"ep_soju","name":"참이슬후레쉬","cat":"음료·주류","img":null,"priceEx":4545,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"7개월 단가 기준 (12월 0개)","custom":false,"photoRemoved":false,"curPriceNote":"2026-12 메뉴판(VAT포함) · 매장 5,000원"}]};
+var DATA = {"meta":{"store":"하루엔소쿠 부평역점","sheetLabel":"기존 원가표 (VAT 별도) · 2023 메뉴 갱신","ingredientLabel":"식봄 실측 2026-12-29 결제 기준","builtAt":"2027-01-01","priceLabel":"홀가 = 이지포스·네이버 실측(2026-12) · 배달가 = 배민 실측(2026-12-29~31 주문 영수증 단가 대조) · 실측이 +3,000원 원칙과 다르면 실측값 우선","priceRule":"배달가 = 홀가 + 3,000원 (실측이 다른 메뉴는 실측값 유지)","deletedCount":17,"deletedNames":["특로스카츠","히레카츠","등심스테이크돈부리","규동부리","돈코츠라멘","매운돈코츠라멘","돈카츠김치볶음밥","연어회덮밥","마제소바","특히레카츠 1ea","치즈카츠 1ea","미니카츠 (반카츠)","미니모밀 (반모밀)","미니우동","콤보카츠","카스","참이슬후레쉬"]},"targetDefault":35,"categories":["돈카츠","돈부리","식사","모밀","우동","라멘","나베","세트","사이드","음료·주류"],"ingredients":[{"id":"ing_egg_strip","name":"계란지단","packPrice":6204,"packQty":600,"unit":"g","source":"식봄 실측","note":"파머스 계란지단채 (1.2mm 600g/EA) · 결제 6,204원 ÷ 600g = 10.34원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_danmuji","name":"단무지","packPrice":24816,"packQty":15000,"unit":"g","source":"식봄 실측","note":"세천팜 단무지(깍둑 2.5Kg/EA) 6개 결제 24,816원 ÷ (6×2,500g) = 1.654원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_kimchi","name":"김치","packPrice":34996,"packQty":30000,"unit":"g","source":"식봄 실측","note":"수미 맛김치(슬라이스 10Kg/BOX) 3박스 결제 34,996원 ÷ (3×10,000g) = 1.167원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_rice","name":"쌀","packPrice":107835,"packQty":40000,"unit":"g","source":"식봄 실측","note":"농협 온미 쌀 (20Kg/EA) 2포 결제 107,835원 ÷ (2×20,000g) = 2.696원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_oil","name":"식용유","packPrice":42112,"packQty":18000,"unit":"ml","source":"식봄 실측","note":"굿딜 행복콩식용유 (18L 16.5Kg/EA) 결제 42,112원 ÷ 18,000ml = 2.340원/ml · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_shrimp","name":"왕새우튀김","packPrice":43767,"packQty":160,"unit":"ea","source":"식봄 실측","note":"이츠웰 빵가루왕새우튀김(30g×10미 300g/EA) 16팩 결제 43,767원 ÷ 160미 = 273.54원/ea · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_sprout","name":"숙주나물","packPrice":3845,"packQty":3500,"unit":"g","source":"식봄 실측","note":"숙주나물(3.5Kg/BOX) 결제 3,845원 ÷ 3,500g = 1.099원/g · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_egg","name":"계란","packPrice":23936,"packQty":150,"unit":"ea","source":"식봄 실측","note":"무항생제 대란 (30입, 5판) 결제 23,936원 ÷ 150입 = 159.57원/ea · 2026-12-29 식봄","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_momil_noodle","name":"모밀면","packPrice":null,"packQty":null,"unit":"ea","source":"미입력","note":"정량 1ea(250g) · 계약 단가 확인 필요","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_bibim_sauce","name":"하루 비빔장","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 80g · 매장 제조/계약 단가 확인 필요","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_cabbage","name":"양배추","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 30g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_red_cabbage","name":"적채","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 10g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_gim","name":"김가루","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 3g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_young_leaf","name":"어린잎","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 5g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_tobiko","name":"날치알","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 15g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_musun","name":"무순","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 5g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_furikake","name":"후리가케","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 1g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_sesame_oil","name":"참기름","packPrice":null,"packQty":null,"unit":"g","source":"미입력","note":"정량 2g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_udon_broth","name":"우동국물","packPrice":null,"packQty":null,"unit":"ea","source":"미입력","note":"정량 1ea","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null},{"id":"ing_banchan","name":"반찬","packPrice":null,"packQty":null,"unit":"ea","source":"미입력","note":"정량 1ea · 단무지·김치 등 2종 세트로 추정 → 세트 구성 확인 필요. 참고(2026-12-29 식봄 실측): 단무지 1.654원/g, 김치 1.167원/g","kind":"pack","taxType":"taxable","vatIncluded":false,"taxConfirmed":false,"yieldPct":100,"unitWeight":null,"unitWeightUnit":"g","subLines":[],"yieldQty":null,"yieldUnit":"g","perServingCost":null}],"menus":[{"id":"kc_rosu","name":"로스카츠","cat":"돈카츠","img":"../../cost/img/kc_rosu.jpg","priceEx":9545,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3098.8,"setCost":3467.4,"costPct":35.9,"setCostPct":35.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 10,500원 — 이지포스·네이버 실측 일치 / 배달 13,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":10500,"deliveryPrice":13500,"deliveryLinked":true},{"id":"kc_haru","name":"하루카츠","cat":"돈카츠","img":"../../cost/img/kc_haru.jpg","priceEx":10455,"setPriceEx":10636,"costSheet":{"priceEx":9545,"setPriceEx":10636,"cost":3732.5,"setCost":4101.1,"costPct":39.1,"setCostPct":38.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,500원 — 이지포스·네이버 실측 일치 / 배달 14,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11500,"deliveryPrice":14500,"deliveryLinked":true},{"id":"kc_hire","name":"특히레카츠","cat":"돈카츠","img":"../../cost/img/kc_hire.jpg","priceEx":12273,"setPriceEx":12455,"costSheet":{"priceEx":11364,"setPriceEx":12455,"cost":4270.5,"setCost":4639.1,"costPct":37.6,"setCostPct":37.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 13,500원 — 이지포스·네이버 실측 일치 / 배달 16,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":13500,"deliveryPrice":16500,"deliveryLinked":true},{"id":"kc_cheese","name":"치즈카츠","cat":"돈카츠","img":"../../cost/img/kc_cheese.jpg","priceEx":11818,"setPriceEx":12000,"costSheet":{"priceEx":10909,"setPriceEx":12000,"cost":4106.6,"setCost":4475.2,"costPct":37.6,"setCostPct":37.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 13,000원 — 이지포스·네이버 실측 일치 / 배달 15,900원 — 배민 실측 · 쿠팡 실측 일치 · 요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −100원","priceIncl":13000,"deliveryPrice":15900,"deliveryLinked":false},{"id":"kc_modum","name":"모둠카츠","cat":"돈카츠","img":"../../cost/img/kc_modum.jpg","priceEx":12636,"setPriceEx":12818,"costSheet":{"priceEx":11727,"setPriceEx":12818,"cost":4334.4,"setCost":4685.1,"costPct":37.0,"setCostPct":36.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 13,900원 — 이지포스·네이버 실측 일치 / 배달 16,900원 — 배민 실측 · 땡겨요 실측 일치 · 쿠팡·요기요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":13900,"deliveryPrice":16900,"deliveryLinked":true},{"id":"kc_hot","name":"핫카츠","cat":"돈카츠","img":"../../cost/img/kc_hot.jpg","priceEx":9909,"setPriceEx":10091,"costSheet":{"priceEx":9000,"setPriceEx":10091,"cost":3713.5,"setCost":4082.1,"costPct":41.3,"setCostPct":40.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 10,900원 — 이지포스·네이버 실측 일치 / 배달 13,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":10900,"deliveryPrice":13900,"deliveryLinked":true},{"id":"kc_wang","name":"왕돈까스","cat":"돈카츠","img":"../../cost/img/kc_wang.jpg","priceEx":12636,"setPriceEx":12455,"costSheet":{"priceEx":11364,"setPriceEx":12455,"cost":4600.0,"setCost":4968.5,"costPct":40.5,"setCostPct":39.9,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 13,900원 — 이지포스 실측 (네이버 메뉴판 13,500원) / 배달 16,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":13900,"deliveryPrice":16900,"deliveryLinked":true},{"id":"kc_fish","name":"생선카츠","cat":"돈카츠","img":"../../cost/img/kc_fish.jpg","priceEx":9909,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3483.8,"setCost":3852.3,"costPct":40.34,"setCostPct":39.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 10,900원 — 이지포스·네이버 실측 일치 / 배달 13,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":10900,"deliveryPrice":13900,"deliveryLinked":true},{"id":"kc_spicy_pan","name":"매콤철판까스","cat":"돈카츠","img":"../../cost/img/kc_spicy_pan.jpg","priceEx":10818,"setPriceEx":11000,"costSheet":{"priceEx":9909,"setPriceEx":11000,"cost":3642.0,"setCost":4010.5,"costPct":36.8,"setCostPct":36.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,900원 — 이지포스·네이버 실측 일치 / 배달 14,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11900,"deliveryPrice":14900,"deliveryLinked":true},{"id":"kc_hambag","name":"하루철판함바그","cat":"돈카츠","img":"../../cost/img/kc_hambag.jpg","priceEx":10455,"setPriceEx":10636,"costSheet":{"priceEx":9545,"setPriceEx":10636,"cost":3053.2,"setCost":3421.8,"costPct":32.0,"setCostPct":32.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,500원 — 이지포스·네이버 실측 일치 / 배달 14,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11500,"deliveryPrice":14500,"deliveryLinked":true},{"id":"db_katsu","name":"돈카츠돈부리","cat":"돈부리","img":"../../cost/img/db_katsu.jpg","priceEx":8091,"setPriceEx":8273,"costSheet":{"priceEx":7182,"setPriceEx":8273,"cost":2350.2,"setCost":2718.8,"costPct":32.7,"setCostPct":32.9,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 8,900원 — 이지포스·네이버 실측 일치 / 배달 11,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":8900,"deliveryPrice":11900,"deliveryLinked":true},{"id":"db_kara","name":"치킨가라아게돈부리","cat":"돈부리","img":"../../cost/img/db_kara.jpg","priceEx":8636,"setPriceEx":8818,"costSheet":{"priceEx":7727,"setPriceEx":8818,"cost":2610.2,"setCost":2978.8,"costPct":33.8,"setCostPct":33.8,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 9,500원 — 이지포스·네이버 실측 일치 / 배달 12,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":9500,"deliveryPrice":12500,"deliveryLinked":true},{"id":"db_dcs","name":"돈치새돈부리","cat":"돈부리","img":"../../cost/img/db_dcs.jpg","priceEx":10000,"setPriceEx":9273,"costSheet":{"priceEx":8182,"setPriceEx":9273,"cost":3075.5,"setCost":3444.1,"costPct":37.6,"setCostPct":37.1,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,000원 — 이지포스·네이버 실측 일치 / 배달 13,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −100원","priceIncl":11000,"deliveryPrice":13900,"deliveryLinked":false},{"id":"ud_kimchi","name":"김치나베우동","cat":"우동","img":"../../cost/img/ud_kimchi.jpg","priceEx":9909,"setPriceEx":11455,"costSheet":{"priceEx":9000,"setPriceEx":11455,"cost":3455.7,"setCost":4264.4,"costPct":38.4,"setCostPct":37.2,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 10,900원 — 이지포스·네이버 실측 일치 / 배달 13,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":10900,"deliveryPrice":13900,"deliveryLinked":true},{"id":"nm_kimchi","name":"김치카츠나베","cat":"나베","img":"../../cost/img/nm_kimchi.jpg","priceEx":10455,"setPriceEx":null,"costSheet":{"priceEx":9545,"setPriceEx":null,"cost":3431.6,"setCost":null,"costPct":36.0,"setCostPct":null,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,500원 — 이지포스·네이버 실측 일치 / 배달 14,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11500,"deliveryPrice":14500,"deliveryLinked":true},{"id":"ud_sanu","name":"사누끼우동","cat":"우동","img":null,"priceEx":5364,"setPriceEx":7455,"costSheet":{"priceEx":5000,"setPriceEx":7455,"cost":1084.8,"setCost":1893.5,"costPct":21.7,"setCostPct":25.4,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 5,900원 — 이지포스·네이버 실측 일치 / 배달 단품 미판매 (홀 전용 · 세트/추가옵션 8,900원에만 포함)","priceIncl":5900,"deliveryPrice":null,"deliveryLinked":false},{"id":"ud_ebi","name":"새우튀김우동","cat":"우동","img":"../../cost/img/ud_ebi.jpg","priceEx":7182,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1811.6,"setCost":2620.3,"costPct":26.6,"setCostPct":28.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"ml_al","name":"알밥","cat":"식사","img":"../../cost/img/ml_al.jpg","priceEx":7182,"setPriceEx":9000,"costSheet":{"priceEx":6273,"setPriceEx":9000,"cost":1493.7,"setCost":2670.9,"costPct":23.8,"setCostPct":29.7,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡 실측 일치 · 요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"ml_curry","name":"돈카츠카레","cat":"식사","img":"../../cost/img/ml_curry.jpg","priceEx":9091,"setPriceEx":9273,"costSheet":{"priceEx":8182,"setPriceEx":9273,"cost":3218.4,"setCost":3587.0,"costPct":39.3,"setCostPct":38.7,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 10,000원 — 이지포스·네이버 실측 일치 / 배달 12,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −100원","priceIncl":10000,"deliveryPrice":12900,"deliveryLinked":false},{"id":"ml_kara_cur","name":"치킨가라아게카레","cat":"식사","img":"../../cost/img/ml_kara_cur.jpg","priceEx":10000,"setPriceEx":9727,"costSheet":{"priceEx":8636,"setPriceEx":9727,"cost":3474.6,"setCost":3843.2,"costPct":40.2,"setCostPct":39.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,000원 — 이지포스·네이버 실측 일치 / 배달 13,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −100원","priceIncl":11000,"deliveryPrice":13900,"deliveryLinked":false},{"id":"nm_cold","name":"냉모밀","cat":"모밀","img":"../../cost/img/nm_cold.jpg","priceEx":7182,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1350.6,"setCost":2159.3,"costPct":19.8,"setCostPct":23.3,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡 실측 일치 · 요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"nm_pan","name":"판모밀","cat":"모밀","img":"../../cost/img/nm_pan.jpg","priceEx":7182,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1280.7,"setCost":2089.4,"costPct":18.8,"setCostPct":22.5,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡 실측 일치 · 요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"nm_bibim","name":"비빔모밀","cat":"모밀","img":"../../cost/img/bibim_momil_recipe.jpg","priceEx":8091,"setPriceEx":10182,"costSheet":{"priceEx":7727,"setPriceEx":10182,"cost":2190.7,"setCost":2999.4,"costPct":28.3,"setCostPct":29.5,"src":"2023 원가표"},"recipe":[{"ingId":"ing_momil_noodle","qty":1,"unit":"ea","note":"250g"},{"ingId":"ing_bibim_sauce","qty":80,"unit":"g","note":""},{"ingId":"ing_cabbage","qty":30,"unit":"g","note":""},{"ingId":"ing_egg_strip","qty":15,"unit":"g","note":""},{"ingId":"ing_red_cabbage","qty":10,"unit":"g","note":""},{"ingId":"ing_gim","qty":3,"unit":"g","note":""},{"ingId":"ing_young_leaf","qty":5,"unit":"g","note":""},{"ingId":"ing_tobiko","qty":15,"unit":"g","note":""},{"ingId":"ing_musun","qty":5,"unit":"g","note":""},{"ingId":"ing_furikake","qty":1,"unit":"g","note":""},{"ingId":"ing_sesame_oil","qty":2,"unit":"g","note":""},{"ingId":"ing_udon_broth","qty":1,"unit":"ea","note":""},{"ingId":"ing_banchan","qty":1,"unit":"ea","note":""}],"setRecipe":null,"comp":"비빔모밀+비빔모밀소스+반찬+우동국물","prep":"4분","memo":"레시피 정량표(2026-07-28 서민형주임님 자료) 기준 · 단가는 식봄 2026-12-29 결제 실측만 반영, 미확인 재료는 비워 둠","custom":false,"photoRemoved":false,"curPriceNote":"홀 8,900원 — 이지포스·네이버 실측 일치 / 배달 11,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":8900,"deliveryPrice":11900,"deliveryLinked":true},{"id":"nm_deul","name":"들기름갓소바","cat":"모밀","img":"../../cost/img/nm_deul.jpg","priceEx":7182,"setPriceEx":9273,"costSheet":{"priceEx":6818,"setPriceEx":9273,"cost":1657.4,"setCost":2466.1,"costPct":24.3,"setCostPct":26.6,"src":"2023 원가표"},"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"bm_set_meal_udon","name":"가성비set[1~2인] 식사+사누끼우동","cat":"세트","img":"../../cost/img/bm_set_meal_udon.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"식사(선택)+사누끼우동+2종반찬","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 18,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":18900,"deliveryLinked":false},{"id":"bm_set_meal_soba","name":"가성비set[1~2인] 식사+냉모밀","cat":"세트","img":"../../cost/img/bm_set_meal_soba.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"식사(선택)+냉모밀+2종반찬","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 20,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":20900,"deliveryLinked":false},{"id":"bm_set_don_udon","name":"가성비set[1~2인] 돈부리+사누끼우동","cat":"세트","img":"../../cost/img/bm_set_don_udon.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"시작가 19,900원~ (선택 메뉴별 상이)","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 19,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":19900,"deliveryLinked":false},{"id":"bm_set_don_soba","name":"가성비set[1~2인] 돈부리+냉모밀","cat":"세트","img":"../../cost/img/bm_set_don_soba.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"시작가 21,900원~ (선택 메뉴별 상이)","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 21,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":21900,"deliveryLinked":false},{"id":"bm_set_katsu_udon","name":"가성비set[1~2인] 돈카츠+사누끼우동","cat":"세트","img":"../../cost/img/bm_set_katsu_udon.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"돈카츠(선택)+사누끼우동+2종반찬+샐러드+밥","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 21,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":21500,"deliveryLinked":false},{"id":"bm_set_katsu_soba","name":"가성비set[1~2인] 돈카츠+냉모밀","cat":"세트","img":"../../cost/img/bm_set_katsu_soba.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"돈카츠(선택)+냉모밀+2종반찬+샐러드+밥","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 23,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":23500,"deliveryLinked":false},{"id":"set_a","name":"A SET (치즈카츠+사누끼우동+새우튀김2)","cat":"세트","img":null,"priceEx":19909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 세트 (배민 미노출)","custom":false,"photoRemoved":false,"curPriceNote":"홀 21,900원 — 이지포스·네이버 실측 일치 / 배달가 미확인 (홀 전용 · 배달 미노출)","priceIncl":21900,"deliveryPrice":null,"deliveryLinked":false},{"id":"set_c","name":"C SET (특히레카츠+사누끼우동+새우튀김2)","cat":"세트","img":null,"priceEx":20455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"EasyPOS 명칭: B SET(히레+사누끼+새우튀김2)","custom":false,"photoRemoved":false,"curPriceNote":"홀 22,500원 — 이지포스·네이버 실측 일치 / 배달가 미확인 (홀 전용 · 배달 미노출)","priceIncl":22500,"deliveryPrice":null,"deliveryLinked":false},{"id":"set_d","name":"D SET (왕돈까스+사누끼우동+새우튀김2)","cat":"세트","img":null,"priceEx":20818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"EasyPOS 명칭: C SET(왕돈까스+사누끼+새우튀김2)","custom":false,"photoRemoved":false,"curPriceNote":"홀 22,900원 — 이지포스·네이버 실측 일치 / 배달가 미확인 (홀 전용 · 배달 미노출)","priceIncl":22900,"deliveryPrice":null,"deliveryLinked":false},{"id":"kc_cheddar","name":"체다철판카츠","cat":"돈카츠","img":"../../cost/img/kc_cheddar.jpg","priceEx":12273,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 13,500원 — 이지포스·네이버 실측 일치 / 배달 16,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":13500,"deliveryPrice":16500,"deliveryLinked":true},{"id":"kc_modum_fish","name":"모둠카츠 (생선ver)","cat":"돈카츠","img":"../../cost/img/kc_modum_fish.jpg","priceEx":12636,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"생선카츠+치즈+로스+2종반찬+샐러드+우동국물+밥","custom":false,"photoRemoved":false,"curPriceNote":"홀 13,900원 — 이지포스·네이버 실측 일치 / 배달 16,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":13900,"deliveryPrice":16900,"deliveryLinked":true},{"id":"kc_snow","name":"스노우치즈카츠","cat":"돈카츠","img":"../../cost/img/kc_snow.jpg","priceEx":10455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,500원 — 이지포스·네이버 실측 일치 / 배달 14,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11500,"deliveryPrice":14500,"deliveryLinked":true},{"id":"db_snow","name":"스노우치즈돈부리","cat":"돈부리","img":"../../cost/img/db_snow.jpg","priceEx":9000,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 9,900원 — 이지포스·네이버 실측 일치 / 배달 12,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":9900,"deliveryPrice":12900,"deliveryLinked":true},{"id":"nm_suki","name":"스키야키나베","cat":"나베","img":"../../cost/img/nm_suki.jpg","priceEx":10455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 한그릇할인 -2,900원 (~12/31)","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,500원 — 이지포스·네이버 실측 일치 / 배달 14,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11500,"deliveryPrice":14500,"deliveryLinked":true},{"id":"nm_kimchz","name":"김치치즈카츠나베","cat":"나베","img":"../../cost/img/nm_kimchz.jpg","priceEx":10455,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 11,500원 — 이지포스·네이버 실측 일치 / 배달 14,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":11500,"deliveryPrice":14500,"deliveryLinked":true},{"id":"ud_buk","name":"붓카케우동 (냉우동)","cat":"우동","img":"../../cost/img/ud_buk.jpg","priceEx":7182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"ud_bibim","name":"비빔우동","cat":"우동","img":"../../cost/img/ud_bibim.jpg","priceEx":7182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 7,900원 — 이지포스·네이버 실측 일치 / 배달 10,900원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 일치","priceIncl":7900,"deliveryPrice":10900,"deliveryLinked":true},{"id":"bm_broth_u_s","name":"우동 육수팩 (소)","cat":"사이드","img":"../../cost/img/bm_broth_u_s.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 1,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":1000,"deliveryLinked":false},{"id":"bm_broth_u_l","name":"우동 육수팩 (대)","cat":"사이드","img":"../../cost/img/bm_broth_u_l.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":2000,"deliveryLinked":false},{"id":"bm_broth_s_s","name":"모밀 육수팩 (소)","cat":"사이드","img":"../../cost/img/bm_broth_s_s.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 1,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":1000,"deliveryLinked":false},{"id":"bm_broth_s_l","name":"모밀 육수팩 (대)","cat":"사이드","img":"../../cost/img/bm_broth_s_l.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"육수만 추가 주문 가능","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":2000,"deliveryLinked":false},{"id":"sd_kara5","name":"치킨가라아게 (5ea)","cat":"사이드","img":"../../cost/img/sd_kara5.jpg","priceEx":4091,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"+1,000","custom":false,"photoRemoved":false,"curPriceNote":"홀 4,500원 — 이지포스·네이버 실측 일치 / 배달 5,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −2,000원","priceIncl":4500,"deliveryPrice":5500,"deliveryLinked":false},{"id":"sd_kara12","name":"치킨가라아게박스 (12ea)","cat":"사이드","img":"../../cost/img/sd_kara12.jpg","priceEx":8182,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"+1,500","custom":false,"photoRemoved":false,"curPriceNote":"홀 9,000원 — 이지포스·네이버 실측 일치 / 배달 10,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −1,500원","priceIncl":9000,"deliveryPrice":10500,"deliveryLinked":false},{"id":"bm_crab2","name":"게살튀김 (2ea)","cat":"사이드","img":"../../cost/img/bm_crab2.jpg","priceEx":null,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배달 사이드 메뉴 (네이버 미등록)","custom":false,"photoRemoved":false,"curPriceNote":"홀가 미확인 (배달 전용 메뉴 · 홀 판매 실측 없음) / 배달 2,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 배달 전용 (홀가 미확인)","priceIncl":null,"deliveryPrice":2500,"deliveryLinked":false},{"id":"ep_shrimp2","name":"새우튀김 (2ea)","cat":"사이드","img":"../../cost/img/ep_shrimp2.jpg","priceEx":4545,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"✅ 쿠팡 0577PW 3,500 = 새우튀김 2ea 2,500 + 타르타르소스 1,000 확인! (EasyPOS 5,000원만 규격 별도 확인)","custom":false,"photoRemoved":false,"curPriceNote":"홀 5,000원 — 이지포스 실측 (네이버 미등록) / 배달 2,500원 — 배민 실측 · 쿠팡 실측 일치 · 요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −5,500원","priceIncl":5000,"deliveryPrice":2500,"deliveryLinked":false},{"id":"sd_shrimp1","name":"왕새우튀김 (1ea / 2ea 6,500)","cat":"사이드","img":"../../cost/img/sd_shrimp1.jpg","priceEx":2364,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 1ea 3,500원 (+900) · 2ea 6,500원","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,600원 — 이지포스·네이버 실측 일치 / 배달 3,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −2,100원","priceIncl":2600,"deliveryPrice":3500,"deliveryLinked":false},{"id":"sd_fry","name":"맛감자튀김","cat":"사이드","img":"../../cost/img/sd_fry.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"+500","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,500원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −2,500원","priceIncl":2000,"deliveryPrice":2500,"deliveryLinked":false},{"id":"sd_stick","name":"포테이토치즈스틱 (1ea / 2ea 5,500)","cat":"사이드","img":"../../cost/img/sd_stick.jpg","priceEx":2273,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민 1ea 3,000원 (+500) · 2ea 5,500원","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,500원 — 이지포스·네이버 실측 일치 / 배달 3,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −2,500원","priceIncl":2500,"deliveryPrice":3000,"deliveryLinked":false},{"id":"sd_rice","name":"공기밥","cat":"사이드","img":"../../cost/img/sd_rice.jpg","priceEx":909,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"배민·쿠팡 동일 (+500)","custom":false,"photoRemoved":false,"curPriceNote":"홀 1,000원 — 이지포스·네이버 실측 일치 / 배달 1,500원 — 배민 실측 · 쿠팡 실측 일치 · 요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −2,500원","priceIncl":1000,"deliveryPrice":1500,"deliveryLinked":false},{"id":"dr_coke","name":"코카콜라 335/355ml","cat":"음료·주류","img":"../../cost/img/dr_coke.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"네이버 335ml / 배민 355ml","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_zero","name":"코카콜라제로 335ml","cat":"음료·주류","img":"../../cost/img/dr_zero.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_cider","name":"칠성사이다 335/355ml","cat":"음료·주류","img":"../../cost/img/dr_cider.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"네이버 335ml / 배민 355ml","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_pb","name":"뽀로로음료 보리차","cat":"음료·주류","img":"../../cost/img/dr_pb.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_pm","name":"뽀로로음료 밀크","cat":"음료·주류","img":"../../cost/img/dr_pm.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_ps","name":"뽀로로음료 샤인머스켓","cat":"음료·주류","img":"../../cost/img/dr_ps.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_pst","name":"뽀로로음료 딸기","cat":"음료·주류","img":"../../cost/img/dr_pst.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"dr_pp","name":"뽀로로음료 복숭아","cat":"음료·주류","img":"../../cost/img/dr_pp.jpg","priceEx":1818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"","custom":false,"photoRemoved":false,"curPriceNote":"홀 2,000원 — 이지포스·네이버 실측 일치 / 배달 2,000원 — 배민 실측 · 쿠팡·요기요·땡겨요 동일가(배민 기준) · 홀+3,000 대비 −3,000원","priceIncl":2000,"deliveryPrice":2000,"deliveryLinked":false},{"id":"ep_rosu_set","name":"로스카츠정식 (포장불가)","cat":"세트","img":null,"priceEx":9818,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 행사 메뉴 (12월 75개)","custom":false,"photoRemoved":false,"curPriceNote":"홀 10,800원 — 이지포스 실측 (네이버 미등록) / 배달가 미확인 (홀 전용 행사 메뉴 · 포장불가)","priceIncl":10800,"deliveryPrice":null,"deliveryLinked":false},{"id":"ep_don_set","name":"돈카츠돈부리정식 (포장불가)","cat":"세트","img":null,"priceEx":8364,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 행사 메뉴 (12월 43개)","custom":false,"photoRemoved":false,"curPriceNote":"홀 9,200원 — 이지포스 실측 (네이버 미등록) / 배달가 미확인 (홀 전용 행사 메뉴 · 포장불가)","priceIncl":9200,"deliveryPrice":null,"deliveryLinked":false},{"id":"ep_udon_set","name":"사누끼우동정식 (포장불가)","cat":"세트","img":null,"priceEx":7727,"setPriceEx":null,"costSheet":null,"recipe":null,"setRecipe":null,"comp":"","prep":"","memo":"홀 전용 행사 메뉴 (12월 12개)","custom":false,"photoRemoved":false,"curPriceNote":"홀 8,500원 — 이지포스 실측 (네이버 미등록) / 배달가 미확인 (홀 전용 행사 메뉴 · 포장불가)","priceIncl":8500,"deliveryPrice":null,"deliveryLinked":false}]};
 /* ==== RC_CORE_START ==== */
 var RC_CORE = (function () {
   'use strict';
@@ -565,24 +587,66 @@ var RC_CORE = (function () {
     return { rows: rows, cost: cost, known: known, missing: missing, missingNames: missingNames, has: rows.length > 0, complete: rows.length > 0 && missing === 0 };
   }
 
+  // 홀가(VAT 포함) — priceIncl 이 정본, 없으면 priceEx 에서 환산
+  function hallInclOf(menu) {
+    if (!menu) return null;
+    var p = num(menu.priceIncl);
+    if (p !== null) return p;
+    return vatIncl(menu.priceEx);
+  }
+  // 배달가(VAT 포함) — 홀가+3,000 자동 연동이면 홀가에서 계산, 아니면 저장된 수동·실측값
+  function deliveryInclOf(menu) {
+    if (!menu) return null;
+    var hall = hallInclOf(menu);
+    if (menu.deliveryLinked && hall !== null) return hall + 3000;
+    return num(menu.deliveryPrice);
+  }
+  // 배달 간이 수수료 프리셋 (2026-12-31 배민 정산서 19건 · 2026-12-29 쿠팡 3건 실측 공식)
+  //  = 중개 7.8% + 결제 3%(배민 선불 / 쿠팡 PG) + 플랫폼 배달비 3,300원 + 부가세 10%
+  //  할인·광고·쿠폰·배달팁할인·포장비는 빼고 계산
+  var DELIVERY_FEE_PRESETS = {
+    baemin: { key: 'baemin', label: '배민 알뜰', note: '선불 3% 기준', brokerPct: 7.8, pgPct: 3.0, delivery: 3300, vatPct: 10, vatRound: 'floor' },
+    coupang: { key: 'coupang', label: '쿠팡이츠', note: 'PG 3% 기준', brokerPct: 7.8, pgPct: 3.0, delivery: 3300, vatPct: 10, vatRound: 'round' }
+  };
+  function deliveryFee(priceIncl, key) {
+    var p = num(priceIncl);
+    var r = DELIVERY_FEE_PRESETS[key];
+    if (p === null || p <= 0 || !r) return null;
+    var broker = Math.round(p * r.brokerPct / 100);
+    var pg = Math.round(p * r.pgPct / 100);
+    var dlv = r.delivery;
+    var sub = broker + pg + dlv;
+    var vat = (r.vatRound === 'floor') ? Math.floor(sub * r.vatPct / 100) : Math.round(sub * r.vatPct / 100);
+    var fee = sub + vat;
+    return { key: key, label: r.label, note: r.note, gross: p, broker: broker, pg: pg, delivery: dlv, vat: vat, fee: fee, payout: p - fee };
+  }
+  function deliveryNet(priceIncl, cost, key) {
+    var f = deliveryFee(priceIncl, key);
+    if (!f) return null;
+    var c = num(cost);
+    return { fee: f.fee, payout: f.payout, net: (c !== null ? f.payout - c : null), parts: f };
+  }
+
   // mode: 'unit' 단품 | 'set' 정식(단품 재료 + 정식 추가 재료)
   function evaluateMenu(state, rmap, menu, mode) {
     mode = (mode === 'set') ? 'set' : 'unit';
     var rUnit = (menu.recipe && menu.recipe.length) ? evalRecipe(state, rmap, menu.recipe) : null;
     var rSet = (menu.setRecipe && menu.setRecipe.length) ? evalRecipe(state, rmap, menu.setRecipe) : null;
-    var hasRecipe, cost = 0, missing = 0, missingNames = [], priceEx, baseCost = null, basePct = null;
+    var hasRecipe, cost = 0, missing = 0, missingNames = [], priceEx, baseCost = null, basePct = null, basePctSheet = null;
     if (mode === 'unit') {
       hasRecipe = !!rUnit;
       if (hasRecipe) { cost = rUnit.cost; missing = rUnit.missing; missingNames = rUnit.missingNames.slice(); }
       priceEx = num(menu.priceEx);
-      if (menu.costSheet) { baseCost = num(menu.costSheet.cost); basePct = num(menu.costSheet.costPct); }
+      if (menu.costSheet) { baseCost = num(menu.costSheet.cost); basePct = num(menu.costSheet.costPct); basePctSheet = basePct; }
     } else {
       hasRecipe = !!rUnit || !!rSet;
       if (rUnit) { cost += rUnit.cost; missing += rUnit.missing; missingNames = missingNames.concat(rUnit.missingNames); }
       if (rSet) { cost += rSet.cost; missing += rSet.missing; missingNames = missingNames.concat(rSet.missingNames); }
       priceEx = num(menu.setPriceEx);
-      if (menu.costSheet) { baseCost = num(menu.costSheet.setCost); basePct = num(menu.costSheet.setCostPct); }
+      if (menu.costSheet) { baseCost = num(menu.costSheet.setCost); basePct = num(menu.costSheet.setCostPct); basePctSheet = basePct; }
     }
+    // 판매가가 갱신됐으므로 원가표 원가도 '지금 판매가' 기준으로 원가율을 다시 계산한다 (원가표 원래 원가율은 basePctSheet 로 보존)
+    if (baseCost !== null && priceEx !== null && priceEx > 0) basePct = baseCost / priceEx * 100;
     var partial = hasRecipe && missing > 0;
     var complete = hasRecipe && missing === 0;
     var rate = hasRecipe ? ((priceEx !== null && priceEx > 0) ? cost / priceEx * 100 : null) : null;
@@ -594,13 +658,22 @@ var RC_CORE = (function () {
       effRate = basePct;
       signal = signalOf(basePct, state.targetPct);
     }
+    // 같은 원가를 홀가·배달가 각각에 대입한 원가율 (배달가·배달 수수료 제외 남는 돈 계산에 씀)
+    var costKnown = hasRecipe ? (partial ? cost : (complete ? cost : null)) : baseCost;
+    var hallIncl = (mode === 'unit') ? hallInclOf(menu) : null;
+    var delivIncl = (mode === 'unit') ? deliveryInclOf(menu) : null;
+    var delivEx = delivIncl !== null ? vatExcl(delivIncl) : null;
+    var rateHall = (costKnown !== null && priceEx !== null && priceEx > 0) ? costKnown / priceEx * 100 : null;
+    var rateDelivery = (mode === 'unit' && costKnown !== null && delivEx !== null && delivEx > 0) ? costKnown / delivEx * 100 : null;
     return {
       mode: mode, hasRecipe: hasRecipe, partial: partial, complete: complete,
       cost: hasRecipe ? cost : null, known: hasRecipe ? cost : null,
       missing: missing, missingNames: missingNames,
-      priceEx: priceEx, rate: rate, baseCost: baseCost, basePct: basePct,
+      priceEx: priceEx, rate: rate, baseCost: baseCost, basePct: basePct, basePctSheet: basePctSheet,
       effRate: effRate, eligible: hasRecipe ? (complete && rate !== null) : (basePct !== null),
-      signal: signal, rUnit: rUnit, rSet: rSet
+      signal: signal, rUnit: rUnit, rSet: rSet,
+      costKnown: costKnown, rateHall: rateHall, rateDelivery: rateDelivery,
+      hallIncl: hallIncl, deliveryIncl: delivIncl, deliveryEx: delivEx
     };
   }
 
@@ -612,26 +685,31 @@ var RC_CORE = (function () {
   }
 
   function summarize(state, rmap) {
-    var rates = [], excludedPartial = 0, excludedNoData = 0, over = 0, recipeEntered = 0, recipeComplete = 0;
+    var rates = [], delRates = [], excludedPartial = 0, excludedNoData = 0, over = 0, recipeEntered = 0, recipeComplete = 0;
     state.menuOrder.forEach(function (id) {
       var m = state.menus[id];
       var e = evaluateMenu(state, rmap, m, 'unit');
       if (e.hasRecipe) recipeEntered++;
       if (e.hasRecipe && e.complete && e.rate !== null) recipeComplete++;
+      var hallRate = null, delRate = null;
       if (e.hasRecipe) {
-        if (e.complete && e.rate !== null) {
-          rates.push(e.rate);
-          if (signalOf(e.rate, state.targetPct) === 'bad') over++;
-        } else excludedPartial++;
+        if (e.complete && e.rate !== null) { hallRate = e.rate; delRate = e.rateDelivery; }
+        else excludedPartial++;
       } else if (e.basePct !== null) {
-        rates.push(e.basePct);
-        if (signalOf(e.basePct, state.targetPct) === 'bad') over++;
+        hallRate = e.basePct; delRate = e.rateDelivery;
       } else excludedNoData++;
+      if (hallRate !== null) {
+        rates.push(hallRate);
+        if (signalOf(hallRate, state.targetPct) === 'bad') over++;
+      }
+      if (delRate !== null) delRates.push(delRate);
     });
     var avg = rates.length ? rates.reduce(function (a, b) { return a + b; }, 0) / rates.length : null;
+    var avgDelivery = delRates.length ? delRates.reduce(function (a, b) { return a + b; }, 0) / delRates.length : null;
     return {
       total: state.menuOrder.length, recipeEntered: recipeEntered, recipeComplete: recipeComplete,
-      avg: avg, avgCount: rates.length, excludedPartial: excludedPartial, excludedNoData: excludedNoData,
+      avg: avg, avgCount: rates.length, avgDelivery: avgDelivery, avgDeliveryCount: delRates.length,
+      excludedPartial: excludedPartial, excludedNoData: excludedNoData,
       excluded: excludedPartial + excludedNoData, over: over
     };
   }
@@ -706,6 +784,7 @@ var RC_CORE = (function () {
     netPackPrice: netPackPrice, packQtyBase: packQtyBase, convertQty: convertQty,
     resolveIngs: resolveIngs, lineStatus: lineStatus, evalRecipe: evalRecipe, evaluateMenu: evaluateMenu,
     summarize: summarize, backupDue: backupDue, buildBackup: buildBackup, calcSource: calcSource,
+    hallInclOf: hallInclOf, deliveryInclOf: deliveryInclOf, deliveryFee: deliveryFee, deliveryNet: deliveryNet, DELIVERY_FEE_PRESETS: DELIVERY_FEE_PRESETS,
     ingDataValid: ingDataValid, vatIncl: vatIncl, vatExcl: vatExcl, fmtMoney: fmtMoney, fmtUnit: fmtUnit, fmtFixed: fmtFixed
   };
 })();
@@ -770,7 +849,8 @@ var RC_CORE = (function () {
   }
   function blankMenu() {
     return {
-      id: '', name: '', cat: '', img: null, priceEx: null, setPriceEx: null, costSheet: null,
+      id: '', name: '', cat: '', img: null, priceEx: null, priceIncl: null, setPriceEx: null, costSheet: null,
+      deliveryPrice: null, deliveryLinked: false,
       recipe: null, setRecipe: null, comp: '', prep: '', memo: '', custom: false, photoRemoved: false,
       curPriceNote: '', photoData: null
     };
@@ -779,6 +859,11 @@ var RC_CORE = (function () {
     var m = Object.assign(blankMenu(), base || {}, o || {});
     if (m.recipe !== null && !Array.isArray(m.recipe)) m.recipe = null;
     if (m.setRecipe !== null && !Array.isArray(m.setRecipe)) m.setRecipe = null;
+    // 예전 저장분(priceIncl 없이 priceEx만 저장)은 VAT 포함 홀가를 환산해 채운다
+    if (o && Object.prototype.hasOwnProperty.call(o, 'priceEx') && !Object.prototype.hasOwnProperty.call(o, 'priceIncl')) {
+      m.priceIncl = (m.priceEx !== null && m.priceEx !== undefined) ? CORE.vatIncl(m.priceEx) : null;
+    }
+    m.deliveryLinked = !!m.deliveryLinked;
     return m;
   }
   function parseJson(s) { try { return JSON.parse(s); } catch (e) { return null; } }
@@ -959,9 +1044,10 @@ var RC_CORE = (function () {
     h += '<div class="stats">';
     h += '<div class="stat"><div class="k">전체 메뉴</div><div class="v">' + s.total + '<span class="unit">개</span></div><div class="c">' + DATA.categories.length + '개 카테고리</div></div>';
     h += '<div class="stat"><div class="k">레시피 입력</div><div class="v">' + s.recipeEntered + '<span class="unit">개</span></div><div class="c">단가까지 완성 ' + s.recipeComplete + '개</div></div>';
-    h += '<div class="stat"><div class="k">평균 원가율</div><div class="v">' + (s.avg !== null ? pc2(s.avg).replace('%', '') + '<span class="unit">%</span>' : '—') + '</div><div class="c">' + s.avgCount + '개 메뉴 기준 · 제외 ' + s.excluded + '개' + (s.excluded ? ' (미입력 ' + s.excludedPartial + '·자료없음 ' + s.excludedNoData + ')' : '') + '</div></div>';
-    h += '<div class="stat"><div class="k">목표 초과</div><div class="v">' + s.over + '<span class="unit">개</span></div><div class="c">목표 ' + state.targetPct + '% 초과</div></div>';
+    h += '<div class="stat"><div class="k">평균 원가율 · 홀</div><div class="v">' + (s.avg !== null ? pc2(s.avg).replace('%', '') + '<span class="unit">%</span>' : '—') + '</div><div class="c">' + s.avgCount + '개 기준 · 제외 ' + s.excluded + '개' + (s.excluded ? ' (미입력 ' + s.excludedPartial + '·원가없음 ' + s.excludedNoData + ')' : '') + (s.avgDelivery !== null ? '<br>배달 평균 ' + pc2(s.avgDelivery) + ' · ' + s.avgDeliveryCount + '개' : '') + '</div></div>';
+    h += '<div class="stat"><div class="k">목표 초과 · 홀</div><div class="v">' + s.over + '<span class="unit">개</span></div><div class="c">목표 ' + state.targetPct + '% 초과</div></div>';
     h += '</div>';
+    h += '<p class="src-note">홀가 = 이지포스·네이버 실측(2026-12) · 배달가 = 배민 실측(2026-12-29~31 주문 단가 대조) · 원칙: 배달가 = 홀가 + 3,000원(다르면 실측 우선) · 원가는 23.09 원가표(레시피 입력 시 대체) · 배달 원가에 포장비 별도</p>';
 
     h += '<div class="toolbar"><div class="search-box"><svg class="glyph"><use href="#glyph-search"></use></svg><input class="input" id="searchInput" type="text" placeholder="메뉴 이름 검색" value="' + esc(ui.list.q) + '" autocomplete="off" aria-label="메뉴 검색"></div><button type="button" class="btn primary" data-act="add-menu"><svg class="glyph sm"><use href="#glyph-plus"></use></svg>새 메뉴 추가</button></div>';
 
@@ -1015,30 +1101,54 @@ var RC_CORE = (function () {
   function menuRowHTML(m, rmap) {
     var e = CORE.evaluateMenu(state, rmap, m, 'unit');
     var photo = photoOf(m);
+    var hallIncl = CORE.hallInclOf(m);
+    var delivIncl = CORE.deliveryInclOf(m);
     var h = '<button type="button" class="menu-row" data-act="open-menu" data-id="' + esc(m.id) + '">';
     if (photo) h += '<img class="thumb" src="' + esc(photo) + '" alt="" loading="lazy">';
     h += '<div class="m-main">';
     h += '<div class="m-name">' + esc(m.name) + '<span class="m-cat">' + esc(m.cat) + '</span>' + (e.hasRecipe ? '<span class="tag rec">레시피</span>' : '') + '</div>';
-    if (m.priceEx !== null && m.priceEx > 0) h += '<div class="m-price">VAT포함 ' + won(CORE.vatIncl(m.priceEx)) + '원 · 별도 ' + won(m.priceEx) + '원</div>';
-    else h += '<div class="m-price">판매가 미입력</div>';
+    if (hallIncl !== null && hallIncl > 0) h += '<div class="m-price"><span class="p-tag hall">홀</span>' + won(hallIncl) + '원<span class="quiet m-vat"> VAT별도 ' + won(m.priceEx) + '원</span></div>';
+    else h += '<div class="m-price"><span class="p-tag hall">홀</span><span class="miss-t">미확인</span><span class="quiet m-vat"> 배달 전용 메뉴</span></div>';
+    if (delivIncl !== null && delivIncl > 0) {
+      var dtag;
+      if (hallIncl !== null) {
+        var dv = delivIncl - (hallIncl + 3000);
+        dtag = dv === 0 ? '<span class="tag rec">홀+3,000</span>' : '<span class="tag miss">홀+3,000 대비 ' + (dv > 0 ? '+' : '−') + won(Math.abs(dv)) + '</span>';
+      } else dtag = '<span class="tag">배달 실측</span>';
+      h += '<div class="m-price"><span class="p-tag deliv">배달</span>' + won(delivIncl) + '원 ' + dtag + '</div>';
+    } else {
+      h += '<div class="m-price"><span class="p-tag deliv">배달</span><span class="miss-t">미확인</span><span class="quiet m-vat"> ' + (m.id === 'ud_sanu' ? '단품 미판매' : '홀 전용') + '</span></div>';
+    }
     if (e.hasRecipe) {
       h += '<div class="m-cost">' + (e.cost !== null && e.cost > 0 ? '원가 ' + n1(e.cost) + '원' : '원가 —');
       if (e.missing > 0) h += '<span class="tag miss">미입력 ' + e.missing + '개</span>';
       else h += '<span class="tag rec">단가 완성</span>';
       h += '</div>';
     } else if (e.baseCost !== null) {
-      h += '<div class="m-cost">원가 ' + n1(e.baseCost) + '원 <span class="tag">원가표 기준</span></div>';
+      h += '<div class="m-cost">원가 ' + n1(e.baseCost) + '원 <span class="tag">23.09 원가표</span></div>';
     } else {
       h += '<div class="m-cost"><span class="quiet">원가 미입력 · 레시피 대기</span></div>';
+    }
+    if (e.costKnown !== null && delivIncl !== null && (!e.hasRecipe || e.complete)) {
+      var dn = CORE.deliveryNet(delivIncl, e.costKnown, 'baemin');
+      if (dn && dn.net !== null) h += '<div class="m-net">배달 수수료 제외 남는 돈 <b>' + won(dn.net) + '원</b> <span class="quiet">배민 기준 · 포장비 별도</span></div>';
     }
     h += '</div>';
     h += '<div class="m-rate">';
     if (e.eligible && e.effRate !== null) {
-      h += '<span class="dot ' + CORE.signalOf(e.effRate, state.targetPct) + '"></span><b>' + pc1(e.effRate) + '</b><span class="basis">' + (e.hasRecipe ? '실계산' : '원가표') + '</span>';
+      h += '<div class="r-line"><span class="dot ' + CORE.signalOf(e.effRate, state.targetPct) + '"></span><b>' + pc1(e.effRate) + '</b><span class="basis">' + (e.hasRecipe ? '홀' : '홀·원가표') + '</span></div>';
     } else if (e.hasRecipe && e.partial && e.rate !== null) {
-      h += '<span class="dot partial"></span><b>' + pc1(e.rate) + '</b><span class="basis">입력분만</span>';
+      h += '<div class="r-line"><span class="dot partial"></span><b>' + pc1(e.rate) + '</b><span class="basis">홀 입력분</span></div>';
     } else {
-      h += '<span class="dot"></span><b>—</b><span class="basis">' + (e.hasRecipe ? '미입력' : '대기') + '</span>';
+      h += '<div class="r-line"><span class="dot"></span><b>—</b><span class="basis">홀 · ' + (e.hasRecipe ? '미입력' : '원가없음') + '</span></div>';
+    }
+    if (delivIncl !== null) {
+      if (e.rateDelivery !== null) {
+        var sigD = (e.hasRecipe && e.partial) ? 'partial' : CORE.signalOf(e.rateDelivery, state.targetPct);
+        h += '<div class="r-line sub"><span class="dot ' + sigD + '"></span><b>' + pc1(e.rateDelivery) + '</b><span class="basis">배달' + (e.hasRecipe && e.partial ? ' 입력분' : '') + '</span></div>';
+      } else {
+        h += '<div class="r-line sub"><span class="dot"></span><b>—</b><span class="basis">배달 · 원가없음</span></div>';
+      }
     }
     h += '</div></button>';
     return h;
@@ -1295,12 +1405,14 @@ var RC_CORE = (function () {
     h += '<button type="button" class="' + (ui.cmp.mode === 'set' ? 'active' : '') + '" data-act="cmp-mode" data-mode="set">정식 기준</button>';
     h += '</div>';
     h += '<div class="chips" aria-label="정렬">';
-    [['rateDesc', '원가율 높은순'], ['rateAsc', '원가율 낮은순'], ['marginDesc', '마진액 큰순'], ['deltaDesc', '기존 대비 상승순']].forEach(function (s) {
+    [['rateDesc', '홀 원가율 높은순'], ['rateAsc', '홀 원가율 낮은순'], ['delivRateDesc', '배달 원가율 높은순'], ['netDesc', '배달 남는 돈 큰순']].forEach(function (s) {
       h += '<button type="button" class="chip' + (ui.cmp.sort === s[0] ? ' active' : '') + '" data-act="set-sort" data-val="' + s[0] + '">' + s[1] + '</button>';
     });
     h += '</div></div>';
+    h += '<p class="hint" style="margin:0 2px 6px">원가율 = 원가 ÷ VAT 별도 판매가 · 배달 남는 돈 = 배달가 − 배민 간이 수수료(중개 7.8% + 결제 3% + 배달 3,300원 + 부가세 10%) − 원가 · 포장비·할인·광고 제외 · 23.09표 원가율은 2023년 가격 기준 참고치' + (ui.cmp.mode === 'set' ? ' · 정식 기준에서는 배달 계산을 숨겨요(배달은 단품 기준)' : '') + '</p>';
     h += '<div class="tablewrap" id="cmpTableWrap">' + cmpTableHTML(rmap) + '</div>';
 
+    if (DATA.meta && DATA.meta.deletedCount) h += '<p class="hint" style="margin:0 2px 8px">미리보기 정리: 이미지 없는 메뉴 중 세트·사누끼우동만 남기고 ' + DATA.meta.deletedCount + '개 삭제(' + esc((DATA.meta.deletedNames || []).join(', ')) + ') · 본판 /cost/는 변경 없음</p>';
     var lastTxt = state.lastBackupAt ? fmtDateTime(state.lastBackupAt) : '기록 없음';
     var photoCount = Object.keys(state.photos).length;
     var due = CORE.backupDue(state.lastBackupAt, Date.now());
@@ -1322,15 +1434,20 @@ var RC_CORE = (function () {
     state.menuOrder.forEach(function (id) {
       var m = state.menus[id];
       var e = CORE.evaluateMenu(state, rmap, m, mode);
-      var hasBase = (e.baseCost !== null && e.basePct !== null);
+      var hasBase = (e.baseCost !== null);
       if (!e.hasRecipe && !hasBase) return;
-      var recipeRate = (e.hasRecipe && e.complete && e.rate !== null) ? e.rate : null;
-      var rate = e.hasRecipe ? recipeRate : e.basePct;
-      var margin = null;
-      if (e.hasRecipe && e.complete && e.priceEx) margin = e.priceEx - e.cost;
-      else if (!e.hasRecipe && hasBase && e.priceEx) margin = e.priceEx - e.baseCost;
-      var delta = (recipeRate !== null && e.basePct !== null) ? (recipeRate - e.basePct) : null;
-      out.push({ m: m, e: e, rate: rate, recipeRate: recipeRate, margin: margin, delta: delta });
+      var rate = null;
+      if (e.hasRecipe) { if (e.complete && e.rate !== null) rate = e.rate; }
+      else if (e.basePct !== null) rate = e.basePct;
+      var cost = e.costKnown;
+      var delivIncl = (mode === 'unit') ? CORE.deliveryInclOf(m) : null;
+      var delivRate = (mode === 'unit' && e.rateDelivery !== null && (!e.hasRecipe || e.complete)) ? e.rateDelivery : null;
+      var net = null;
+      if (mode === 'unit' && delivIncl !== null && cost !== null && (!e.hasRecipe || e.complete)) {
+        var dn = CORE.deliveryNet(delivIncl, cost, 'baemin');
+        if (dn) net = dn.net;
+      }
+      out.push({ m: m, e: e, rate: rate, cost: cost, delivIncl: delivIncl, delivRate: delivRate, net: net, sheetPct: e.basePctSheet });
     });
     var sort = ui.cmp.sort;
     function byVal(a, b, dir) {
@@ -1342,8 +1459,8 @@ var RC_CORE = (function () {
     out.sort(function (a, b) {
       if (sort === 'rateDesc') return byVal(a.rate, b.rate, -1);
       if (sort === 'rateAsc') return byVal(a.rate, b.rate, 1);
-      if (sort === 'marginDesc') return byVal(a.margin, b.margin, -1);
-      if (sort === 'deltaDesc') return byVal(a.delta, b.delta, -1);
+      if (sort === 'delivRateDesc') return byVal(a.delivRate, b.delivRate, -1);
+      if (sort === 'netDesc') return byVal(a.net, b.net, -1);
       return 0;
     });
     return out;
@@ -1351,29 +1468,27 @@ var RC_CORE = (function () {
 
   function cmpTableHTML(rmap) {
     var rows = cmpData(rmap);
-    var h = '<table class="cmp"><thead><tr><th>메뉴명</th><th>판매가<br>VAT별도</th><th>기존 원가</th><th>기존<br>원가율</th><th>실계산 원가</th><th>실계산<br>원가율</th><th>차이</th><th>마진액</th></tr></thead><tbody>';
+    var mode = ui.cmp.mode;
+    var h = '<table class="cmp"><thead><tr><th>메뉴명</th><th>' + (mode === 'set' ? '정식가<br>VAT포함' : '홀가<br>VAT포함') + '</th><th>배달가<br>VAT포함</th><th>원가</th><th>' + (mode === 'set' ? '정식<br>원가율' : '홀<br>원가율') + '</th><th>배달<br>원가율</th><th>배달 남는 돈<br>(배민)</th><th>23.09표<br>원가율</th></tr></thead><tbody>';
     rows.forEach(function (r) {
       var e = r.e, m = r.m;
+      var pIncl = (mode === 'set') ? ((m.setPriceEx !== null && m.setPriceEx !== undefined) ? CORE.vatIncl(m.setPriceEx) : null) : CORE.hallInclOf(m);
       h += '<tr data-act="open-menu" data-id="' + esc(m.id) + '">';
       h += '<td>' + esc(m.name);
       if (e.hasRecipe && e.partial) h += '<small><span class="tag miss">미입력 ' + e.missing + '개</span></small>';
       else if (e.hasRecipe && e.complete) h += '<small>레시피 실계산</small>';
-      else h += '<small>원가표 기준 · 레시피 대기</small>';
+      else h += '<small>23.09 원가표 · 레시피 대기</small>';
       h += '</td>';
-      h += '<td>' + (e.priceEx ? won(e.priceEx) : '—') + '</td>';
-      h += '<td>' + (e.baseCost !== null ? n1(e.baseCost) : '—') + '</td>';
-      h += '<td>' + (e.basePct !== null ? pc1(e.basePct) : '—') + '</td>';
-      if (e.hasRecipe) {
-        h += '<td>' + (e.cost !== null && e.cost > 0 ? n1(e.cost) : '—') + '</td>';
-        if (e.partial) h += '<td><span class="dot partial"></span>' + (e.rate !== null ? pc1(e.rate) : '—') + ' <span class="quiet">입력분</span></td>';
-        else if (e.rate !== null) h += '<td><span class="dot ' + CORE.signalOf(e.rate, state.targetPct) + '"></span>' + pc1(e.rate) + '</td>';
-        else h += '<td>—</td>';
-      } else {
-        h += '<td>—</td><td>—</td>';
-      }
-      if (r.delta !== null) h += '<td>' + (r.delta >= 0 ? '+' : '−') + Math.abs(r.delta).toFixed(1) + '%p</td>';
+      h += '<td>' + (pIncl !== null && pIncl > 0 ? won(pIncl) + '원' : '—') + (mode === 'unit' && m.priceEx !== null ? '<small class="quiet">별도 ' + won(m.priceEx) + '</small>' : '') + '</td>';
+      h += '<td>' + (r.delivIncl !== null && r.delivIncl > 0 ? won(r.delivIncl) + '원' : '—') + '</td>';
+      h += '<td>' + (r.cost !== null ? n1(r.cost) + '원' : '—') + (e.hasRecipe && e.complete ? '<small class="quiet">레시피</small>' : '') + '</td>';
+      if (e.hasRecipe && e.partial) h += '<td><span class="dot partial"></span>' + (e.rate !== null ? pc1(e.rate) : '—') + ' <span class="quiet">입력분</span></td>';
+      else if (r.rate !== null) h += '<td><span class="dot ' + CORE.signalOf(r.rate, state.targetPct) + '"></span>' + pc1(r.rate) + '</td>';
       else h += '<td>—</td>';
-      h += '<td>' + (r.margin !== null ? n1(r.margin) : '—') + '</td>';
+      if (r.delivRate !== null) h += '<td><span class="dot ' + CORE.signalOf(r.delivRate, state.targetPct) + '"></span>' + pc1(r.delivRate) + '</td>';
+      else h += '<td>—</td>';
+      h += '<td>' + (r.net !== null ? n1(r.net) + '원' : '—') + '</td>';
+      h += '<td>' + (r.sheetPct !== null ? pc1(r.sheetPct) : '—') + '</td>';
       h += '</tr>';
     });
     h += '</tbody></table>';
@@ -1497,12 +1612,14 @@ var RC_CORE = (function () {
 
   /* ================= detail view ================= */
   function blankDraft() {
-    return { name: '', cat: DATA.categories[0], img: null, priceEx: null, setPriceEx: null, comp: '', prep: '', memo: '', recipe: null, setRecipe: null, photoAction: 'none', photoData: null };
+    return { name: '', cat: DATA.categories[0], img: null, priceEx: null, priceIncl: null, deliveryPrice: null, deliveryLinked: false, setPriceEx: null, comp: '', prep: '', memo: '', recipe: null, setRecipe: null, photoAction: 'none', photoData: null };
   }
   function draftFromMenu(m) {
     return {
       name: m.name || '', cat: m.cat || DATA.categories[0], img: m.img || null,
-      priceEx: m.priceEx === undefined ? null : m.priceEx, setPriceEx: m.setPriceEx === undefined ? null : m.setPriceEx,
+      priceEx: m.priceEx === undefined ? null : m.priceEx, priceIncl: m.priceIncl === undefined ? null : m.priceIncl,
+      deliveryPrice: m.deliveryPrice === undefined ? null : m.deliveryPrice, deliveryLinked: !!m.deliveryLinked,
+      setPriceEx: m.setPriceEx === undefined ? null : m.setPriceEx,
       comp: m.comp || '', prep: m.prep || '', memo: m.memo || '',
       recipe: m.recipe ? clone(m.recipe) : null, setRecipe: m.setRecipe ? clone(m.setRecipe) : null,
       photoAction: 'none', photoData: null
@@ -1534,7 +1651,7 @@ var RC_CORE = (function () {
     var d = D.draft;
     var rUnit = (d.recipe && d.recipe.length) ? CORE.evalRecipe(state, rmap, d.recipe) : null;
     var rSet = (d.setRecipe && d.setRecipe.length) ? CORE.evalRecipe(state, rmap, d.setRecipe) : null;
-    var mObj = { recipe: d.recipe, setRecipe: d.setRecipe, priceEx: d.priceEx, setPriceEx: d.setPriceEx, costSheet: D.costSheet };
+    var mObj = { recipe: d.recipe, setRecipe: d.setRecipe, priceEx: d.priceEx, priceIncl: d.priceIncl, setPriceEx: d.setPriceEx, deliveryPrice: d.deliveryPrice, deliveryLinked: d.deliveryLinked, costSheet: D.costSheet };
     var e = CORE.evaluateMenu(state, rmap, mObj, D.mode);
     return { unit: rUnit, set: rSet, e: e };
   }
@@ -1593,11 +1710,22 @@ var RC_CORE = (function () {
     h += '<div class="field"><label>조리시간</label><input class="input" type="text" data-d="prep" placeholder="예: 4분" value="' + esc(d.prep) + '" autocomplete="off"></div></div>';
     h += '</section>';
 
-    // 판매가
-    h += '<section class="card formcard"><h3 class="card-h">판매가 <span class="note">VAT 포함 ↔ 별도 자동 환산</span></h3>';
-    h += '<div class="fgrid"><div class="field"><label>단품 판매가 · VAT 포함</label><input class="input" type="text" inputmode="numeric" data-price="incl" value="' + (d.priceEx !== null ? esc(String(CORE.vatIncl(d.priceEx))) : '') + '" placeholder="0" autocomplete="off"></div>';
-    h += '<div class="field"><label>단품 판매가 · VAT 별도</label><input class="input" type="text" inputmode="numeric" data-price="excl" value="' + (d.priceEx !== null ? esc(String(d.priceEx)) : '') + '" placeholder="0" autocomplete="off"></div></div>';
-    if (D.curPriceNote) h += '<p class="hint">' + esc(D.curPriceNote) + ' (원가율 계산은 위 판매가 · VAT 별도 기준)</p>';
+    // 판매가 · 홀 / 배달
+    var hallInclD = CORE.hallInclOf(d);
+    var delivInclD = CORE.deliveryInclOf(d);
+    h += '<section class="card formcard"><h3 class="card-h">판매가 · 홀 / 배달 <span class="note">VAT 포함 ↔ 별도 자동 환산</span></h3>';
+    h += '<div class="price-block"><div class="pb-head"><b>홀 가격</b><span class="note">매장·키오스크</span></div>';
+    h += '<div class="fgrid"><div class="field"><label>홀가 · VAT 포함</label><input class="input" type="text" inputmode="numeric" data-price="incl" value="' + (hallInclD !== null ? esc(String(hallInclD)) : '') + '" placeholder="미확인" autocomplete="off"></div>';
+    h += '<div class="field"><label>홀가 · VAT 별도</label><input class="input" type="text" inputmode="numeric" data-price="excl" value="' + (d.priceEx !== null ? esc(String(d.priceEx)) : '') + '" placeholder="—" autocomplete="off"></div></div></div>';
+    h += '<div class="price-block"><div class="pb-head"><b>배달 가격</b><span class="note">배민·쿠팡·요기요·땡겨요 공통</span></div>';
+    h += '<div class="switch-row" style="margin-top:0;padding-top:0"><div><b>홀가 + 3,000원 자동</b><span class="note"> 홀가를 바꾸면 배달가도 +3,000원으로 따라가요</span></div><button type="button" class="switch' + (d.deliveryLinked ? ' on' : '') + '" data-act="toggle-deliv-link" role="switch" aria-checked="' + (d.deliveryLinked ? 'true' : 'false') + '" aria-label="홀가 + 3,000원 자동 연동"><span></span></button></div>';
+    h += '<div class="fgrid" style="margin-top:8px"><div class="field"><label>배달가 · VAT 포함</label><input class="input" type="text" inputmode="numeric" data-price="delivIncl" value="' + (delivInclD !== null ? esc(String(delivInclD)) : '') + '" placeholder="미확인" autocomplete="off"' + (d.deliveryLinked ? ' readonly' : '') + '></div>';
+    h += '<div class="field"><label>배달가 · VAT 별도</label><input class="input" type="text" inputmode="numeric" data-price="delivExcl" value="' + (delivInclD !== null ? esc(String(CORE.vatExcl(delivInclD))) : '') + '" placeholder="—" autocomplete="off"' + (d.deliveryLinked ? ' readonly' : '') + '></div></div>';
+    if (d.deliveryLinked) h += '<p class="hint">홀가 + 3,000원 자동 연동 중 — 배달가를 따로 고치려면 스위치를 끄고 입력하세요.</p>';
+    else if (delivInclD !== null && hallInclD !== null) h += '<p class="hint">수동 고정된 배달가예요. 스위치를 켜면 홀가 + 3,000원으로 다시 맞춰요.</p>';
+    h += '</div>';
+    if (D.curPriceNote) h += '<p class="hint">가격 근거: ' + esc(D.curPriceNote) + '</p>';
+    h += '<p class="hint">원가율 계산은 VAT 별도 기준 · 배달 원가는 같은 레시피 재료비이며 포장용기 등은 별도(미입력)예요.</p>';
     h += '<div class="switch-row"><div><b>정식 판매가</b><span class="note"> 정식으로 팔 때의 판매가도 계산</span></div><button type="button" class="switch' + (d.setPriceEx !== null ? ' on' : '') + '" data-act="toggle-set-price" role="switch" aria-checked="' + (d.setPriceEx !== null ? 'true' : 'false') + '" aria-label="정식 판매가 사용"><span></span></button></div>';
     if (d.setPriceEx !== null) {
       h += '<div class="fgrid" style="margin-top:8px"><div class="field"><label>정식 판매가 · VAT 포함</label><input class="input" type="text" inputmode="numeric" data-price="setIncl" value="' + esc(String(CORE.vatIncl(d.setPriceEx))) + '" placeholder="0" autocomplete="off"></div>';
@@ -1665,8 +1793,10 @@ var RC_CORE = (function () {
     var d = D.draft, mode = D.mode, target = state.targetPct, e = ev.e;
     var h = '';
     var known = (ev.unit ? ev.unit.known : 0) + ((mode === 'set' && ev.set) ? ev.set.known : 0);
-    var costLabel = mode === 'set' ? '정식 원가 합계' : '입력된 재료 소계';
-    h += '<div class="sline big"><span class="k">' + costLabel + '</span><span class="v">' + (e.hasRecipe ? (known > 0 ? n1(e.cost) + '<span class="unit">원</span>' : '—') : '—') + '</span></div>';
+    var costLabel = mode === 'set' ? '정식 원가 합계(레시피)' : '입력된 재료 소계(레시피)';
+    if (!e.hasRecipe) costLabel = mode === 'set' ? '정식 원가 (23.09 원가표)' : '원가 (23.09 원가표)';
+    var bigVal = e.hasRecipe ? (known > 0 ? n1(e.cost) + '<span class="unit">원</span>' : '—') : (e.baseCost !== null ? n1(e.baseCost) + '<span class="unit">원</span> <span class="note">레시피 입력 시 대체</span>' : '— <span class="note">레시피 대기</span>');
+    h += '<div class="sline big"><span class="k">' + costLabel + '</span><span class="v">' + bigVal + '</span></div>';
     if (e.hasRecipe && e.missing > 0) {
       h += '<div class="missline"><span class="tag miss">미입력 ' + e.missing + '개 재료</span><span class="note">합계는 입력된 재료만 계산한 금액이에요 (0원 아님)</span></div>';
       if (e.missingNames.length) h += '<div class="missbox">' + e.missingNames.map(function (n) { return '<span class="tag">' + esc(n) + '</span>'; }).join('') + '</div>';
@@ -1674,17 +1804,44 @@ var RC_CORE = (function () {
     if (mode === 'set' && e.hasRecipe) {
       h += '<div class="sline"><span class="k">단품 ' + (ev.unit ? n1(ev.unit.cost) + '원' : '0원') + ' + 정식 추가 ' + (ev.set ? n1(ev.set.cost) + '원' : '0원') + '</span><span class="v"></span></div>';
     }
-    h += '<div class="sline"><span class="k">' + (mode === 'set' ? '정식 원가율' : '단품 원가율') + '</span><span class="v">';
-    if (e.hasRecipe && e.partial) {
-      h += '<span class="dot partial"></span>' + (e.rate !== null ? '입력분 ' + pc1(e.rate) : '—') + ' <span class="note">미입력 ' + e.missing + '개 제외 · 전체 원가율 아님</span>';
-    } else if (e.hasRecipe && e.rate !== null) {
-      h += '<span class="dot ' + CORE.signalOf(e.rate, target) + '"></span>' + pc1(e.rate) + ' <span class="note">목표 ' + target + '%</span>';
-    } else if (e.hasRecipe) {
-      h += '— <span class="note">판매가를 입력하면 계산돼요</span>';
+    var costNow = e.costKnown, hasRec = e.hasRecipe;
+    if (mode === 'unit') {
+      h += '<div class="sline"><span class="k">홀 원가율' + (e.priceEx !== null ? ' <span class="note">VAT 별도 ' + won(e.priceEx) + '원 기준</span>' : '') + '</span><span class="v">';
+      if (e.rateHall === null) h += '— <span class="note">' + (hasRec ? '판매가를 입력하면 계산돼요' : (e.baseCost === null ? '원가 미입력 · 레시피 대기' : '판매가를 입력하면 계산돼요')) + '</span>';
+      else if (hasRec && e.partial) h += '<span class="dot partial"></span>' + pc1(e.rateHall) + ' <span class="note">입력분 · 미입력 ' + e.missing + '개 제외</span>';
+      else h += '<span class="dot ' + CORE.signalOf(e.rateHall, target) + '"></span>' + pc1(e.rateHall) + ' <span class="note">목표 ' + target + '%' + (hasRec ? '' : ' · 23.09 원가 기준') + '</span>';
+      h += '</span></div>';
+      var dIncl = e.deliveryIncl;
+      h += '<div class="sline"><span class="k">배달가</span><span class="v">' + (dIncl !== null ? won(dIncl) + '<span class="unit">원</span> ' + (d.deliveryLinked ? '<span class="note">홀+3,000 자동</span>' : '<span class="note">수동 고정</span>') : '— <span class="note">미확인</span>') + '</span></div>';
+      h += '<div class="sline"><span class="k">배달 원가율' + (e.deliveryEx !== null ? ' <span class="note">VAT 별도 ' + won(e.deliveryEx) + '원 기준</span>' : '') + '</span><span class="v">';
+      if (dIncl === null) h += '— <span class="note">배달가 미확인</span>';
+      else if (e.rateDelivery === null) h += '— <span class="note">원가 미입력</span>';
+      else if (hasRec && e.partial) h += '<span class="dot partial"></span>' + pc1(e.rateDelivery) + ' <span class="note">입력분 · 미입력 ' + e.missing + '개 제외</span>';
+      else h += '<span class="dot ' + CORE.signalOf(e.rateDelivery, target) + '"></span>' + pc1(e.rateDelivery) + ' <span class="note">목표 ' + target + '%</span>';
+      h += '</span></div>';
+      if (dIncl !== null && costNow !== null && e.rateDelivery !== null && (!hasRec || e.complete)) {
+        var fb = CORE.deliveryNet(dIncl, costNow, 'baemin');
+        var fc = CORE.deliveryNet(dIncl, costNow, 'coupang');
+        h += '<div class="sline"><span class="k">배달 수수료 제외 남는 돈</span><span class="v">배민 ' + won(fb.net) + '원 · 쿠팡 ' + won(fc.net) + '원</span></div>';
+        h += '<p class="hint">배달 간이 계산 · 포장비 별도 · 할인·광고 제외<br>공식: 중개 7.8% + 결제 3% + 플랫폼 배달비 3,300원 + 부가세 10%<br>배민: 수수료 ' + won(fb.fee) + '원(중개 ' + won(fb.parts.broker) + '·결제 ' + won(fb.parts.pg) + '·배달 ' + won(fb.parts.delivery) + '·부가세 ' + won(fb.parts.vat) + ') → 실수령 ' + won(fb.payout) + '원 − 원가 ' + n1(costNow) + '원<br>쿠팡: 수수료 ' + won(fc.fee) + '원(부가세 ' + won(fc.parts.vat) + ') → 실수령 ' + won(fc.payout) + '원 − 원가 ' + n1(costNow) + '원</p>';
+      } else if (dIncl !== null && (costNow === null || e.rateDelivery === null)) {
+        h += '<div class="sline"><span class="k">배달 수수료 제외 남는 돈</span><span class="v">— <span class="note">원가 미입력</span></span></div>';
+      }
     } else {
-      h += '— <span class="note">레시피를 입력하면 계산돼요</span>';
+      h += '<div class="sline"><span class="k">정식 원가율</span><span class="v">';
+      if (e.hasRecipe && e.partial) {
+        h += '<span class="dot partial"></span>' + (e.rate !== null ? '입력분 ' + pc1(e.rate) : '—') + ' <span class="note">미입력 ' + e.missing + '개 제외 · 전체 원가율 아님</span>';
+      } else if (e.hasRecipe && e.rate !== null) {
+        h += '<span class="dot ' + CORE.signalOf(e.rate, target) + '"></span>' + pc1(e.rate) + ' <span class="note">목표 ' + target + '%</span>';
+      } else if (e.hasRecipe) {
+        h += '— <span class="note">판매가를 입력하면 계산돼요</span>';
+      } else if (e.basePct !== null) {
+        h += '<span class="dot ' + CORE.signalOf(e.basePct, target) + '"></span>' + pc1(e.basePct) + ' <span class="note">목표 ' + target + '% · 23.09 원가표 기준</span>';
+      } else {
+        h += '— <span class="note">레시피를 입력하면 계산돼요</span>';
+      }
+      h += '</span></div>';
     }
-    h += '</span></div>';
 
     var bc, bp, bprice;
     if (D.costSheet) {
@@ -1693,9 +1850,9 @@ var RC_CORE = (function () {
       bprice = mode === 'set' ? D.costSheet.setPriceEx : D.costSheet.priceEx;
     }
     if (bc !== null && bc !== undefined) {
-      h += '<div class="sline"><span class="k">기존 원가표' + (mode === 'set' ? ' 정식' : '') + '</span><span class="v">' + n1(bc) + '원 · ' + pc1(bp) + ' <span class="note">VAT별도 판매가 ' + won(bprice) + '원 기준</span></span></div>';
+      h += '<div class="sline"><span class="k">23.09 원가표' + (mode === 'set' ? ' 정식' : '') + '</span><span class="v">' + n1(bc) + '원 · ' + pc1(bp) + ' <span class="note">당시 VAT별도 판매가 ' + won(bprice) + '원 기준</span></span></div>';
     } else {
-      h += '<div class="sline"><span class="k">기존 원가표' + (mode === 'set' ? ' 정식' : '') + '</span><span class="v note">기준치 없음</span></div>';
+      h += '<div class="sline"><span class="k">23.09 원가표' + (mode === 'set' ? ' 정식' : '') + '</span><span class="v note">기준치 없음 (원가표 미등록 메뉴)</span></div>';
     }
 
     h += '<div class="sline"><span class="k">권장 판매가 <span class="note">(목표 ' + target + '% · VAT포함)</span></span><span class="v">';
@@ -1737,17 +1894,36 @@ var RC_CORE = (function () {
       var prep = document.querySelector('.rc-prep'); if (prep) prep.innerHTML = '<svg class="glyph sm"><use href="#glyph-clock"></use></svg>' + (t.value ? esc(t.value) : '조리시간 —');
     }
   }
+  function syncDetailPriceInputs() {
+    if (!D) return;
+    var d = D.draft;
+    var inc = document.querySelector('[data-price="incl"]'); if (inc) inc.value = d.priceIncl !== null ? String(d.priceIncl) : '';
+    var ex = document.querySelector('[data-price="excl"]'); if (ex) ex.value = d.priceEx !== null ? String(d.priceEx) : '';
+    var di = CORE.deliveryInclOf(d);
+    var a = document.querySelector('[data-price="delivIncl"]'); if (a) a.value = di !== null ? String(di) : '';
+    var b = document.querySelector('[data-price="delivExcl"]'); if (b) b.value = di !== null ? String(CORE.vatExcl(di)) : '';
+  }
   function onDetailPrice(t) {
     if (!D) return;
     var kind = t.dataset.price;
     var v = CORE.num(t.value);
     var d = D.draft;
     if (kind === 'incl') {
-      d.priceEx = v === null ? null : CORE.vatExcl(v);
-      var ex = document.querySelector('[data-price="excl"]'); if (ex) ex.value = d.priceEx !== null ? String(d.priceEx) : '';
+      d.priceIncl = v; d.priceEx = v === null ? null : CORE.vatExcl(v);
+      if (d.deliveryLinked) d.deliveryPrice = v === null ? null : v + 3000;
+      syncDetailPriceInputs();
     } else if (kind === 'excl') {
-      d.priceEx = v;
-      var inc = document.querySelector('[data-price="incl"]'); if (inc) inc.value = d.priceEx !== null ? String(CORE.vatIncl(d.priceEx)) : '';
+      d.priceEx = v; d.priceIncl = v === null ? null : CORE.vatIncl(v);
+      if (d.deliveryLinked) d.deliveryPrice = d.priceIncl === null ? null : d.priceIncl + 3000;
+      syncDetailPriceInputs();
+    } else if (kind === 'delivIncl') {
+      if (d.deliveryLinked) return;
+      d.deliveryPrice = v;
+      syncDetailPriceInputs();
+    } else if (kind === 'delivExcl') {
+      if (d.deliveryLinked) return;
+      d.deliveryPrice = v === null ? null : CORE.vatIncl(v);
+      syncDetailPriceInputs();
     } else if (kind === 'setIncl') {
       d.setPriceEx = v === null ? null : CORE.vatExcl(v);
       var ex2 = document.querySelector('[data-price="setExcl"]'); if (ex2) ex2.value = d.setPriceEx !== null ? String(d.setPriceEx) : '';
@@ -1792,7 +1968,8 @@ var RC_CORE = (function () {
     var id = D.id || ('m_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
     var payload = {
       name: name, cat: d.cat || DATA.categories[0], img: d.img || null,
-      priceEx: d.priceEx, setPriceEx: d.setPriceEx,
+      priceEx: d.priceEx, priceIncl: d.priceIncl, setPriceEx: d.setPriceEx,
+      deliveryPrice: d.deliveryPrice, deliveryLinked: !!d.deliveryLinked,
       comp: d.comp || '', prep: d.prep || '', memo: d.memo || '',
       recipe: cleanLines(d.recipe), setRecipe: cleanLines(d.setRecipe),
       custom: isNew ? true : !!(state.menus[id] && state.menus[id].custom),
@@ -1986,6 +2163,15 @@ var RC_CORE = (function () {
       return;
     }
     /* ---- detail actions ---- */
+    if (act === 'toggle-deliv-link') {
+      if (D.draft.deliveryLinked) D.draft.deliveryLinked = false;
+      else {
+        var hallNow = CORE.hallInclOf(D.draft);
+        if (hallNow === null) { toast('홀가를 먼저 입력해야 +3,000원 자동 연동이 돼요'); return; }
+        D.draft.deliveryLinked = true; D.draft.deliveryPrice = hallNow + 3000;
+      }
+      D.dirty = true; renderDetail(); return;
+    }
     if (act === 'set-mode') { D.mode = el.dataset.mode; D.editingIdx = null; D.confirm = null; renderDetail(); return; }
     if (act === 'row-edit') { var ridx = Number(el.dataset.idx); D.editingIdx = (D.editingIdx === ridx ? null : ridx); renderDetail(); return; }
     if (act === 'row-close') { D.editingIdx = null; renderDetail(); return; }
