@@ -13,14 +13,17 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      # 같은 서명을 계속 써야 지우지 않고 업데이트할 수 있다
-      - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
       - run: gradle --no-daemon :app:assembleDebug
-      - run: $(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
-      - run: $(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk
-      - name: 설치 파일을 브랜치에 저장
-        run: |
-          mkdir -p dist && cp app/build/outputs/apk/debug/app-debug.apk dist/haru-widget.apk
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_5
+          script: bash shots.sh
+      # 만든 앱과 점검 화면을 별도 브랜치에 둔다. 서명은 저장소 밖에서 한다
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk shots/unsigned-build.apk
+          cp $(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)lib/apksigner.jar shots/
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
-          git add -f dist/haru-widget.apk && git commit -m "설치 파일" && git push
+          git checkout -q --orphan widget-shots && git rm -rqf --cached . && git add -f shots && git commit -qm "점검용 결과" && git push -f origin widget-shots

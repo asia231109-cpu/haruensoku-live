@@ -1,10 +1,7 @@
-mkdir -p shots
-adb install app/build/outputs/apk/demo/app-demo.apk
-A=kr.haruensoku.widget.demo/kr.haruensoku.widget.DemoActivity
-adb shell am start -W -n kr.haruensoku.widget.demo/kr.haruensoku.widget.MainActivity; sleep 6; adb exec-out screencap -p > shots/setup.png
-adb shell am start -S -W -n $A --ez early true; sleep 1
-adb shell am start -S -W -n $A; sleep 4; adb exec-out screencap -p > shots/day.png
-adb shell am start -S -W -n $A --ez early true; sleep 4; adb exec-out screencap -p > shots/early.png
-adb shell am start -S -W -n $A --ez widget true; sleep 4; adb exec-out screencap -p > shots/widget.png
-adb shell am start -S -W -n $A --ez widget true --ez early true; sleep 4; adb exec-out screencap -p > shots/widget_early.png
-adb logcat -d -s AndroidRuntime:E > shots/log.txt
+mkdir -p shots && rm -f shots/*
+adb install app/build/outputs/apk/debug/app-debug.apk
+A=kr.haruensoku.app/kr.haruensoku.widget.MainActivity
+for i in 0 1 2 3 4 5; do adb shell am start -W -n $A --ei tab $i; sleep 12; adb exec-out screencap -p > shots/tab$i.png; done
+adb shell input keyevent BACK; sleep 2; adb exec-out screencap -p > shots/back.png
+adb shell input keyevent HOME; sleep 2; adb shell input swipe 540 1700 540 400; sleep 3; adb exec-out screencap -p > shots/drawer.png
+adb logcat -d -s AndroidRuntime:E chromium:E > shots/log.txt

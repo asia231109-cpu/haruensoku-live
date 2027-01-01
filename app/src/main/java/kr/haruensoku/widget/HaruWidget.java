@@ -26,7 +26,7 @@ public class HaruWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.count, count);
         v.setTextViewText(R.id.label, label);
         v.setContentDescription(R.id.root, label + " " + amount + " " + count);
-        v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class).putExtra("tab", 0), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return v;
     }
 }
