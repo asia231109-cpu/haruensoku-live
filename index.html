@@ -446,8 +446,9 @@ button, input, select { font: inherit; }
       <details class="api-details" id="feeDetails">
         <summary>수수료·정산 기준 안내 (추정)</summary>
         <div class="hint">
-          · 배민 알뜰: 중개 7.8% · PG 3%(카드 2%) · 배달비 3,300원 · VAT 10%(버림)<br>
-          · 배민 가게: 중개 6.8% · PG 3% · 대행비 3,000원 · VAT 10%<br>
+          · 배민 알뜰·한집: 중개 7.8%(실결제−사장님부담 배달팁할인, 반올림) · PG <b>2.0% 기본</b> + 건별 1탭 3.0% · 배달비 3,300원 · VAT 10% <b>항목별 반올림</b>(중개·PG·배달비·배달팁할인 각각 반올림 후 합) · 사장님부담 배달팁할인은 영수증 인쇄금액(VAT 포함)에서 자동<br>
+          · 배민 가게: 중개 6.8% · PG 2.0% · 배달비 0원 · 대행비 3,000원(정산서 밖 추정) · VAT 항목별 반올림<br>
+          · <b>배민 공식은 2026-12-31 실정산서 19건 실측 기준</b>: 17건 0원 일치, PG 소액차 2건은 QNA3 245원(2%×12,000=240, +5) · MX2G 549원(2%×28,400=568, −19)로 영수증에 없는 결제수단 혼합 추정. 3% 실측 주문: 762K · ALTK · CSM8 · QLCK · SM7S(1탭으로 3% 선택).<br>
           · 쿠팡이츠: 중개 = 주문금액(할인 전) 7.8% · PG = (주문금액−할인) 3% · 배달비 3,300원 · 광고 = 2027-01-01부터 전체 주문 5% / 그 전은 첫주문 고객 10%(VAT 별도 · 건별 1탭) · VAT 10%(사사오입, Math.round)<br>
           · 요기요 12.5%+PG 3%+대행 3,000원 · 땡겨요 2%+대행 3,000원 · 홀 카드 1.5% (정산서·약정 확인 전 임시값)<br>
           · <b>쿠팡이츠 정산 공식은 정산명세서 16건(12/31 전수) 실측 0원 일치예요.</b> 단 고객용 영수증에 쿠팡부담/상점부담 할인 구분 표기가 없어, 쿠팡(플랫폼)부담 할인이 섞인 주문은 할인이 과대 차감될 수 있어요(12/31 16건 중 2건: 0A1M2Y 1,000원 · 2C5UAE 2,000원). 또 2HRTFK는 고객용 영수증이 아직 없어 매장용만으로 반영했으니, 이 3건 때문에 12/31 쿠팡 합계는 실제 정산서(161,337원)보다 967원 낮게(160,370원) 계산돼요. 광고는 2027-01-01부터 전체 5% 자동 ON, 그 전은 첫주문 10% 건별 1탭.
@@ -474,12 +475,13 @@ const POLL_MS = 15000;
 
 /* 채널 수수료 규칙 — 미니앱 DEFAULT_CHANNELS 와 동일
  *  - 반올림 기본값: 중개 round, 부가세 round (미니앱 calcOrder 와 같음)
- *  - baemin_od: vatRound 'floor' · 카드결제 2% · 배달비 3,300원
+ *  - baemin_od (12/31 배민 실정산서 19건 실측): 중개=(실결제−사장님부담 배달팁할인)×7.8% round · PG 2.0% 기본(14/19) + 건별 1탭 3.0%(5/19) · 배달비 3,300원 · VAT 는 합계가 아니라 항목별 10% half-up 반올림의 합(19/19 0원 일치)
+ *  - baemin_store (3HUP 실측): 중개 6.8% · PG 2.0% · 배달비 0원 · VAT 항목별 반올림 → 입금 9,393원 0원 일치 · (대행비 3,000원은 정산서 밖 별도 추정)
  *  - coupang  : 중개=할인 전 주문금액 × 7.8% · PG=(주문금액-할인) × 3% · 배달비 3,300원 · VAT round
- *  - 요기요/땡겨요/배민 가게: 대행비 3,000원(추정) */
+ *  - 요기요/땡겨요: 대행비 3,000원(추정) */
 const CHANNELS = {
-  baemin_od:    { id: 'baemin_od',    label: '배민 배민배달(알뜰·한집)', brokerPct: 7.8,  pgPct: 3.0, pgPctCard: 2.0, fixedDelivery: 3300, agencyFee: 0,    vatPct: 10, brokerRound: 'round', vatRound: 'floor' },
-  baemin_store: { id: 'baemin_store', label: '배민 가게배달',            brokerPct: 6.8,  pgPct: 3.0, fixedDelivery: 0, agencyFee: 3000, vatPct: 10 },
+  baemin_od:    { id: 'baemin_od',    label: '배민 배민배달(알뜰·한집)', brokerPct: 7.8,  pgPct: 2.0, pgPctAlt: 3.0, fixedDelivery: 3300, agencyFee: 0,    vatPct: 10, brokerRound: 'round', vatMode: 'parts', pgToggle: true },
+  baemin_store: { id: 'baemin_store', label: '배민 가게배달',            brokerPct: 6.8,  pgPct: 2.0, pgPctAlt: 3.0, fixedDelivery: 0, agencyFee: 3000, vatPct: 10, vatMode: 'parts', pgToggle: true },
   baemin_pick:  { id: 'baemin_pick',  label: '배민 포장',                brokerPct: 6.8,  pgPct: 3.0, fixedDelivery: 0, agencyFee: 0,    vatPct: 10 },
   coupang:      { id: 'coupang',      label: '쿠팡이츠',                 brokerPct: 7.8,  pgPct: 3.0, fixedDelivery: 3300, agencyFee: 0,    vatPct: 10, feeBase: 'gross', pgBase: 'afterAllDisc', brokerRound: 'round', vatRound: 'round' },
   yogiyo:       { id: 'yogiyo',       label: '요기요 가게배달',          brokerPct: 12.5, pgPct: 3.0, fixedDelivery: 0, agencyFee: 3000, vatPct: 10 },
@@ -605,7 +607,9 @@ const COL_ALIASES = {
   raw_file: ['원문파일', 'rawfile', 'sourcefile'],
   /* 확장 호환(표시 전용): v2.8.12+ 쿠팡 `배달비`·`배달비할인`, `기본배달팁`·`배달팁할인` */
   tip_base: ['기본배달팁', 'basedeliverytip', 'deliveryfee', '배달비'],
-  tip_discount: ['배달팁할인', 'deliverytipdiscount', 'deliveryfeediscount', '배달비할인']
+  tip_discount: ['배달팁할인', 'deliverytipdiscount', 'deliveryfeediscount', '배달비할인'],
+  /* v1.0.10: 배민 영수증 `└ 배달팁 할인` 줄에 (배민분담포함)이 없는 경우 = 사장님부담(VAT 포함 인쇄금액, 예: 1,900 → VAT별도 1,727) */
+  tip_store: ['사장님부담배달팁할인', '배달팁할인사장님부담', '배달팁할인매장부담', 'storetipdiscount', 'tipstore']
 };
 function normH(s) { return String(s === null || s === undefined ? '' : s).replace(/[\s_\-()\[\]{}:/\.]/g, '').toLowerCase(); }
 function mapColumns(headerRow) {
@@ -714,6 +718,7 @@ function parseOrdersCsv(text, fallbackName) {
     const tip = parseIntStrict(cell(r, 'tip'));
     const tipBase = parseIntStrict(cell(r, 'tip_base'));
     const tipDiscount = parseIntStrict(cell(r, 'tip_discount'));
+    const tipStore = parseIntStrict(cell(r, 'tip_store'));
     const pmRaw = cell(r, 'pay_method');
     const payMethod = pmRaw.indexOf('카드') >= 0 ? 'card' : ((pmRaw.indexOf('선불') >= 0 || pmRaw.indexOf('결제완료') >= 0) ? 'prepaid' : '');
     /* v1.0.9: 쿠팡 자동 검증 배지용 원문 — 결제방식/배달팁 칸이 공백인지 그대로 보존 */
@@ -725,7 +730,7 @@ function parseOrdersCsv(text, fallbackName) {
       date: date, time: time, dtKey: dtKey, ch: ch, orderNo: orderNo,
       items: items, detail: detail,
       orderAmount: orderAmount, discount: discount, paid: paid, payout: payout,
-      tip: tip, tipBase: tipBase, tipDiscount: tipDiscount,
+      tip: tip, tipBase: tipBase, tipDiscount: tipDiscount, tipStore: tipStore,
       payMethod: payMethod, payRaw: payRaw, tipRaw: tipRaw, check: check, orderType: cleanStr(cell(r, 'order_type'), 40),
       rawFile: cleanStr(cell(r, 'raw_file'), 200),
       source: cleanStr(fallbackName, 80)
@@ -972,6 +977,7 @@ function buildAllData(payload) {
         items: parseItems(o.items || ''), detail: o.detail || '', rawItems: o.items || '',
         gross: o.orderAmount, disc: o.discount, paid: o.effectivePaid, originalPaid: o.originalPaid,
         tipExcluded: o.tipExcluded || 0, tip: o.tip, tipBase: o.tipBase, tipDiscount: o.tipDiscount,
+        tipStore: Number(o.tipStore) || 0, pgPctOverride: null,
         payoutOverride: o.payout, payMethod: o.payMethod || 'prepaid', pay: o.payMethod || '',
         payRaw: o.payRaw || '', tipRaw: o.tipRaw || '',
         check: o.check, orderType: o.orderType, source: o.source, dtKey: o.dtKey || '',
@@ -1029,29 +1035,44 @@ function defaultFirstAdOn(o) {
   return DEFAULT_FIRST_AD_KEYS.indexOf(firstAdKey(o)) >= 0;
 }
 
-/* 정산 계산 — 미니앱 calcOrder() 의 수수료·실입금 부분과 100% 동일 (+ 쿠팡 광고 10%/5% 날짜 분기) */
+/* 정산 계산 — 미니앱 calcOrder() 의 수수료·실입금 부분과 동일 (+ 쿠팡 광고 10%/5% 날짜 분기
+ *  + v1.0.10 배민 실측 공식: PG 2.0% 기본/건별 3.0% 토글 · VAT 항목별 반올림 · 사장님부담 배달팁할인) */
 function calcFee(o) {
   const ch = CHANNELS[o.ch] || CHANNELS.direct;
   const isCard = (o.payMethod || '') === 'card';
-  const bkBase = ch.feeBase === 'gross' ? o.gross : o.paid;
-  const pgBase = ch.pgBase === 'afterAllDisc' ? Math.max(0, o.gross - o.disc) : o.paid;
+  /* 사장님부담 배달팁할인: 영수증 인쇄금액(VAT 포함, 예 1,900/1,000) → VAT별도 = floor(인쇄/1.1) (1,727/909) */
+  const tipStoreIncl = (o.tipStore && Number(o.tipStore) > 0) ? Number(o.tipStore) : 0;
+  const tipStoreExcl = tipStoreIncl > 0 ? Math.floor(tipStoreIncl / 1.1) : 0;
+  const bkBase = ch.feeBase === 'gross' ? o.gross : Math.max(0, o.paid - tipStoreIncl);
+  const pgBase = ch.pgBase === 'afterAllDisc' ? Math.max(0, o.gross - o.disc) : Math.max(0, o.paid - tipStoreIncl);
   const bkRound = ch.brokerRound === 'floor' ? Math.floor : Math.round;
   const vatRound = ch.vatRound === 'floor' ? Math.floor : Math.round;
-  const pgPctUsed = (isCard && ch.pgPctCard !== undefined) ? Number(ch.pgPctCard) : (Number(ch.pgPct) || 0);
+  let pgPctUsed;
+  if (o.pgPctOverride !== null && o.pgPctOverride !== undefined && o.pgPctOverride !== '') pgPctUsed = Number(o.pgPctOverride);
+  else if (isCard && ch.pgPctCard !== undefined) pgPctUsed = Number(ch.pgPctCard);
+  else pgPctUsed = Number(ch.pgPct) || 0;
   const broker = bkRound(bkBase * (Number(ch.brokerPct) || 0) / 100);
   const pg = bkRound(pgBase * pgPctUsed / 100);
   const dlv = Number(ch.fixedDelivery) || 0;
   const adPct = (o.ch === 'coupang') ? (Number(o.adPct) || 0) : 0;
   const ad = adPct > 0 ? Math.round(bkBase * adPct / 100) : 0;
-  const vat = (Number(ch.vatPct) || 0) ? vatRound((broker + pg + dlv + ad) * Number(ch.vatPct) / 100) : 0;
-  const payoutCalc = o.paid - broker - pg - dlv - ad - vat;
+  let vat = 0;
+  if (Number(ch.vatPct) || 0) {
+    if (ch.vatMode === 'parts') {
+      /* 배민 실측: 부가세 = 항목별 10% half-up 반올림의 합 — 중개·결제정산·배달비·사장님부담 배달팁할인(VAT별도) */
+      vat = Math.round(broker / 10) + Math.round(pg / 10) + Math.round(dlv / 10) + Math.round(tipStoreExcl / 10) + Math.round(ad / 10);
+    } else {
+      vat = vatRound((broker + pg + dlv + ad) * Number(ch.vatPct) / 100);
+    }
+  }
+  const payoutCalc = o.paid - broker - pg - dlv - ad - vat - tipStoreExcl;
   const payout = (o.payoutOverride !== null && o.payoutOverride !== undefined && o.payoutOverride !== '') ? Number(o.payoutOverride) : payoutCalc;
   const agency = Number(ch.agencyFee) || 0;
-  return { broker: broker, pg: pg, dlv: dlv, ad: ad, adPct: adPct, vat: vat, agency: agency, payout: payout, net: payout - agency, pgPctUsed: pgPctUsed };
+  return { broker: broker, pg: pg, dlv: dlv, ad: ad, adPct: adPct, vat: vat, agency: agency, payout: payout, net: payout - agency, pgPctUsed: pgPctUsed, tipStoreIncl: tipStoreIncl, tipStoreExcl: tipStoreExcl };
 }
 
 function summarize(calcs) {
-  const s = { list: 0, paid: 0, disc: 0, broker: 0, pg: 0, dlv: 0, ad: 0, vat: 0, agency: 0, payout: 0, net: 0, count: 0, deliveryCount: 0, hallCount: 0, deduct: 0 };
+  const s = { list: 0, paid: 0, disc: 0, broker: 0, pg: 0, dlv: 0, ad: 0, vat: 0, tipStore: 0, agency: 0, payout: 0, net: 0, count: 0, deliveryCount: 0, hallCount: 0, deduct: 0 };
   calcs.forEach((x) => {
     const o = x.o, c = x.c;
     const n = countOf(o);
@@ -1059,15 +1080,16 @@ function summarize(calcs) {
     if (o.ch === 'hall') s.hallCount += n; else s.deliveryCount += 1;
     s.list += o.gross; s.paid += o.paid; s.disc += o.disc;
     s.broker += c.broker; s.pg += c.pg; s.dlv += c.dlv; s.ad += c.ad; s.vat += c.vat; s.agency += c.agency;
+    s.tipStore += (c.tipStoreExcl || 0);
     s.payout += c.payout; s.net += c.net;
   });
-  s.deduct = s.disc + s.broker + s.pg + s.dlv + s.ad + s.vat + s.agency;
+  s.deduct = s.disc + s.broker + s.pg + s.dlv + s.ad + s.vat + s.agency + s.tipStore;
   return s;
 }
 
 /* 선택 날짜의 주문 목록 (배달 CSV + 홀)
  * firstAdResolver(o): 쿠팡 광고 적용 여부 (생략 시 2027-01-01~ 전체 5% ON · 그 전 DEFAULT_FIRST_AD_KEYS) */
-function buildDay(all, date, firstAdResolver) {
+function buildDay(all, date, firstAdResolver, baeminPgResolver) {
   const deliv = (all.delivByDate[date] || []).slice();
   const hall = all.hall;
   const hallHd = hallForDate(hall, date);
@@ -1110,6 +1132,10 @@ function buildDay(all, date, firstAdResolver) {
   orders.forEach((o) => {
     o.adPct = 0; o.isFirstAd = false;
     if (o.ch === 'coupang' && resolveFirstAd(o)) { o.adPct = coupangAdPctFor(o); o.isFirstAd = true; }
+    if (o.ch === 'baemin_od' || o.ch === 'baemin_store') {
+      const pct = (typeof baeminPgResolver === 'function') ? baeminPgResolver(o) : (Number((CHANNELS[o.ch] || {}).pgPct) || 2);
+      o.pgPctOverride = (pct === 3) ? 3 : 2;
+    }
   });
   const calcs = orders.map((o) => ({ o: o, c: calcFee(o) }));
   const sorted = calcs.slice().sort((a, b) => {
@@ -1226,13 +1252,14 @@ const TOK_KEY = 'hs_pwa_token';
 const API_KEY = 'hs_pwa_api_url';
 const DATE_KEY = 'hs_pwa_sel_date';
 const FIRST_AD_KEY = 'hs_pwa_first_ad';
+const BAEMIN_PG_KEY = 'hs_pwa_baemin_pg';
 
 const $ = (id) => document.getElementById(id);
 const state = {
   view: '', token: '', apiUrl: DEFAULT_API_URL,
   payload: null, fingerprint: '', all: null, allFor: '', dayCache: {},
   date: '', conn: 'idle', refreshing: false, dateManual: false,
-  orderFilter: 'all', orderView: 'list', openIds: new Set(), firstAdMap: {},
+  orderFilter: 'all', orderView: 'list', openIds: new Set(), firstAdMap: {}, baeminPgMap: {},
   lastCheck: null, lastFull: null, lastError: '', busy: false,
   refreshStarted: 0, refreshRun: 0
 };
@@ -1437,7 +1464,7 @@ function getDay() {
     if (state.date) writeSession(DATE_KEY, state.date);
   }
   if (!state.date) return null;
-  if (!state.dayCache[state.date]) state.dayCache[state.date] = buildDay(all, state.date, isFirstAdOn);
+  if (!state.dayCache[state.date]) state.dayCache[state.date] = buildDay(all, state.date, isFirstAdOn, baeminPgPctFor);
   return state.dayCache[state.date];
 }
 
@@ -1465,6 +1492,44 @@ function toggleFirstAd(key) {
   renderStatusAndFooter();
   const lab = (o && isAllAdDate(o)) ? '전체 5%' : '첫주문 10%';
   toast(lab + ' 광고비 ' + (state.firstAdMap[key] ? '적용' : '해제') + ' · 합계를 다시 계산했어요');
+}
+
+/* 배민 PG 수수료 (실정산서 19건 실측: 2.0% 14건 · 3.0% 5건) — 주문건별 1탭 2%↔3% 토글 · 기본 2.0% · localStorage 저장
+ * 영수증에는 결제수단 구분(결제방식: 결제완료)이 없어 자동 판별은 불가. 정산서에서 3%로 보인 주문만 눌러 주면 된다. */
+function baeminPgKey(o) {
+  if (!o) return '';
+  return String(o.date || '') + '|' + String(o.no || o.dtKey || o.id || '').trim();
+}
+function isBaeminPgChannel(o) {
+  return !!(o && (o.ch === 'baemin_od' || o.ch === 'baemin_store'));
+}
+function baeminPgPctFor(o) {
+  if (!isBaeminPgChannel(o)) return null;
+  const k = baeminPgKey(o);
+  if (Object.prototype.hasOwnProperty.call(state.baeminPgMap, k)) {
+    const v = Number(state.baeminPgMap[k]);
+    if (v === 3) return 3;
+    if (v === 2) return 2;
+  }
+  return 2;
+}
+function toggleBaeminPg(key) {
+  const day = getDay();
+  let o = null;
+  if (day) {
+    const list = day.orders.filter((x) => isBaeminPgChannel(x) && baeminPgKey(x) === key);
+    o = list.length ? list[0] : null;
+  }
+  const cur = o ? baeminPgPctFor(o) : (Number(state.baeminPgMap[key]) === 3 ? 3 : 2);
+  const next = cur === 3 ? 2 : 3;
+  state.baeminPgMap[key] = next;
+  writeStore(BAEMIN_PG_KEY, JSON.stringify(state.baeminPgMap));
+  state.dayCache = {};
+  renderHome();
+  renderOrders();
+  renderCaption();
+  renderStatusAndFooter();
+  toast('배민 PG 수수료 ' + next + '%' + (next === 3 ? ' (3% 실측 주문용)' : ' (기본 2%)') + ' 로 다시 계산했어요');
 }
 
 /* ---------- 렌더링 ---------- */
@@ -1562,17 +1627,18 @@ function renderHome() {
   const groups = {};
   day.calcs.forEach((x) => {
     const o = x.o, c = x.c;
-    const g = groups[o.ch] || (groups[o.ch] = { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0 });
+    const g = groups[o.ch] || (groups[o.ch] = { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0, tipStore: 0 });
     g.orders += countOf(o); g.gross += o.gross; g.paid += o.paid; g.net += c.net; g.disc += o.disc;
     g.ad += c.ad;
-    g.fee += (c.broker + c.pg + c.dlv + c.ad + c.vat + c.agency);
+    g.tipStore += (c.tipStoreExcl || 0);
+    g.fee += (c.broker + c.pg + c.dlv + c.ad + c.vat + c.agency + (c.tipStoreExcl || 0));
   });
   const ids = CH_CARD_ORDER.slice();
   CH_ALL_ORDER.forEach((id) => { if (groups[id] && ids.indexOf(id) < 0) ids.push(id); });
   const cpAllMode = String(day.date || '') >= CP_ALL_AD_START_DATE;
   const cpVer = verifyCoupangOrders(day.calcs);
   $('channelList').innerHTML = ids.map((id) => {
-    const g = groups[id] || { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0 };
+    const g = groups[id] || { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0, tipStore: 0 };
     const deduct = g.disc + g.fee;
     const isCp = id === 'coupang';
     const subCls = deduct ? 'sub' : 'sub muted';
@@ -1670,9 +1736,10 @@ function orderRowHTML(x) {
   if (c.broker > 0) rows.push('<div class="r-row sub neg"><span class="lbl">중개이용료 (' + ch.brokerPct + '%' + (ch.brokerRound === 'round' ? '·반올림' : '') + ')</span><span class="val">-' + won(c.broker) + '</span></div>');
   if (c.pg > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (o.ch === 'hall' ? '홀 카드수수료' : '결제·카드 수수료') + ' (' + c.pgPctUsed + '%)</span><span class="val">-' + won(c.pg) + '</span></div>');
   if (c.dlv > 0) rows.push('<div class="r-row sub neg"><span class="lbl">플랫폼 배달비(배달팁)</span><span class="val">-' + won(c.dlv) + '</span></div>');
+  if (c.tipStoreExcl > 0) rows.push('<div class="r-row sub neg"><span class="lbl">사장님부담 배달팁할인 (VAT 별도 · 영수증 ' + won(c.tipStoreIncl) + ')</span><span class="val">-' + won(c.tipStoreExcl) + '</span></div>');
   const cpAllMode = o.ch === 'coupang' && isAllAdDate(o);
   if (c.ad > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (o.ch === 'coupang' ? (cpAllMode ? '전체 광고비' : '첫주문 광고비') : '광고비') + ' (' + c.adPct + '% · VAT 별도)</span><span class="val">-' + won(c.ad) + '</span></div>');
-  if (c.vat > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (c.ad > 0 ? '수수료·광고 부가세' : '수수료 부가세') + ' (' + ch.vatPct + '%' + (ch.vatRound === 'floor' ? '·버림' : '') + ')</span><span class="val">-' + won(c.vat) + '</span></div>');
+  if (c.vat > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (c.ad > 0 ? '수수료·광고 부가세' : '수수료 부가세') + ' (' + ch.vatPct + '%' + (ch.vatMode === 'parts' ? '·항목별 반올림' : (ch.vatRound === 'floor' ? '·버림' : '')) + ')</span><span class="val">-' + won(c.vat) + '</span></div>');
   if (o.ch === 'coupang' && !o.isFirstAd) rows.push('<div class="r-row sub"><span class="lbl">' + (cpAllMode ? '전체 광고 5%(VAT 별도)' : '첫주문 고객 광고 10%(VAT 별도)') + '</span><span class="val">' + (cpAllMode ? '예외 OFF' : '미적용') + '</span></div>');
   rows.push('<div class="r-row"><span class="lbl">입금 예정</span><span class="val">' + won(c.payout) + '</span></div>');
   if (c.agency > 0) rows.push('<div class="r-row sub neg"><span class="lbl">배달대행비 (추정)</span><span class="val">-' + won(c.agency) + '</span></div>');
@@ -1694,6 +1761,10 @@ function orderRowHTML(x) {
     '<button type="button" class="ad-toggle' + (o.isFirstAd ? ' on' : '') + '" data-adfirst="' + esc(firstAdKey(o)) + '" aria-pressed="' + (o.isFirstAd ? 'true' : 'false') + '">' + (cpAllMode ? '전체 5%' : '첫주문 10%') + '</button>' +
     (o.isFirstAd ? ('<span class="ad-amt">광고비 -' + won(c.ad) + ' · VAT 별도</span>') : '<span class="ad-amt muted">광고비 0원</span>') +
     '</div>') : '';
+  const bmPgRow = isBaeminPgChannel(o) ? ('<div class="ad-row bm-pg-row">' +
+    '<button type="button" class="ad-toggle bm-pg-toggle' + (c.pgPctUsed === 3 ? ' on' : '') + '" data-bmpg="' + esc(baeminPgKey(o)) + '" aria-pressed="' + (c.pgPctUsed === 3 ? 'true' : 'false') + '">PG ' + c.pgPctUsed + '%</button>' +
+    '<span class="ad-amt' + (c.pgPctUsed === 3 ? '' : ' muted') + '">결제정산수수료 -' + won(c.pg) + ' · 2%↔3% 1탭</span>' +
+    '</div>') : '';
 
   return '<div class="order-item' + (isOpen ? ' open' : '') + '" data-oid="' + esc(o.id) + '">' +
     '<div class="order-head">' +
@@ -1706,7 +1777,7 @@ function orderRowHTML(x) {
           '<div class="order-right"><div class="order-profit">' + won(c.net) + '</div><div class="order-paid">결제 ' + won(o.paid) + '</div></div>' +
         '</div>' +
       '</button>' +
-      adRow +
+      adRow + bmPgRow +
     '</div>' +
     '<div class="order-body">' +
       '<div class="card-sub" style="margin:6px 0 8px;">' + esc(note) + '</div>' +
@@ -1804,6 +1875,16 @@ function renderOrders() {
         if (key) toggleFirstAd(key);
       });
     })(adBtns[i]);
+  }
+  // 배민 PG 수수료 2%↔3% 1탭 토글 (기본 2.0%)
+  const bmPgBtns = listEl.querySelectorAll('[data-bmpg]');
+  for (let i = 0; i < bmPgBtns.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-bmpg');
+        if (key) toggleBaeminPg(key);
+      });
+    })(bmPgBtns[i]);
   }
 }
 
@@ -2093,6 +2174,7 @@ function boot() {
   state.apiUrl = loadApiUrl();
   state.dateManual = !!readSession(DATE_KEY);
   try { const rawAd = readStore(FIRST_AD_KEY); const parsedAd = rawAd ? JSON.parse(rawAd) : {}; state.firstAdMap = (parsedAd && typeof parsedAd === 'object' && !Array.isArray(parsedAd)) ? parsedAd : {}; } catch (_) { state.firstAdMap = {}; }
+  try { const rawBm = readStore(BAEMIN_PG_KEY); const parsedBm = rawBm ? JSON.parse(rawBm) : {}; state.baeminPgMap = (parsedBm && typeof parsedBm === 'object' && !Array.isArray(parsedBm)) ? parsedBm : {}; } catch (_) { state.baeminPgMap = {}; }
   const ai = $('apiInput'); if (ai) ai.value = state.apiUrl;
   const si = $('setApiInput'); if (si) si.value = state.apiUrl;
   state.conn = 'idle';

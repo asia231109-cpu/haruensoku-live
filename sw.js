@@ -6,7 +6,7 @@
  *    절대 가로채지도, 캐시하지도 않는다 → 항상 브라우저가 네트워크로 직통 조회한다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.0.9';
+const SW_VERSION = '1.0.10';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'haruensoku-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
