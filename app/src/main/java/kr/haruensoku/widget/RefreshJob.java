@@ -33,10 +33,11 @@ public class RefreshJob extends JobService {
     }
     @Override public boolean onStopJob(JobParameters p) { return true; }
 
-    static String today() {
+    /** back: 0 오늘, 1 어제 */
+    static String day(int back) {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
-        return f.format(new Date());
+        return f.format(new Date(System.currentTimeMillis() - back * 86400000L));
     }
 
     static void load(Context c) throws Exception {
@@ -60,18 +61,44 @@ public class RefreshJob extends JobService {
             JSONObject f = a.getJSONObject(i);
             if (f.has("content")) files.add(new String[]{ f.optString("name"), f.optString("content") });
         }
-        String day = today();
-        JSONObject hall = hallOf(o.optJSONObject("hall"), day);
-        long gross = 0; int count = 0;
-        if (hall != null) {
-            gross = Calc.num(hall.optString("gross_sales"));
-            if (gross == 0) gross = Calc.num(hall.optString("net_sales"));
-            count = (int) Calc.num(hall.optString("count"));
-            if (count == 0) count = (int) Calc.num(hall.optString("customers"));
+        SharedPreferences.Editor e = s.edit();
+        for (int back = 0; back < 2; back++) {
+            String day = day(back);
+            JSONObject hall = hallOf(o.optJSONObject("hall"), day);
+            long gross = 0; int count = 0;
+            if (hall != null) {
+                gross = Calc.num(hall.optString("gross_sales"));
+                if (gross == 0) gross = Calc.num(hall.optString("net_sales"));
+                count = (int) Calc.num(hall.optString("count"));
+                if (count == 0) count = (int) Calc.num(hall.optString("customers"));
+            }
+            e.putString("day" + back, pack(day, Calc.day(files, day, gross, count)));
         }
-        Calc.Sum r = Calc.day(files, day, gross, count);
-        s.edit().putString("day", day).putLong("net", r.net).putInt("count", r.count)
-            .putLong("at", System.currentTimeMillis()).putBoolean("failed", false).commit();
+        e.putLong("at", System.currentTimeMillis()).putBoolean("failed", false).commit();
+    }
+
+    static String pack(String day, Calc.Sum r) {
+        StringBuilder b = new StringBuilder(day + "|" + r.net + "|" + r.gross + "|" + r.count);
+        for (Map.Entry<String, long[]> x : r.by.entrySet())
+            b.append("|").append(x.getKey()).append(":").append(x.getValue()[0]).append(":").append(x.getValue()[1]);
+        return b.toString();
+    }
+
+    /** 저장된 값 중 그 날짜의 것. 없으면 null */
+    static Calc.Sum saved(SharedPreferences s, int back) {
+        String day = day(back);
+        for (String k : new String[]{ "day0", "day1" }) {
+            String[] a = s.getString(k, "").split("\\|");
+            if (a.length < 4 || !a[0].equals(day)) continue;
+            Calc.Sum r = new Calc.Sum();
+            for (int i = 4; i < a.length; i++) {
+                String[] x = a[i].split(":");
+                r.by.put(x[0], new long[]{ Long.parseLong(x[1]), Long.parseLong(x[2]) });
+            }
+            r.net = Long.parseLong(a[1]); r.gross = Long.parseLong(a[2]); r.count = Integer.parseInt(a[3]);
+            return r;
+        }
+        return null;
     }
 
     private static JSONObject hallOf(JSONObject meta, String day) {

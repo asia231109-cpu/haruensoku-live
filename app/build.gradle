@@ -5,9 +5,13 @@ android {
     defaultConfig {
         applicationId "kr.haruensoku.widget"
         minSdk 26
-        targetSdk 35
-        versionCode 1
-        versionName "1.0"
+        targetSdk 34
+        versionCode 2
+        versionName "1.1"
+    }
+    buildTypes {
+        // 화면 점검용(지어낸 숫자). 폰에는 설치하지 않는다
+        demo { initWith debug; applicationIdSuffix ".demo"; matchingFallbacks = ["debug"] }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

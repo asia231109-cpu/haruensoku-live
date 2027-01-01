@@ -5,7 +5,17 @@ import java.util.regex.*;
 
 /** 종합상황실(index.html calcFee)과 같은 계산식. 안드로이드에 의존하지 않는다. */
 final class Calc {
-    static final class Sum { long net; int count; }
+    static final class Sum {
+        long net, gross; int count;
+        /** 채널 → {건수, 실입금} */
+        final Map<String, long[]> by = new LinkedHashMap<>();
+        void add(String ch, int n, long g, long v) {
+            net += v; gross += g; count += n;
+            long[] x = by.get(ch);
+            if (x == null) by.put(ch, x = new long[2]);
+            x[0] += n; x[1] += v;
+        }
+    }
     private static final Pattern DATE = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})");
     private static final Pattern TIME = Pattern.compile("(\\d{1,2}:\\d{2})");
 
@@ -28,13 +38,12 @@ final class Calc {
                 long disc = Math.abs(num(pick(r, "할인", "할인금액", "discount", "discount_amount")));
                 long paid = num(pick(r, "결제금액", "실결제", "paid", "paid_amount"));
                 if (paid == 0 && gross != 0) paid = Math.max(0, gross - disc);
-                s.net += net(ch, gross == 0 ? paid : gross, disc, paid, num(pick(r, "사장님부담배달팁할인")));
-                s.count++;
+                if (gross == 0) gross = paid;
+                s.add(ch, 1, gross, net(ch, gross, disc, paid, num(pick(r, "사장님부담배달팁할인"))));
             }
         }
         if (hallGross > 0 || hallCount > 0) {
-            s.net += net("hall", hallGross, 0, hallGross, 0);
-            s.count += Math.max(1, hallCount);
+            s.add("hall", Math.max(1, hallCount), hallGross, net("hall", hallGross, 0, hallGross, 0));
         }
         return s;
     }

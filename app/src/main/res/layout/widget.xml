@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/circle" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical">
-    <TextView android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="20dp" android:paddingStart="6dp" android:paddingEnd="6dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="설정" android:textColor="#FFFFFF" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
-    <TextView android:id="@+id/count" android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="" android:textColor="#FFFFFF" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp"/>
-  </LinearLayout>
-</FrameLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/circle" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical">
+      <TextView android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="19dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="49.2만" android:textColor="#FFFFFF" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="0.5sp"/>
+      <TextView android:id="@+id/count" android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="36건" android:textColor="#FFFFFF" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
+    </LinearLayout>
+  </FrameLayout>
+  <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="17dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="오늘 정산" android:textColor="#FFFFFF" android:textSize="12sp" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3"/>
+</LinearLayout>
