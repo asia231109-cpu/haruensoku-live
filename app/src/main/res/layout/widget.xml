@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/circle" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical">
+    <TextView android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="20dp" android:paddingStart="6dp" android:paddingEnd="6dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="설정" android:textColor="#FFFFFF" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
+    <TextView android:id="@+id/count" android:layout_width="match_parent" android:layout_height="14dp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:text="" android:textColor="#FFFFFF" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp"/>
+  </LinearLayout>
+</FrameLayout>
