@@ -6,13 +6,15 @@
  *    절대 가로채지도, 캐시하지도 않는다 → 항상 브라우저가 네트워크로 직통 조회한다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.1.0';
+const SW_VERSION = '1.2.0';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'haruensoku-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 
 const INDEX_URL = new URL('./index.html', self.location.href).href;
+const HUB_URL = new URL('./app/', self.location.href).href; // 통합 앱(탭 화면)
 const SHELL_URLS = [
+  HUB_URL,
   new URL('./', self.location.href).href,
   INDEX_URL,
   new URL('./manifest.json', self.location.href).href,
@@ -70,15 +72,16 @@ async function handleAppShell(req, url) {
   const isNavigation = req.mode === 'navigate' || path.endsWith('/') || path.endsWith('/index.html');
 
   if (isNavigation) {
+    const shellUrl = path.startsWith(BASE_PATH + 'app/') ? HUB_URL : INDEX_URL; // 두 화면의 캐시가 섞이지 않게 분리
     // network-first: 새 버전 index.html 이 배포되면 즉시 반영, 오프라인이면 캐시된 셸
     try {
       const fresh = await fetch(req, { cache: 'no-store' });
       if (fresh && fresh.ok) {
-        cache.put(INDEX_URL, fresh.clone()).catch(() => {});
+        cache.put(shellUrl, fresh.clone()).catch(() => {});
         return fresh;
       }
     } catch (_) { /* 오프라인 → 아래 캐시 */ }
-    const cached = await cache.match(INDEX_URL) || await cache.match(new URL('./', self.location.href).href);
+    const cached = await cache.match(shellUrl);
     if (cached) return cached;
     return new Response('오프라인 상태예요. 하루엔소쿠 종합상황실 앱 셸을 불러오지 못했습니다.', {
       status: 503,

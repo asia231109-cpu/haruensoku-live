@@ -2,6 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 통합 앱: 단독으로 열리면 탭 화면(/app/)으로 이동. /app/ 안(iframe)이나 ?solo 로 열면 종합상황실만 표시 */
+if (window.self === window.top && !/[?&]solo\b/.test(location.search)) location.replace('./app/' + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#c81e32">
