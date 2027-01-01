@@ -137,6 +137,53 @@ button, input, select { font: inherit; }
 .chart-wrap { width: 100%; min-height: 148px; display: flex; align-items: center; justify-content: center; }
 .chart-wrap svg { width: 100%; height: auto; display: block; }
 .chart-empty { font-size: 12px; color: var(--quiet); text-align: center; padding: 26px 8px; line-height: 1.5; }
+
+/* ===== 시간대별 매출 · 건수 (미리보기 시안 · 본판 반영 전) ===== */
+.hs-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-top: 1px solid var(--hair); margin-top: 2px; padding-top: 10px; }
+.hs-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hs-seg { display: inline-flex; background: var(--fill); border: 1px solid var(--line); border-radius: 9px; padding: 2px; gap: 2px; flex: none; }
+.hs-seg-btn { appearance: none; border: 0; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 800; padding: 0 10px; min-height: 30px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.hs-seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.hs-seg-sm .hs-seg-btn { font-size: 11px; min-height: 26px; padding: 0 9px; }
+.hs-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11px; color: var(--quiet); font-weight: 600; }
+.hs-sum b { color: var(--text); font-weight: 800; font-size: 12px; white-space: nowrap; }
+.hs-peaks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.hs-peak { background: var(--fill); border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; min-width: 0; }
+.hs-peak .k { font-size: 10.5px; color: var(--quiet); font-weight: 700; white-space: nowrap; }
+.hs-peak .v { font-size: 12px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-peak .s { font-size: 10px; color: var(--quiet); font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-peak.amt .v { color: var(--crimson); }
+.hs-peak.cnt .v { color: var(--blue); }
+.hs-chart svg { width: 100%; height: auto; display: block; }
+.hs-chart svg [data-hh], .hs-stack [data-hh] { cursor: pointer; }
+.hs-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 10px; color: var(--quiet); font-weight: 600; line-height: 1.5; }
+.hs-legend .dot, .hs-share-legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.hs-legend b { color: var(--text); font-weight: 800; }
+.hs-toolrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hs-sub { font-size: 10px; color: var(--quiet); font-weight: 600; }
+.hs-stack { display: flex; align-items: flex-end; gap: 4px; min-width: 0; padding: 2px 0 0; }
+.hs-col { appearance: none; border: 0; background: transparent; padding: 0; margin: 0; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; cursor: pointer; font: inherit; color: inherit; }
+.hs-col.sel { background: rgba(37, 99, 235, .08); border-radius: 6px; }
+.hs-col-total { font-size: 9.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.hs-col.peak .hs-col-total { color: var(--crimson); }
+.hs-stack-bar { display: flex; flex-direction: column-reverse; width: 100%; max-width: 24px; height: 92px; border-radius: 3px; overflow: hidden; }
+.hs-seg-part { display: block; width: 100%; }
+.hs-col.sel .hs-stack-bar { outline: 2px solid #2563eb; outline-offset: 1px; }
+.hs-col-h { font-size: 9.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.hs-col.peak .hs-col-h { color: var(--crimson); font-weight: 800; }
+.hs-tip { background: #111214; color: #fff; border-radius: 9px; padding: 7px 9px; font-size: 11px; line-height: 1.45; font-weight: 600; }
+.hs-tip b { font-weight: 800; }
+.hs-tip .muted { color: #cbd5e1; font-weight: 600; }
+.hs-hint { font-size: 10.5px; color: var(--quiet); font-weight: 600; padding: 0 1px; }
+.hs-share { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.hs-share-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 800; }
+.hs-share-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--hair); }
+.hs-share-bar span { display: block; height: 100%; }
+.hs-share-legend { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--quiet); font-weight: 600; line-height: 1.45; }
+.hs-share-legend b { color: var(--text); font-weight: 800; }
+.hs-note { font-size: 10.5px; color: var(--quiet); font-weight: 600; line-height: 1.45; padding: 0 1px; }
+.hs-note.warn { color: var(--warn-fg); background: var(--warn-bg); border-radius: 7px; padding: 5px 8px; font-weight: 700; }
+.hs-empty { font-size: 12px; color: var(--quiet); text-align: center; padding: 16px 8px; line-height: 1.5; }
 .recent-list { display: flex; flex-direction: column; min-width: 0; }
 .recent-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--hair); min-width: 0; }
 .recent-row:first-child { border-top: 0; padding-top: 0; }
@@ -164,6 +211,9 @@ button, input, select { font: inherit; }
 .ch-row.cp .right { white-space: normal; }
 .ch-row.cp .sub { white-space: normal; }
 .ch-note-cp { flex-basis: 100%; font-size: 10px; color: var(--quiet); font-weight: 600; line-height: 1.4; margin-top: -1px; }
+.cp-verify { flex-basis: 100%; font-size: 10.5px; color: var(--blue); font-weight: 700; line-height: 1.45; margin-top: 1px; }
+.cp-verify .cp-ok { display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 700; background: #e7f6ee; color: #166534; vertical-align: middle; }
+.cp-verify .cp-alert { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; background: var(--warn-bg); color: var(--warn-fg); vertical-align: middle; }
 .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
 .chk-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ops-caption { font-size: 11px; color: var(--quiet); padding: 0 4px; line-height: 1.5; }
@@ -380,6 +430,18 @@ button, input, select { font: inherit; }
       <div class="ops-col chart-col">
         <div class="col-head"><span>시간별 누적 매출</span><span class="col-sub" id="hourlySub"></span></div>
         <div id="hourlyChart" class="chart-wrap"></div>
+
+        <!-- 미리보기 시안: 기존 시간별 누적 매출은 그대로 두고 그 바로 아래에 '시간대별 매출 · 건수' -->
+        <div class="hs-block" id="hourlyStatsBlock">
+          <div class="col-head">
+            <span>시간대별 매출 · 건수</span>
+            <div class="hs-seg" role="tablist" aria-label="시간대별 보기 전환">
+              <button type="button" class="hs-seg-btn active" id="hsViewCombo" data-hv="combo" role="tab" aria-selected="true">복합</button>
+              <button type="button" class="hs-seg-btn" id="hsViewChannel" data-hv="channel" role="tab" aria-selected="false">채널별</button>
+            </div>
+          </div>
+          <div id="hourlyStats" class="hs-body"></div>
+        </div>
       </div>
 
       <div class="ops-col recent-col">
@@ -448,14 +510,15 @@ button, input, select { font: inherit; }
       <details class="api-details" id="feeDetails">
         <summary>수수료·정산 기준 안내 (추정)</summary>
         <div class="hint">
-          · 배민 알뜰: 중개 7.8% · PG 3%(카드 2%) · 배달비 3,300원 · VAT 10%(버림)<br>
-          · 배민 가게: 중개 6.8% · PG 3% · 대행비 3,000원 · VAT 10%<br>
-          · 쿠팡이츠: 중개 = 주문금액(할인 전) 7.8% · PG = (주문금액−할인) 3% · 배달비 3,300원 · 첫주문 광고 10%(VAT 별도 · 건별 1탭) · VAT 10%(사사오입, Math.round)<br>
+          · 배민 알뜰·한집: 중개 7.8%(실결제−사장님부담 배달팁할인, 반올림) · PG <b>2.0% 기본</b> + 건별 1탭 3.0% · 배달비 3,300원 · VAT 10% <b>항목별 반올림</b>(중개·PG·배달비·배달팁할인 각각 반올림 후 합) · 사장님부담 배달팁할인은 영수증 인쇄금액(VAT 포함)에서 자동<br>
+          · 배민 가게: 중개 6.8% · PG 2.0% · 배달비 0원 · 대행비 3,000원(정산서 밖 추정) · VAT 항목별 반올림<br>
+          · <b>배민 공식은 2026-12-31 실정산서 19건 실측 기준</b>: 17건 0원 일치, PG 소액차 2건은 QNA3 245원(2%×12,000=240, +5) · MX2G 549원(2%×28,400=568, −19)로 영수증에 없는 결제수단 혼합 추정. 3% 실측 주문: 762K · ALTK · CSM8 · QLCK · SM7S(1탭으로 3% 선택).<br>
+          · 쿠팡이츠: 중개 = 주문금액(할인 전) 7.8% · PG = (주문금액−할인) 3% · 배달비 3,300원 · 광고 = 2027-01-01부터 전체 주문 5% / 그 전은 첫주문 고객 10%(VAT 별도 · 건별 1탭) · VAT 10%(사사오입, Math.round)<br>
           · 요기요 12.5%+PG 3%+대행 3,000원 · 땡겨요 2%+대행 3,000원 · 홀 카드 1.5% (정산서·약정 확인 전 임시값)<br>
-          · <b>쿠팡이츠 정산의 매장부담 할인 여부는 정산명세서 확인 전 추정치예요.</b> (정산명세서 4건 실측 0원 일치 · 첫주문 광고 10%는 건별 내역에서 1탭으로 켜고 끄기)
+          · <b>쿠팡이츠 정산 공식은 정산명세서 16건(12/31 전수) 실측 0원 일치예요.</b> 단 고객용 영수증에 쿠팡부담/상점부담 할인 구분 표기가 없어, 쿠팡(플랫폼)부담 할인이 섞인 주문은 할인이 과대 차감될 수 있어요(12/31 16건 중 2건: 0A1M2Y 1,000원 · 2C5UAE 2,000원). 또 2HRTFK는 고객용 영수증이 아직 없어 매장용만으로 반영했으니, 이 3건 때문에 12/31 쿠팡 합계는 실제 정산서(161,337원)보다 967원 낮게(160,370원) 계산돼요. 광고는 2027-01-01부터 전체 5% 자동 ON, 그 전은 첫주문 10% 건별 1탭.
         </div>
       </details>
-      <p class="card-sub">화면이 켜져 있을 때만 20초마다 자동으로 갱신해요. 토큰과 API 주소는 이 기기 브라우저에만 저장되고, 어디에도 표시·기록되지 않습니다.</p>
+      <p class="card-sub">화면이 켜져 있을 때만 15초마다 자동으로 갱신해요. 토큰과 API 주소는 이 기기 브라우저에만 저장되고, 어디에도 표시·기록되지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -472,16 +535,17 @@ button, input, select { font: inherit; }
  * 외부 CSV/JSON 문자열은 화면에 넣기 전 반드시 esc() 로 이스케이프한다. */
 
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyUpmKUB1PI9z4ABCTkXS71iZ_fuYEqDWVXPUo3Nfe_uRJRd1FV1g0CVDjjjY4VL7vOkg/exec';
-const POLL_MS = 20000;
+const POLL_MS = 15000;
 
 /* 채널 수수료 규칙 — 미니앱 DEFAULT_CHANNELS 와 동일
  *  - 반올림 기본값: 중개 round, 부가세 round (미니앱 calcOrder 와 같음)
- *  - baemin_od: vatRound 'floor' · 카드결제 2% · 배달비 3,300원
+ *  - baemin_od (12/31 배민 실정산서 19건 실측): 중개=(실결제−사장님부담 배달팁할인)×7.8% round · PG 2.0% 기본(14/19) + 건별 1탭 3.0%(5/19) · 배달비 3,300원 · VAT 는 합계가 아니라 항목별 10% half-up 반올림의 합(19/19 0원 일치)
+ *  - baemin_store (3HUP 실측): 중개 6.8% · PG 2.0% · 배달비 0원 · VAT 항목별 반올림 → 입금 9,393원 0원 일치 · (대행비 3,000원은 정산서 밖 별도 추정)
  *  - coupang  : 중개=할인 전 주문금액 × 7.8% · PG=(주문금액-할인) × 3% · 배달비 3,300원 · VAT round
- *  - 요기요/땡겨요/배민 가게: 대행비 3,000원(추정) */
+ *  - 요기요/땡겨요: 대행비 3,000원(추정) */
 const CHANNELS = {
-  baemin_od:    { id: 'baemin_od',    label: '배민 배민배달(알뜰·한집)', brokerPct: 7.8,  pgPct: 3.0, pgPctCard: 2.0, fixedDelivery: 3300, agencyFee: 0,    vatPct: 10, brokerRound: 'round', vatRound: 'floor' },
-  baemin_store: { id: 'baemin_store', label: '배민 가게배달',            brokerPct: 6.8,  pgPct: 3.0, fixedDelivery: 0, agencyFee: 3000, vatPct: 10 },
+  baemin_od:    { id: 'baemin_od',    label: '배민 배민배달(알뜰·한집)', brokerPct: 7.8,  pgPct: 2.0, pgPctAlt: 3.0, fixedDelivery: 3300, agencyFee: 0,    vatPct: 10, brokerRound: 'round', vatMode: 'parts', pgToggle: true },
+  baemin_store: { id: 'baemin_store', label: '배민 가게배달',            brokerPct: 6.8,  pgPct: 2.0, pgPctAlt: 3.0, fixedDelivery: 0, agencyFee: 3000, vatPct: 10, vatMode: 'parts', pgToggle: true },
   baemin_pick:  { id: 'baemin_pick',  label: '배민 포장',                brokerPct: 6.8,  pgPct: 3.0, fixedDelivery: 0, agencyFee: 0,    vatPct: 10 },
   coupang:      { id: 'coupang',      label: '쿠팡이츠',                 brokerPct: 7.8,  pgPct: 3.0, fixedDelivery: 3300, agencyFee: 0,    vatPct: 10, feeBase: 'gross', pgBase: 'afterAllDisc', brokerRound: 'round', vatRound: 'round' },
   yogiyo:       { id: 'yogiyo',       label: '요기요 가게배달',          brokerPct: 12.5, pgPct: 3.0, fixedDelivery: 0, agencyFee: 3000, vatPct: 10 },
@@ -493,9 +557,13 @@ const CHANNELS = {
 const CH_SHORT = { baemin_od: '배민 알뜰', baemin_store: '배민 가게', baemin_pick: '배민 포장', coupang: '쿠팡이츠', yogiyo: '요기요', yogiyo_od: '요기 배달', ddangyo: '땡겨요', hall: '매장 홀', direct: '기타' };
 const CH_CARD_ORDER = ['baemin_od', 'baemin_store', 'coupang', 'yogiyo', 'ddangyo', 'hall'];
 const CH_ALL_ORDER = ['baemin_od', 'baemin_store', 'baemin_pick', 'coupang', 'yogiyo', 'yogiyo_od', 'ddangyo', 'hall', 'direct'];
-/* 쿠팡이츠 첫주문 고객 광고비 10%(VAT 별도) — 실측 확정(정산명세서 4건 0원 일치)이라 기본 ON
- * 단, 사용자가 건별 내역에서 1탭으로 언제든 켜고 끌 수 있고 선택은 localStorage 에 저장된다. */
-const DEFAULT_FIRST_AD_KEYS = ['27VVM1', 'CP-133205'];
+/* 쿠팡이츠 광고비(부가세 별도) — 주문일 자동 분기
+ *  · 주문일 <  '2027-01-01': 첫주문 고객 광고 10% (실측 정산서 12/30 27VVM1/CP-133205 + 12/31 6건이 기본 ON)
+ *  · 주문일 >= '2027-01-01': 전체 고객 광고 5% ON (2027-01-01 07:25 전환) — 모든 쿠팡 주문 기본 ON
+ * 어느 날짜든 사용자가 건별 내역에서 1탭으로 언제든 켜고 끌 수 있고 선택은 localStorage 에 저장된다. */
+const CP_ALL_AD_START_DATE = '2027-01-01';
+const CP_ALL_AD_PCT = 5;
+const DEFAULT_FIRST_AD_KEYS = ['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y', '097387', '0RM8W7', '1VN22W'];
 const FIRST_AD_PCT = 10;
 const LEDGER_CH_MAP = { baemin: 'baemin_od', baemin_store: 'baemin_store', baemin_pick: 'baemin_pick', coupang: 'coupang', yogiyo: 'yogiyo', yogiyo_od: 'yogiyo_od', ddangyo: 'ddangyo', hall: 'hall', direct: 'direct', other: 'direct' };
 
@@ -603,7 +671,9 @@ const COL_ALIASES = {
   raw_file: ['원문파일', 'rawfile', 'sourcefile'],
   /* 확장 호환(표시 전용): v2.8.12+ 쿠팡 `배달비`·`배달비할인`, `기본배달팁`·`배달팁할인` */
   tip_base: ['기본배달팁', 'basedeliverytip', 'deliveryfee', '배달비'],
-  tip_discount: ['배달팁할인', 'deliverytipdiscount', 'deliveryfeediscount', '배달비할인']
+  tip_discount: ['배달팁할인', 'deliverytipdiscount', 'deliveryfeediscount', '배달비할인'],
+  /* v1.0.10: 배민 영수증 `└ 배달팁 할인` 줄에 (배민분담포함)이 없는 경우 = 사장님부담(VAT 포함 인쇄금액, 예: 1,900 → VAT별도 1,727) */
+  tip_store: ['사장님부담배달팁할인', '배달팁할인사장님부담', '배달팁할인매장부담', 'storetipdiscount', 'tipstore']
 };
 function normH(s) { return String(s === null || s === undefined ? '' : s).replace(/[\s_\-()\[\]{}:/\.]/g, '').toLowerCase(); }
 function mapColumns(headerRow) {
@@ -712,16 +782,20 @@ function parseOrdersCsv(text, fallbackName) {
     const tip = parseIntStrict(cell(r, 'tip'));
     const tipBase = parseIntStrict(cell(r, 'tip_base'));
     const tipDiscount = parseIntStrict(cell(r, 'tip_discount'));
+    const tipStore = parseIntStrict(cell(r, 'tip_store'));
     const pmRaw = cell(r, 'pay_method');
     const payMethod = pmRaw.indexOf('카드') >= 0 ? 'card' : ((pmRaw.indexOf('선불') >= 0 || pmRaw.indexOf('결제완료') >= 0) ? 'prepaid' : '');
+    /* v1.0.9: 쿠팡 자동 검증 배지용 원문 — 결제방식/배달팁 칸이 공백인지 그대로 보존 */
+    const payRaw = cleanStr(pmRaw, 60);
+    const tipRaw = cleanStr(cell(r, 'tip'), 30);
     const checkRaw = cell(r, 'check');
     const check = checkRaw.indexOf('확인') >= 0 ? '확인필요' : (checkRaw.toUpperCase().indexOf('OK') === 0 ? 'OK' : '');
     out.push({
       date: date, time: time, dtKey: dtKey, ch: ch, orderNo: orderNo,
       items: items, detail: detail,
       orderAmount: orderAmount, discount: discount, paid: paid, payout: payout,
-      tip: tip, tipBase: tipBase, tipDiscount: tipDiscount,
-      payMethod: payMethod, check: check, orderType: cleanStr(cell(r, 'order_type'), 40),
+      tip: tip, tipBase: tipBase, tipDiscount: tipDiscount, tipStore: tipStore,
+      payMethod: payMethod, payRaw: payRaw, tipRaw: tipRaw, check: check, orderType: cleanStr(cell(r, 'order_type'), 40),
       rawFile: cleanStr(cell(r, 'raw_file'), 200),
       source: cleanStr(fallbackName, 80)
     });
@@ -967,7 +1041,9 @@ function buildAllData(payload) {
         items: parseItems(o.items || ''), detail: o.detail || '', rawItems: o.items || '',
         gross: o.orderAmount, disc: o.discount, paid: o.effectivePaid, originalPaid: o.originalPaid,
         tipExcluded: o.tipExcluded || 0, tip: o.tip, tipBase: o.tipBase, tipDiscount: o.tipDiscount,
+        tipStore: Number(o.tipStore) || 0, pgPctOverride: null,
         payoutOverride: o.payout, payMethod: o.payMethod || 'prepaid', pay: o.payMethod || '',
+        payRaw: o.payRaw || '', tipRaw: o.tipRaw || '',
         check: o.check, orderType: o.orderType, source: o.source, dtKey: o.dtKey || '',
         hallSummary: false, hallReceipt: false, orderCount: 1, adPct: 0, isFirstAd: false
       });
@@ -1011,34 +1087,56 @@ function firstAdKey(o) {
   if (!o) return '';
   return String(o.no || o.dtKey || o.id || '').trim();
 }
+function isAllAdDate(o) {
+  return !!(o && o.date && String(o.date) >= CP_ALL_AD_START_DATE);
+}
+function coupangAdPctFor(o) {
+  return isAllAdDate(o) ? CP_ALL_AD_PCT : FIRST_AD_PCT;
+}
 function defaultFirstAdOn(o) {
   if (!o || o.ch !== 'coupang') return false;
+  if (isAllAdDate(o)) return true;   // 2027-01-01~ 전체 고객 광고 5% 기본 ON
   return DEFAULT_FIRST_AD_KEYS.indexOf(firstAdKey(o)) >= 0;
 }
 
-/* 정산 계산 — 미니앱 calcOrder() 의 수수료·실입금 부분과 100% 동일 (+ 쿠팡 첫주문 광고 10%) */
+/* 정산 계산 — 미니앱 calcOrder() 의 수수료·실입금 부분과 동일 (+ 쿠팡 광고 10%/5% 날짜 분기
+ *  + v1.0.10 배민 실측 공식: PG 2.0% 기본/건별 3.0% 토글 · VAT 항목별 반올림 · 사장님부담 배달팁할인) */
 function calcFee(o) {
   const ch = CHANNELS[o.ch] || CHANNELS.direct;
   const isCard = (o.payMethod || '') === 'card';
-  const bkBase = ch.feeBase === 'gross' ? o.gross : o.paid;
-  const pgBase = ch.pgBase === 'afterAllDisc' ? Math.max(0, o.gross - o.disc) : o.paid;
+  /* 사장님부담 배달팁할인: 영수증 인쇄금액(VAT 포함, 예 1,900/1,000) → VAT별도 = floor(인쇄/1.1) (1,727/909) */
+  const tipStoreIncl = (o.tipStore && Number(o.tipStore) > 0) ? Number(o.tipStore) : 0;
+  const tipStoreExcl = tipStoreIncl > 0 ? Math.floor(tipStoreIncl / 1.1) : 0;
+  const bkBase = ch.feeBase === 'gross' ? o.gross : Math.max(0, o.paid - tipStoreIncl);
+  const pgBase = ch.pgBase === 'afterAllDisc' ? Math.max(0, o.gross - o.disc) : Math.max(0, o.paid - tipStoreIncl);
   const bkRound = ch.brokerRound === 'floor' ? Math.floor : Math.round;
   const vatRound = ch.vatRound === 'floor' ? Math.floor : Math.round;
-  const pgPctUsed = (isCard && ch.pgPctCard !== undefined) ? Number(ch.pgPctCard) : (Number(ch.pgPct) || 0);
+  let pgPctUsed;
+  if (o.pgPctOverride !== null && o.pgPctOverride !== undefined && o.pgPctOverride !== '') pgPctUsed = Number(o.pgPctOverride);
+  else if (isCard && ch.pgPctCard !== undefined) pgPctUsed = Number(ch.pgPctCard);
+  else pgPctUsed = Number(ch.pgPct) || 0;
   const broker = bkRound(bkBase * (Number(ch.brokerPct) || 0) / 100);
   const pg = bkRound(pgBase * pgPctUsed / 100);
   const dlv = Number(ch.fixedDelivery) || 0;
   const adPct = (o.ch === 'coupang') ? (Number(o.adPct) || 0) : 0;
   const ad = adPct > 0 ? Math.round(bkBase * adPct / 100) : 0;
-  const vat = (Number(ch.vatPct) || 0) ? vatRound((broker + pg + dlv + ad) * Number(ch.vatPct) / 100) : 0;
-  const payoutCalc = o.paid - broker - pg - dlv - ad - vat;
+  let vat = 0;
+  if (Number(ch.vatPct) || 0) {
+    if (ch.vatMode === 'parts') {
+      /* 배민 실측: 부가세 = 항목별 10% half-up 반올림의 합 — 중개·결제정산·배달비·사장님부담 배달팁할인(VAT별도) */
+      vat = Math.round(broker / 10) + Math.round(pg / 10) + Math.round(dlv / 10) + Math.round(tipStoreExcl / 10) + Math.round(ad / 10);
+    } else {
+      vat = vatRound((broker + pg + dlv + ad) * Number(ch.vatPct) / 100);
+    }
+  }
+  const payoutCalc = o.paid - broker - pg - dlv - ad - vat - tipStoreExcl;
   const payout = (o.payoutOverride !== null && o.payoutOverride !== undefined && o.payoutOverride !== '') ? Number(o.payoutOverride) : payoutCalc;
   const agency = Number(ch.agencyFee) || 0;
-  return { broker: broker, pg: pg, dlv: dlv, ad: ad, adPct: adPct, vat: vat, agency: agency, payout: payout, net: payout - agency, pgPctUsed: pgPctUsed };
+  return { broker: broker, pg: pg, dlv: dlv, ad: ad, adPct: adPct, vat: vat, agency: agency, payout: payout, net: payout - agency, pgPctUsed: pgPctUsed, tipStoreIncl: tipStoreIncl, tipStoreExcl: tipStoreExcl };
 }
 
 function summarize(calcs) {
-  const s = { list: 0, paid: 0, disc: 0, broker: 0, pg: 0, dlv: 0, ad: 0, vat: 0, agency: 0, payout: 0, net: 0, count: 0, deliveryCount: 0, hallCount: 0, deduct: 0 };
+  const s = { list: 0, paid: 0, disc: 0, broker: 0, pg: 0, dlv: 0, ad: 0, vat: 0, tipStore: 0, agency: 0, payout: 0, net: 0, count: 0, deliveryCount: 0, hallCount: 0, deduct: 0 };
   calcs.forEach((x) => {
     const o = x.o, c = x.c;
     const n = countOf(o);
@@ -1046,15 +1144,16 @@ function summarize(calcs) {
     if (o.ch === 'hall') s.hallCount += n; else s.deliveryCount += 1;
     s.list += o.gross; s.paid += o.paid; s.disc += o.disc;
     s.broker += c.broker; s.pg += c.pg; s.dlv += c.dlv; s.ad += c.ad; s.vat += c.vat; s.agency += c.agency;
+    s.tipStore += (c.tipStoreExcl || 0);
     s.payout += c.payout; s.net += c.net;
   });
-  s.deduct = s.disc + s.broker + s.pg + s.dlv + s.ad + s.vat + s.agency;
+  s.deduct = s.disc + s.broker + s.pg + s.dlv + s.ad + s.vat + s.agency + s.tipStore;
   return s;
 }
 
 /* 선택 날짜의 주문 목록 (배달 CSV + 홀)
- * firstAdResolver(o): 쿠팡 첫주문 광고 10% 적용 여부 (생략 시 DEFAULT_FIRST_AD_KEYS 기본값) */
-function buildDay(all, date, firstAdResolver) {
+ * firstAdResolver(o): 쿠팡 광고 적용 여부 (생략 시 2027-01-01~ 전체 5% ON · 그 전 DEFAULT_FIRST_AD_KEYS) */
+function buildDay(all, date, firstAdResolver, baeminPgResolver) {
   const deliv = (all.delivByDate[date] || []).slice();
   const hall = all.hall;
   const hallHd = hallForDate(hall, date);
@@ -1096,7 +1195,11 @@ function buildDay(all, date, firstAdResolver) {
   const resolveFirstAd = (typeof firstAdResolver === 'function') ? firstAdResolver : defaultFirstAdOn;
   orders.forEach((o) => {
     o.adPct = 0; o.isFirstAd = false;
-    if (o.ch === 'coupang' && resolveFirstAd(o)) { o.adPct = FIRST_AD_PCT; o.isFirstAd = true; }
+    if (o.ch === 'coupang' && resolveFirstAd(o)) { o.adPct = coupangAdPctFor(o); o.isFirstAd = true; }
+    if (o.ch === 'baemin_od' || o.ch === 'baemin_store') {
+      const pct = (typeof baeminPgResolver === 'function') ? baeminPgResolver(o) : (Number((CHANNELS[o.ch] || {}).pgPct) || 2);
+      o.pgPctOverride = (pct === 3) ? 3 : 2;
+    }
   });
   const calcs = orders.map((o) => ({ o: o, c: calcFee(o) }));
   const sorted = calcs.slice().sort((a, b) => {
@@ -1151,6 +1254,341 @@ function buildHourlySVG(calcs) {
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="시간별 누적 실입금 차트">' + grid +
     '<path d="' + area + '" fill="rgba(217,48,79,0.12)"/>' + linePath + marks + labels + '</svg>';
 }
+
+/* ---------- 시간대별 매출 · 건수 (복합 차트 · 채널별 누적 막대) ---------- */
+function buildHourlyStatsComboSVG(st) {
+  const list = st.hours;
+  const W = 360, H = 152, padL = 14, padR = 10, yTop = 18, yBot = 108;
+  const plotW = W - padL - padR;
+  const n = list.length;
+  const slotW = plotW / n;
+  const barW = Math.max(10, Math.min(26, slotW * 0.56));
+  const maxAmt = Math.max.apply(null, list.map(function (b) { return b.amt; }).concat([1]));
+  const maxN = Math.max.apply(null, list.map(function (b) { return b.n; }).concat([1]));
+  const barArea = (yBot - yTop) * 0.88;
+  const cntArea = (yBot - yTop) * 0.96;
+  const cx = function (i) { return padL + slotW * (i + 0.5); };
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="시간대별 주문금액 막대와 건수 선 복합 차트">';
+  s += '<line x1="' + padL + '" y1="' + yBot + '" x2="' + (W - padR) + '" y2="' + yBot + '" stroke="#e6e8ec" stroke-width="1"/>';
+  list.forEach(function (b, i) {
+    if (st.sel !== b.h) return;
+    s += '<rect x="' + (cx(i) - slotW / 2 + 1).toFixed(1) + '" y="' + (yTop - 4) + '" width="' + (slotW - 2).toFixed(1) + '" height="' + (yBot - yTop + 8) + '" rx="6" fill="rgba(37,99,235,0.10)"/>';
+  });
+  list.forEach(function (b, i) {
+    if (!(b.amt > 0)) return;
+    const h = Math.max(2, b.amt / maxAmt * barArea);
+    const peak = !!(st.peakAmt && b.amt === st.peakAmt.amt);
+    s += '<rect x="' + (cx(i) - barW / 2).toFixed(1) + '" y="' + (yBot - h).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (peak ? '#c8233c' : '#f0a6b0') + '"/>';
+  });
+  const pts = list.map(function (b, i) { return cx(i).toFixed(1) + ',' + (yBot - (b.n / maxN) * cntArea).toFixed(1); });
+  if (pts.length > 1) s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+  list.forEach(function (b, i) {
+    if (!(b.n > 0)) return;
+    const py = yBot - (b.n / maxN) * cntArea;
+    const peak = !!(st.peakN && b.n === st.peakN.n);
+    s += '<circle cx="' + cx(i).toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (peak ? 3.6 : 3) + '" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>';
+    s += '<text x="' + cx(i).toFixed(1) + '" y="' + Math.max(10, py - 6).toFixed(1) + '" font-size="9.5" font-weight="800" fill="#2563eb" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="2.4">' + b.n + '건</text>';
+  });
+  list.forEach(function (b, i) {
+    const peak = !!(st.peakAmt && b.amt === st.peakAmt.amt && b.amt > 0);
+    s += '<text x="' + cx(i).toFixed(1) + '" y="' + (yBot + 14) + '" font-size="9.5" font-weight="' + (peak ? '800' : '600') + '" fill="' + (peak ? '#c8233c' : '#6b7280') + '" text-anchor="middle">' + b.h + '시</text>';
+    s += '<text x="' + cx(i).toFixed(1) + '" y="' + (yBot + 26) + '" font-size="8.5" font-weight="700" fill="' + (peak ? '#c8233c' : '#9ca3af') + '" text-anchor="middle">' + hourAmountShort(b.amt) + '</text>';
+  });
+  list.forEach(function (b, i) {
+    s += '<rect x="' + (cx(i) - slotW / 2).toFixed(1) + '" y="0" width="' + slotW.toFixed(1) + '" height="' + H + '" fill="transparent" data-hh="' + b.h + '" role="button" aria-label="' + b.h + '시 ' + b.n + '건 ' + numFmt(b.amt) + '원"/>';
+  });
+  return s + '</svg>';
+}
+function buildHourlyStatsChannelHTML(st, metric) {
+  const list = st.hours;
+  const isCount = metric === 'count';
+  const maxV = Math.max.apply(null, list.map(function (b) { return isCount ? b.n : b.amt; }).concat([1]));
+  const BAR_H = 92;
+  const cols = list.map(function (b) {
+    const peak = isCount
+      ? !!(st.peakN && b.n === st.peakN.n && b.n > 0)
+      : !!(st.peakAmt && b.amt === st.peakAmt.amt && b.amt > 0);
+    let segs = '';
+    HOUR_GROUPS.forEach(function (g) {
+      const gv = b.ch[g.id] ? (isCount ? b.ch[g.id].n : b.ch[g.id].amt) : 0;
+      if (!(gv > 0)) return;
+      const hp = Math.max(2, gv / maxV * BAR_H);
+      segs += '<span class="hs-seg-part" style="height:' + hp.toFixed(1) + 'px;background:' + g.color + '"></span>';
+    });
+    return '<button type="button" class="hs-col' + (st.sel === b.h ? ' sel' : '') + (peak ? ' peak' : '') + '" data-hh="' + b.h + '" aria-label="' + b.h + '시 ' + b.n + '건 ' + numFmt(b.amt) + '원">' +
+      '<span class="hs-col-total">' + (isCount ? (b.n + '건') : hourAmountShort(b.amt)) + '</span>' +
+      '<span class="hs-stack-bar">' + (segs || '<span class="hs-seg-part" style="height:2px;background:#e6e8ec"></span>') + '</span>' +
+      '<span class="hs-col-h">' + b.h + '시</span></button>';
+  }).join('');
+  return '<div class="hs-stack" role="group" aria-label="시간대별 채널 누적 막대">' + cols + '</div>';
+}
+function hourlyStatsLegendHTML(st) {
+  let html = '';
+  HOUR_GROUPS.forEach(function (g) {
+    const t = st.chTotals[g.id];
+    if (!t) return;
+    html += '<span><i class="dot" style="background:' + g.color + '"></i>' + esc(g.label) + ' <b>' + t.n + '건</b> · ' + won(t.amt) + '</span>';
+  });
+  return html ? ('<div class="hs-legend">' + html + '</div>') : '';
+}
+function hourlyStatsShareHTML(st) {
+  if (!(st.totalAmt > 0)) return '';
+  let bar = '', leg = '';
+  st.periods.forEach(function (p) {
+    if (!(p.amt > 0)) return;
+    const pct = p.amt / st.totalAmt * 100;
+    bar += '<span style="width:' + pct.toFixed(2) + '%;background:' + p.color + '"></span>';
+    leg += '<span><i class="dot" style="background:' + p.color + '"></i>' + esc(p.label) + ' <b>' + p.n + '건 · ' + won(p.amt) + ' · ' + pct.toFixed(1) + '%</b></span>';
+  });
+  return '<div class="hs-share"><div class="hs-share-head"><span>시간대 비중</span><span class="hs-sub">주문금액 기준</span></div>' +
+    '<div class="hs-share-bar" role="img" aria-label="점심·오후·그 외 시간대 비중 막대">' + bar + '</div>' +
+    '<div class="hs-share-legend">' + leg + '</div></div>';
+}
+function hourlyStatsNoteHTML(st) {
+  let html = '';
+  if (st.hallMissing > 0) html += '<div class="hs-note warn">홀 ' + st.hallMissing + '건은 시간별 영수증 미수집으로 배달 기준</div>';
+  else if (st.hallIncluded > 0) html += '<div class="hs-note">홀 ' + st.hallIncluded + '건 포함 · 이지포스 영수증 시간 기준</div>';
+  if (st.noTime > 0) html += '<div class="hs-note">시간 정보 없는 주문 ' + st.noTime + '건은 시간대 집계에서 제외</div>';
+  return html;
+}
+function hourlyStatsDetailHTML(b, st) {
+  const bits = [];
+  HOUR_GROUPS.forEach(function (g) {
+    const c = b.ch[g.id];
+    if (c && c.n > 0) bits.push(esc(g.label) + ' ' + c.n);
+  });
+  return '<b>' + b.h + '시</b> · 총 ' + b.n + '건 · ' + won(b.amt) + ' <span class="muted">(' + (bits.join(' · ') || '주문 없음') + ')</span>';
+}
+function renderHourlyStats() {
+  const root = $('hourlyStats');
+  const day = getDay();
+  if (!root || !day) return;
+  const st = hourlyStats(day);
+  const view = state.hourlyView === 'channel' ? 'channel' : 'combo';
+  const bCombo = $('hsViewCombo'), bChan = $('hsViewChannel');
+  if (bCombo) { bCombo.classList.toggle('active', view === 'combo'); bCombo.setAttribute('aria-selected', view === 'combo' ? 'true' : 'false'); }
+  if (bChan) { bChan.classList.toggle('active', view === 'channel'); bChan.setAttribute('aria-selected', view === 'channel' ? 'true' : 'false'); }
+  if (!st.hours.length) {
+    root.innerHTML = '<div class="hs-empty">' + esc(day.date || '') + ' 에는 시간별 주문 기록이 없어요.</div>' + hourlyStatsNoteHTML(st);
+    return;
+  }
+  const selHour = (typeof state.hourlySel === 'number') ? state.hourlySel : null;
+  st.sel = st.hours.some(function (b) { return b.h === selHour; }) ? selHour : null;
+  if (state.hourlySel !== st.sel) state.hourlySel = st.sel;
+  let html = '';
+  html += '<div class="hs-sum"><span>' + esc(hourRangeText(st.firstH, st.lastH)) + ' · ' + (st.hallIncluded > 0 ? '홀 포함' : '배달 기준') + '</span><b>' + st.totalN + '건 · ' + won(st.totalAmt) + '</b></div>';
+  if (st.peakAmt || st.peakN) {
+    const amtSub = st.peakAmt ? (st.peakAmt.n + '건' + (st.peakAmtHs.length > 1 ? ' · 공동 ' + st.peakAmtHs.length + '개 시간' : '')) : '-';
+    const nSub = st.peakN ? ((st.peakNHs.length > 1) ? ('공동 ' + st.peakNHs.length + '개 시간') : ('매출 ' + won(st.peakN.amt))) : '-';
+    html += '<div class="hs-peaks">' +
+      '<div class="hs-peak amt"><div class="k">🔥 매출 피크</div><div class="v">' + (st.peakAmt ? (esc(hourListText(st.peakAmtHs)) + ' · ' + won(st.peakAmt.amt)) : '-') + '</div><div class="s">' + esc(amtSub) + '</div></div>' +
+      '<div class="hs-peak cnt"><div class="k">🧾 건수 피크</div><div class="v">' + (st.peakN ? (esc(hourListText(st.peakNHs)) + ' · ' + st.peakN.n + '건') : '-') + '</div><div class="s">' + esc(nSub) + '</div></div>' +
+      '</div>';
+  }
+  if (view === 'channel') {
+    const metric = state.hourlyMetric === 'count' ? 'count' : 'amt';
+    html += '<div class="hs-toolrow"><div class="hs-seg hs-seg-sm" role="group" aria-label="채널별 누적 막대 기준">' +
+      '<button type="button" class="hs-seg-btn' + (metric === 'amt' ? ' active' : '') + '" data-hm="amt" aria-pressed="' + (metric === 'amt' ? 'true' : 'false') + '">매출</button>' +
+      '<button type="button" class="hs-seg-btn' + (metric === 'count' ? ' active' : '') + '" data-hm="count" aria-pressed="' + (metric === 'count' ? 'true' : 'false') + '">건수</button>' +
+      '</div><span class="hs-sub">배민 · 쿠팡이츠 · 요기요 · 땡겨요 · 홀 누적</span></div>';
+    html += buildHourlyStatsChannelHTML(st, metric);
+    html += hourlyStatsLegendHTML(st);
+  } else {
+    html += '<div class="hs-chart">' + buildHourlyStatsComboSVG(st) + '</div>';
+    html += '<div class="hs-legend"><span><i class="dot" style="background:#f0a6b0"></i>막대 주문금액(만원)</span><span><i class="dot" style="background:#c8233c"></i>피크 시간</span><span><i class="dot" style="background:#2563eb"></i>선·점 건수</span></div>';
+  }
+  const selB = st.hours.filter(function (b) { return b.h === st.sel; })[0];
+  if (selB) html += '<div class="hs-tip" role="status">' + hourlyStatsDetailHTML(selB, st) + '</div>';
+  else html += '<div class="hs-hint">막대를 누르면 그 시간대 상세 숫자가 보여요</div>';
+  html += hourlyStatsShareHTML(st);
+  html += hourlyStatsNoteHTML(st);
+  root.innerHTML = html;
+  bindHourlyStatsEvents();
+}
+function bindHourlyStatsEvents() {
+  const root = $('hourlyStats');
+  if (!root) return;
+  const hourEls = root.querySelectorAll('[data-hh]');
+  for (let i = 0; i < hourEls.length; i++) {
+    (function (el) {
+      el.addEventListener('click', function () {
+        const h = Number(el.getAttribute('data-hh'));
+        state.hourlySel = (state.hourlySel === h) ? null : h;
+        renderHourlyStats();
+      });
+    })(hourEls[i]);
+  }
+  const mEls = root.querySelectorAll('[data-hm]');
+  for (let i = 0; i < mEls.length; i++) {
+    (function (el) {
+      el.addEventListener('click', function () { setHourlyMetric(el.getAttribute('data-hm')); });
+    })(mEls[i]);
+  }
+}
+function setHourlyView(v) {
+  const next = (v === 'channel') ? 'channel' : 'combo';
+  if (state.hourlyView === next) return;
+  state.hourlyView = next;
+  writeStore(HOURLY_VIEW_KEY, next);
+  renderHourlyStats();
+  toast(next === 'channel' ? '시간대별 보기: 채널별 누적 막대' : '시간대별 보기: 복합 (막대 매출 + 선 건수)');
+}
+function setHourlyMetric(m) {
+  const next = (m === 'count') ? 'count' : 'amt';
+  if (state.hourlyMetric === next) return;
+  state.hourlyMetric = next;
+  writeStore(HOURLY_METRIC_KEY, next);
+  renderHourlyStats();
+}
+/* ---------- v1.0.9: 쿠팡이츠 자동 검증 배지 (사장님이 16건을 일일이 대조하지 않게) ----------
+ * ① 고객용 미수신 (⚠️ 고객용 누락 · 할인 확인)
+ *    쿠팡 주문인데 CSV '결제방식' 칸이 공백이거나(2HRTFK 패턴: 매장용 1통만 들어와 결제방식 ''·할인 0),
+ *    12/31~ CSV에서 '배달팁' 칸이 공백이면 고객용 영수증이 안 들어온 것으로 본다.
+ *    (12/30 이전 CSV는 배달비 0을 빈칸으로 써서 배달팁 공백만으로는 판단하지 않는다 — 수집기 v2.8.14부터 0을 채움)
+ * ② 쿠팡부담 혼입 의심 (⚠️ 할인 확인 · 쿠팡부담 혼입 의심 — '추정')
+ *    고객용 영수증 원문에는 '할인금액' 한 줄만 찍히고 쿠팡부담/상점부담 구분이 없다(12/31 고객용 15통 전부 0회).
+ *    그래서 할인금액이 현재 상점부담으로 설정 가능한 조합을 벗어날 때만 경고한다.
+ *      · 2027-01-01~ 설정: 즉시 1,000 + [첫주문 쿠폰 1,000] + [딱 1인분 800/1,000/1,500]
+ *        → 가능한 합계 1,000 / 1,800 / 2,000 / 2,500 / 2,800 / 3,000 / 3,500
+ *      · 그 전(이전 설정): 상한 3,500 초과 또는 1,000 미만만 '추정 의심'
+ *        (12/31 실측 상점부담 1,000~3,100은 오탐 없이 통과, 4,900원 2C5UAE만 잡힘)
+ *    ※ 100% 일치가 아닌 추정이므로 배지 문구도 '의심'으로만 표시한다. */
+const CP_DISC_ALLOWED_2027 = [1000, 1800, 2000, 2500, 2800, 3000, 3500];
+const CP_DISC_MIN = 1000;
+const CP_DISC_MAX = 3500;
+const CP_TIP_COL_START_DATE = '2026-12-31';
+
+function coupangCustomerMissing(o) {
+  if (!o || o.ch !== 'coupang') return false;
+  const pay = String(o.payRaw === null || o.payRaw === undefined ? '' : o.payRaw).trim();
+  const tip = String(o.tipRaw === null || o.tipRaw === undefined ? '' : o.tipRaw).trim();
+  if (pay === '') return true;
+  if (tip === '' && String(o.date || '') >= CP_TIP_COL_START_DATE) return true;
+  return false;
+}
+
+function coupangDiscountSuspect(o) {
+  if (!o || o.ch !== 'coupang') return null;
+  if (coupangCustomerMissing(o)) return null; // ① 고객용 누락 배지가 우선(할인 0은 빈칸 때문)
+  const d = Math.abs(Number(o.disc) || 0);
+  if (isAllAdDate(o)) {
+    if (CP_DISC_ALLOWED_2027.indexOf(d) < 0) return d < CP_DISC_MIN ? 'under' : (d > CP_DISC_MAX ? 'over' : 'combo');
+    return null;
+  }
+  if (d < CP_DISC_MIN) return 'under';
+  if (d > CP_DISC_MAX) return 'over';
+  return null;
+}
+
+/* 하루 계산 목록에서 쿠팡 주문만 골라 경고 배지 대상을 센다. */
+function verifyCoupangOrders(calcs) {
+  const out = { missing: [], suspect: [], flagged: 0 };
+  (calcs || []).forEach((x) => {
+    const o = x && x.o;
+    if (!o || o.ch !== 'coupang') return;
+    if (coupangCustomerMissing(o)) out.missing.push(o);
+    else {
+      const kind = coupangDiscountSuspect(o);
+      if (kind) out.suspect.push({ o: o, kind: kind });
+    }
+  });
+  out.flagged = out.missing.length + out.suspect.length;
+  return out;
+}
+/* ================= 시간대별 매출 · 건수 (미리보기 시안 v1.1.0) =================
+ * 실시간 day.calcs 로 시간대별 주문금액(매출) · 건수를 만든다(외부 라이브러리 0).
+ *  - 날짜를 바꾸면 renderHome 이 다시 그려 늘 그 날짜 기준이다.
+ *  - 홀: 영수증(receipts_by_date[date])이 있으면 hallReceipt 행(시간 있음)이 그대로 시간대에 포함되고,
+ *    합계 행(hallSummary)만 있는 날은 주문 시각이 없으므로 시간대에서 빼고 '미수집 안내'에만 센다.
+ *    → 수집기가 홀 시간별 영수증을 채우면 자동으로 홀 시간대 건수·매출도 포함된다. */
+const HOUR_GROUPS = [
+  { id: 'baemin',  label: '배민',     color: '#0d9488' },
+  { id: 'coupang', label: '쿠팡이츠', color: '#2563eb' },
+  { id: 'yogiyo',  label: '요기요',   color: '#d97706' },
+  { id: 'ddangyo', label: '땡겨요',   color: '#9333ea' },
+  { id: 'hall',    label: '홀',       color: '#475569' },
+  { id: 'etc',     label: '기타',     color: '#9ca3af' }
+];
+function hourGroupOf(ch) {
+  if (ch === 'baemin_od' || ch === 'baemin_store' || ch === 'baemin_pick') return 'baemin';
+  if (ch === 'coupang') return 'coupang';
+  if (ch === 'yogiyo' || ch === 'yogiyo_od') return 'yogiyo';
+  if (ch === 'ddangyo') return 'ddangyo';
+  if (ch === 'hall') return 'hall';
+  return 'etc';
+}
+function hourRangeText(a, b) { return a === b ? (a + '시') : (a + '~' + b + '시'); }
+function hourListText(hs) {
+  if (!hs || !hs.length) return '-';
+  if (hs.length === 1) return hs[0] + '시';
+  const contiguous = hs.every(function (h, i) { return i === 0 || h === hs[i - 1] + 1; });
+  return contiguous ? (hs[0] + '·' + hs[hs.length - 1] + '시') : (hs.join('·') + '시');
+}
+function hourAmountShort(amt) {
+  const v = Number(amt) || 0;
+  if (v <= 0) return '-';
+  if (v >= 10000) {
+    const m = v / 10000;
+    return (m >= 100 ? String(Math.round(m)) : m.toFixed(1).replace(/\.0$/, '')) + '만';
+  }
+  return numFmt(v);
+}
+function hourlyStats(day) {
+  const calcs = (day && day.calcs) || [];
+  const map = {};
+  const chTotals = {};
+  let hallMissing = 0, hallIncluded = 0, noTime = 0, totalN = 0, totalAmt = 0;
+  calcs.forEach((x) => {
+    const o = (x && x.o) || {};
+    const n = countOf(o);
+    if (o.ch === 'hall') {
+      if (o.hallSummary) { hallMissing += n; return; }
+      hallIncluded += n;
+    }
+    const m = /^(\d{1,2}):/.exec(String(o.time || ''));
+    if (!m) { noTime += n; return; }
+    const h = Number(m[1]);
+    if (!(h >= 0 && h <= 23)) { noTime += n; return; }
+    const amt = Number(o.gross) || 0;
+    const b = map[h] || (map[h] = { h: h, n: 0, amt: 0, ch: {} });
+    b.n += n; b.amt += amt;
+    const g = hourGroupOf(o.ch);
+    const cb = b.ch[g] || (b.ch[g] = { n: 0, amt: 0 });
+    cb.n += n; cb.amt += amt;
+    const ct = chTotals[g] || (chTotals[g] = { n: 0, amt: 0 });
+    ct.n += n; ct.amt += amt;
+    totalN += n; totalAmt += amt;
+  });
+  const present = Object.keys(map).map(Number).sort(function (a, b) { return a - b; });
+  const hours = [];
+  if (present.length) {
+    for (let h = present[0]; h <= present[present.length - 1]; h++) hours.push(map[h] || { h: h, n: 0, amt: 0, ch: {} });
+  }
+  let peakAmt = null, peakN = null;
+  hours.forEach((b) => {
+    if (b.amt > 0 && (!peakAmt || b.amt > peakAmt.amt)) peakAmt = b;
+    if (b.n > 0 && (!peakN || b.n > peakN.n)) peakN = b;
+  });
+  const peakAmtHs = peakAmt ? hours.filter(function (b) { return b.amt === peakAmt.amt; }).map(function (b) { return b.h; }) : [];
+  const peakNHs = peakN ? hours.filter(function (b) { return b.n === peakN.n; }).map(function (b) { return b.h; }) : [];
+  /* 구간 비중: 점심 11~14시(11·12·13·14시) / 오후 15~17시(15·16·17시) / 그 외(그 밖 시간) — 겹치지 않게 100% */
+  const periods = [
+    { id: 'lunch', label: '점심 11~14시', color: '#c8233c', n: 0, amt: 0 },
+    { id: 'pm',    label: '오후 15~17시', color: '#2563eb', n: 0, amt: 0 },
+    { id: 'other', label: '그 외 시간',   color: '#9ca3af', n: 0, amt: 0 }
+  ];
+  hours.forEach(function (b) {
+    const p = (b.h >= 11 && b.h <= 14) ? periods[0] : ((b.h >= 15 && b.h <= 17) ? periods[1] : periods[2]);
+    p.n += b.n; p.amt += b.amt;
+  });
+  return {
+    date: (day && day.date) || '', hours: hours, totalN: totalN, totalAmt: totalAmt,
+    firstH: hours.length ? hours[0].h : null, lastH: hours.length ? hours[hours.length - 1].h : null,
+    peakAmt: peakAmt, peakN: peakN, peakAmtHs: peakAmtHs, peakNHs: peakNHs,
+    periods: periods, chTotals: chTotals,
+    hallMissing: hallMissing, hallIncluded: hallIncluded, noTime: noTime
+  };
+}
 /* ===== HS_CORE_END ===== */
 
 /* ================= 앱 상태 · 화면 ================= */
@@ -1158,15 +1596,27 @@ const TOK_KEY = 'hs_pwa_token';
 const API_KEY = 'hs_pwa_api_url';
 const DATE_KEY = 'hs_pwa_sel_date';
 const FIRST_AD_KEY = 'hs_pwa_first_ad';
+const BAEMIN_PG_KEY = 'hs_pwa_baemin_pg';
+const HOURLY_VIEW_KEY = 'hs_pwa_hourly_view';
+const HOURLY_METRIC_KEY = 'hs_pwa_hourly_metric';
 
 const $ = (id) => document.getElementById(id);
 const state = {
   view: '', token: '', apiUrl: DEFAULT_API_URL,
   payload: null, fingerprint: '', all: null, allFor: '', dayCache: {},
   date: '', conn: 'idle', refreshing: false, dateManual: false,
-  orderFilter: 'all', orderView: 'list', openIds: new Set(), firstAdMap: {},
-  lastCheck: null, lastFull: null, lastError: '', busy: false
+  orderFilter: 'all', orderView: 'list', openIds: new Set(), firstAdMap: {}, baeminPgMap: {},
+  hourlyView: 'combo', hourlyMetric: 'amt', hourlySel: null,
+  lastCheck: null, lastFull: null, lastError: '', busy: false,
+  refreshStarted: 0, refreshRun: 0
 };
+
+/* v2.8.18: 자동 갱신 안전장치 상수 */
+const API_TIMEOUT_MS = 15000;        // apiGet 요청 타임아웃(AbortController 미지원 브라우저도 Promise.race 로 동일)
+const REFRESH_LOCK_MS = 25000;       // refreshing 잠금 고착 방지 — 이보다 오래되면 강제 해제
+const WAKE_DEBOUNCE_MS = 1500;       // visibilitychange · pageshow · focus · online 중복 웨이크 디바운스
+const WAKE_FORCE_AFTER_MS = 60000;   // 마지막 전체 조회(lastFull)가 이보다 오래됐으면 깨어날 때 refresh(true)
+const SW_UPDATE_EVERY_MS = 300000;   // 깨어날 때 서비스워커 새 버전 확인 주기(5분)
 
 function readStore(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
 function writeStore(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
@@ -1211,11 +1661,20 @@ function updateBusy() {
 async function apiGet(mode, token) {
   const base = state.apiUrl || DEFAULT_API_URL;
   const sep = base.indexOf('?') >= 0 ? '&' : '?';
-  const url = base + sep + 'token=' + encodeURIComponent(token) + '&mode=' + encodeURIComponent(mode);
+  // v2.8.18: &_t= 캐시버스터 — 프록시 · Apps Script · CDN 의 GET 응답 캐시를 매번 비껴간다 (같은 ms 연속 호출도 고유)
+  const url = base + sep + 'token=' + encodeURIComponent(token) + '&mode=' + encodeURIComponent(mode) + '&_t=' + Date.now() + '_' + (apiGet._seq = (apiGet._seq || 0) + 1);
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 15000) : null;
+  let timer = null;
+  const timeoutP = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { if (ctrl) ctrl.abort(); } catch (_) {}
+      const e = new Error('timeout'); e.code = 'timeout'; reject(e);
+    }, API_TIMEOUT_MS);
+  });
   try {
-    const res = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
+    const fetchP = fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
+    // v2.8.18: AbortController 가 없거나 요청이 멈춰도 15초 타임아웃 — 영원히 pending 으로 남지 않는다
+    const res = await Promise.race([fetchP, timeoutP]);
     if (res.status === 401 || res.status === 403) { const e = new Error('forbidden'); e.code = 'forbidden'; throw e; }
     if (!res.ok) { const e = new Error('http'); e.code = 'http'; throw e; }
     const text = await res.text();
@@ -1259,9 +1718,16 @@ function onTransientFailure(code) {
 
 /* refresh 반환값: 'ok' | 'forbidden' | 'retry' | 'busy' */
 async function refresh(force) {
-  if (state.refreshing) return 'busy';
+  const startNow = Date.now();
+  if (state.refreshing) {
+    // v2.8.18: 안전장치 — 요청이 25초를 넘겨도 안 끝나면(네트워크 멈춤 등) 잠금을 강제로 풀고 새로 조회한다
+    if (startNow - (state.refreshStarted || 0) < REFRESH_LOCK_MS) return 'busy';
+    state.refreshing = false;
+  }
   if (!state.token) { showView('auth'); return 'forbidden'; }
+  const myRun = state.refreshRun = (state.refreshRun || 0) + 1;
   state.refreshing = true;
+  state.refreshStarted = startNow;
   updateBusy();
   try {
     // 1) 이미 받은 데이터가 있고 강제 새로고침이 아니면: 가벼운 mode=list 로 변경 여부만 확인
@@ -1296,8 +1762,11 @@ async function refresh(force) {
     applyPayload(payload);
     return 'ok';
   } finally {
-    state.refreshing = false;
-    updateBusy();
+    if (state.refreshRun === myRun) {
+      state.refreshing = false;
+      state.refreshStarted = 0;
+      updateBusy();
+    }
   }
 }
 
@@ -1342,11 +1811,11 @@ function getDay() {
     if (state.date) writeSession(DATE_KEY, state.date);
   }
   if (!state.date) return null;
-  if (!state.dayCache[state.date]) state.dayCache[state.date] = buildDay(all, state.date, isFirstAdOn);
+  if (!state.dayCache[state.date]) state.dayCache[state.date] = buildDay(all, state.date, isFirstAdOn, baeminPgPctFor);
   return state.dayCache[state.date];
 }
 
-/* 쿠팡 첫주문 광고 10% 적용 여부 (주문키별 localStorage 저장 · 미저장 주문은 DEFAULT_FIRST_AD_KEYS 기본값) */
+/* 쿠팡 광고 적용 여부 (주문키별 localStorage 저장 · 미저장 주문은 날짜별 기본값: 2027-01-01~ 전체 5% ON, 그 전 첫주문 10%) */
 function isFirstAdOn(o) {
   if (!o || o.ch !== 'coupang') return false;
   const k = firstAdKey(o);
@@ -1368,7 +1837,46 @@ function toggleFirstAd(key) {
   renderOrders();
   renderCaption();
   renderStatusAndFooter();
-  toast('첫주문 10% 광고비 ' + (state.firstAdMap[key] ? '적용' : '해제') + ' · 합계를 다시 계산했어요');
+  const lab = (o && isAllAdDate(o)) ? '전체 5%' : '첫주문 10%';
+  toast(lab + ' 광고비 ' + (state.firstAdMap[key] ? '적용' : '해제') + ' · 합계를 다시 계산했어요');
+}
+
+/* 배민 PG 수수료 (실정산서 19건 실측: 2.0% 14건 · 3.0% 5건) — 주문건별 1탭 2%↔3% 토글 · 기본 2.0% · localStorage 저장
+ * 영수증에는 결제수단 구분(결제방식: 결제완료)이 없어 자동 판별은 불가. 정산서에서 3%로 보인 주문만 눌러 주면 된다. */
+function baeminPgKey(o) {
+  if (!o) return '';
+  return String(o.date || '') + '|' + String(o.no || o.dtKey || o.id || '').trim();
+}
+function isBaeminPgChannel(o) {
+  return !!(o && (o.ch === 'baemin_od' || o.ch === 'baemin_store'));
+}
+function baeminPgPctFor(o) {
+  if (!isBaeminPgChannel(o)) return null;
+  const k = baeminPgKey(o);
+  if (Object.prototype.hasOwnProperty.call(state.baeminPgMap, k)) {
+    const v = Number(state.baeminPgMap[k]);
+    if (v === 3) return 3;
+    if (v === 2) return 2;
+  }
+  return 2;
+}
+function toggleBaeminPg(key) {
+  const day = getDay();
+  let o = null;
+  if (day) {
+    const list = day.orders.filter((x) => isBaeminPgChannel(x) && baeminPgKey(x) === key);
+    o = list.length ? list[0] : null;
+  }
+  const cur = o ? baeminPgPctFor(o) : (Number(state.baeminPgMap[key]) === 3 ? 3 : 2);
+  const next = cur === 3 ? 2 : 3;
+  state.baeminPgMap[key] = next;
+  writeStore(BAEMIN_PG_KEY, JSON.stringify(state.baeminPgMap));
+  state.dayCache = {};
+  renderHome();
+  renderOrders();
+  renderCaption();
+  renderStatusAndFooter();
+  toast('배민 PG 수수료 ' + next + '%' + (next === 3 ? ' (3% 실측 주문용)' : ' (기본 2%)') + ' 로 다시 계산했어요');
 }
 
 /* ---------- 렌더링 ---------- */
@@ -1445,6 +1953,7 @@ function renderHome() {
   $('hourlyChart').innerHTML = buildHourlySVG(day.calcs);
   const hs = day.calcs.filter((x) => x.o.time).map((x) => Number(String(x.o.time).slice(0, 2))).filter((h) => h >= 9 && h <= 22);
   $('hourlySub').textContent = hs.length ? ('누적 실입금 · ' + Math.min.apply(null, hs) + '시~' + Math.max.apply(null, hs) + '시') : '';
+  renderHourlyStats();
 
   // 방금 들어온 주문 (최근 7건)
   const withTime = day.calcs.filter((x) => x.o.time);
@@ -1466,15 +1975,18 @@ function renderHome() {
   const groups = {};
   day.calcs.forEach((x) => {
     const o = x.o, c = x.c;
-    const g = groups[o.ch] || (groups[o.ch] = { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0 });
+    const g = groups[o.ch] || (groups[o.ch] = { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0, tipStore: 0 });
     g.orders += countOf(o); g.gross += o.gross; g.paid += o.paid; g.net += c.net; g.disc += o.disc;
     g.ad += c.ad;
-    g.fee += (c.broker + c.pg + c.dlv + c.ad + c.vat + c.agency);
+    g.tipStore += (c.tipStoreExcl || 0);
+    g.fee += (c.broker + c.pg + c.dlv + c.ad + c.vat + c.agency + (c.tipStoreExcl || 0));
   });
   const ids = CH_CARD_ORDER.slice();
   CH_ALL_ORDER.forEach((id) => { if (groups[id] && ids.indexOf(id) < 0) ids.push(id); });
+  const cpAllMode = String(day.date || '') >= CP_ALL_AD_START_DATE;
+  const cpVer = verifyCoupangOrders(day.calcs);
   $('channelList').innerHTML = ids.map((id) => {
-    const g = groups[id] || { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0 };
+    const g = groups[id] || { orders: 0, gross: 0, paid: 0, net: 0, disc: 0, fee: 0, ad: 0, tipStore: 0 };
     const deduct = g.disc + g.fee;
     const isCp = id === 'coupang';
     const subCls = deduct ? 'sub' : 'sub muted';
@@ -1483,8 +1995,9 @@ function renderHome() {
       return '<div class="ch-row cp"><div class="ch-l"><span class="name">' + esc(CH_SHORT[id]) + '</span><span class="cnt">' + g.orders + '건</span></div>' +
         '<div class="right"><div class="amt' + (g.gross ? '' : ' zero') + '">주문금액(매장용) ' + won(g.gross) + '</div>' +
         '<div class="sub">고객용 실결제(배달비 제외) ' + won(g.paid) + '</div>' +
-        '<div class="' + subCls + '">할인 -' + won(g.disc) + (g.ad > 0 ? (' · 첫주문 광고 -' + won(g.ad)) : '') + (deduct ? (' · 차감 -' + won(deduct)) : '') + '</div></div>' +
-        '<div class="ch-note-cp">첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택</div></div>';
+        '<div class="' + subCls + '">할인 -' + won(g.disc) + (g.ad > 0 ? ((cpAllMode ? ' · 전체 광고 -' : ' · 첫주문 광고 -') + won(g.ad)) : '') + (deduct ? (' · 차감 -' + won(deduct)) : '') + '</div></div>' +
+        '<div class="ch-note-cp">' + (cpAllMode ? '전체 광고 5%(부가세 별도) · 기본 ON · 건별 내역에서 1탭 해제' : '첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택') + '</div>' +
+        '<div class="cp-verify">쿠팡이츠 정산: 공식 16/16건 0원 일치 · 1/1~ 전 주문 5% 자동 ON · 단 영수증에 쿠팡부담 할인 미표기 · ' + (cpVer.flagged > 0 ? ('<span class="cp-alert">확인 필요 ' + cpVer.flagged + '건</span>') : '<span class="cp-ok">이상 징후 0건</span>') + '</div></div>';
     }
     const showPaid = g.paid !== g.gross;
     return '<div class="ch-row"><div class="ch-l"><span class="name">' + esc(CH_SHORT[id] || id) + '</span><span class="cnt">' + g.orders + '건</span></div>' +
@@ -1525,7 +2038,11 @@ function renderCaption() {
   }
   const dCount = day.calcs.filter((x) => x.o.ch !== 'hall').length;
   parts.push(dCount > 0 ? ('배달 드라이브 exports CSV ' + dCount + '건') : '배달 exports 0건');
-  if (day.calcs.some((x) => x.o.ch === 'coupang')) parts.push('쿠팡 첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택');
+  if (day.calcs.some((x) => x.o.ch === 'coupang')) {
+    parts.push(String(day.date || '') >= CP_ALL_AD_START_DATE ? '쿠팡 전체 광고 5%(부가세 별도) · 기본 ON · 건별 내역에서 1탭 해제' : '쿠팡 첫주문 광고 10%(부가세 별도) · 건별 내역에서 1탭 선택');
+    const cpV = verifyCoupangOrders(day.calcs);
+    parts.push('쿠팡이츠 정산 ' + (cpV.flagged > 0 ? ('확인 필요 ' + cpV.flagged + '건') : '이상 징후 0건'));
+  }
   if (state.conn === 'ok') parts.push('연동: Apps Script 실시간 직통');
   else if (state.conn === 'retrying') parts.push('연결 재시도 중');
   if (state.fingerprint && all.fileCount > 0) parts.push('CSV 파일 ' + all.fileCount + '개');
@@ -1552,6 +2069,10 @@ function orderRowHTML(x) {
   if (o.hallSummary) badges.push('<span class="hg-badge">이지포스 합계</span>');
   else if (o.hallReceipt) badges.push('<span class="hg-badge">이지포스</span>');
   if (o.check === '확인필요') badges.push('<span class="hg-badge warn">확인필요</span>');
+  const cpMissing = coupangCustomerMissing(o);
+  const cpSuspect = cpMissing ? null : coupangDiscountSuspect(o);
+  if (cpMissing) badges.push('<span class="hg-badge warn">⚠️ 고객용 누락 · 할인 확인</span>');
+  if (cpSuspect) badges.push('<span class="hg-badge warn">⚠️ 할인 확인 · 쿠팡부담 혼입 의심</span>');
   if (o.tipExcluded > 0) badges.push('<span class="hg-badge base">배달비 제외</span>');
 
   const ch = CHANNELS[o.ch] || CHANNELS.direct;
@@ -1563,9 +2084,11 @@ function orderRowHTML(x) {
   if (c.broker > 0) rows.push('<div class="r-row sub neg"><span class="lbl">중개이용료 (' + ch.brokerPct + '%' + (ch.brokerRound === 'round' ? '·반올림' : '') + ')</span><span class="val">-' + won(c.broker) + '</span></div>');
   if (c.pg > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (o.ch === 'hall' ? '홀 카드수수료' : '결제·카드 수수료') + ' (' + c.pgPctUsed + '%)</span><span class="val">-' + won(c.pg) + '</span></div>');
   if (c.dlv > 0) rows.push('<div class="r-row sub neg"><span class="lbl">플랫폼 배달비(배달팁)</span><span class="val">-' + won(c.dlv) + '</span></div>');
-  if (c.ad > 0) rows.push('<div class="r-row sub neg"><span class="lbl">첫주문 광고비 (' + c.adPct + '% · VAT 별도)</span><span class="val">-' + won(c.ad) + '</span></div>');
-  if (c.vat > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (c.ad > 0 ? '수수료·광고 부가세' : '수수료 부가세') + ' (' + ch.vatPct + '%' + (ch.vatRound === 'floor' ? '·버림' : '') + ')</span><span class="val">-' + won(c.vat) + '</span></div>');
-  if (o.ch === 'coupang' && !o.isFirstAd) rows.push('<div class="r-row sub"><span class="lbl">첫주문 고객 광고 10%(VAT 별도)</span><span class="val">미적용</span></div>');
+  if (c.tipStoreExcl > 0) rows.push('<div class="r-row sub neg"><span class="lbl">사장님부담 배달팁할인 (VAT 별도 · 영수증 ' + won(c.tipStoreIncl) + ')</span><span class="val">-' + won(c.tipStoreExcl) + '</span></div>');
+  const cpAllMode = o.ch === 'coupang' && isAllAdDate(o);
+  if (c.ad > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (o.ch === 'coupang' ? (cpAllMode ? '전체 광고비' : '첫주문 광고비') : '광고비') + ' (' + c.adPct + '% · VAT 별도)</span><span class="val">-' + won(c.ad) + '</span></div>');
+  if (c.vat > 0) rows.push('<div class="r-row sub neg"><span class="lbl">' + (c.ad > 0 ? '수수료·광고 부가세' : '수수료 부가세') + ' (' + ch.vatPct + '%' + (ch.vatMode === 'parts' ? '·항목별 반올림' : (ch.vatRound === 'floor' ? '·버림' : '')) + ')</span><span class="val">-' + won(c.vat) + '</span></div>');
+  if (o.ch === 'coupang' && !o.isFirstAd) rows.push('<div class="r-row sub"><span class="lbl">' + (cpAllMode ? '전체 광고 5%(VAT 별도)' : '첫주문 고객 광고 10%(VAT 별도)') + '</span><span class="val">' + (cpAllMode ? '예외 OFF' : '미적용') + '</span></div>');
   rows.push('<div class="r-row"><span class="lbl">입금 예정</span><span class="val">' + won(c.payout) + '</span></div>');
   if (c.agency > 0) rows.push('<div class="r-row sub neg"><span class="lbl">배달대행비 (추정)</span><span class="val">-' + won(c.agency) + '</span></div>');
   rows.push('<div class="r-row total pos"><span class="lbl">실입금 추정</span><span class="val">' + won(c.net) + '</span></div>');
@@ -1579,9 +2102,16 @@ function orderRowHTML(x) {
   const note = o.hallNote || ('드라이브 exports CSV · ' + (o.source || 'exports') + (o.check === '확인필요' ? ' · 검증 확인필요' : ''));
   const detailHtml = (o.detail && o.detail !== o.rawItems) ? ('<div class="order-detail-raw">주문 상세: ' + esc(o.detail) + '</div>') : '';
   const checkHtml = (o.check && o.check !== 'OK') ? ('<div class="order-check">검증: ' + esc(o.check) + '</div>') : '';
+  const cpWarnHtml = cpMissing
+    ? '<div class="order-check">⚠️ 고객용 영수증 미수신(매장용만 들어옴) — 할인·결제방식·배달팁이 비어 있어 정산과 어긋날 수 있어요. 이 주문만 쿠팡 정산 화면에서 확인하세요.</div>'
+    : (cpSuspect ? ('<div class="order-check">⚠️ 할인 ' + won(o.disc) + '이(가) 상점부담 할인 조합(' + (isAllAdDate(o) ? '즉시 1,000 + 첫주문 1,000 + 딱 1인분 800/1,000/1,500' : '상한 3,500 이내') + ')과 달라요 — 쿠팡부담 할인이 섞였을 수 있어요(추정). 이 주문만 쿠팡 정산 화면에서 확인하세요.</div>') : '');
   const adRow = (o.ch === 'coupang') ? ('<div class="ad-row">' +
-    '<button type="button" class="ad-toggle' + (o.isFirstAd ? ' on' : '') + '" data-adfirst="' + esc(firstAdKey(o)) + '" aria-pressed="' + (o.isFirstAd ? 'true' : 'false') + '">첫주문 10%</button>' +
+    '<button type="button" class="ad-toggle' + (o.isFirstAd ? ' on' : '') + '" data-adfirst="' + esc(firstAdKey(o)) + '" aria-pressed="' + (o.isFirstAd ? 'true' : 'false') + '">' + (cpAllMode ? '전체 5%' : '첫주문 10%') + '</button>' +
     (o.isFirstAd ? ('<span class="ad-amt">광고비 -' + won(c.ad) + ' · VAT 별도</span>') : '<span class="ad-amt muted">광고비 0원</span>') +
+    '</div>') : '';
+  const bmPgRow = isBaeminPgChannel(o) ? ('<div class="ad-row bm-pg-row">' +
+    '<button type="button" class="ad-toggle bm-pg-toggle' + (c.pgPctUsed === 3 ? ' on' : '') + '" data-bmpg="' + esc(baeminPgKey(o)) + '" aria-pressed="' + (c.pgPctUsed === 3 ? 'true' : 'false') + '">PG ' + c.pgPctUsed + '%</button>' +
+    '<span class="ad-amt' + (c.pgPctUsed === 3 ? '' : ' muted') + '">결제정산수수료 -' + won(c.pg) + ' · 2%↔3% 1탭</span>' +
     '</div>') : '';
 
   return '<div class="order-item' + (isOpen ? ' open' : '') + '" data-oid="' + esc(o.id) + '">' +
@@ -1595,11 +2125,11 @@ function orderRowHTML(x) {
           '<div class="order-right"><div class="order-profit">' + won(c.net) + '</div><div class="order-paid">결제 ' + won(o.paid) + '</div></div>' +
         '</div>' +
       '</button>' +
-      adRow +
+      adRow + bmPgRow +
     '</div>' +
     '<div class="order-body">' +
       '<div class="card-sub" style="margin:6px 0 8px;">' + esc(note) + '</div>' +
-      '<div class="receipt-list">' + rows.join('') + '</div>' + detailHtml + checkHtml +
+      '<div class="receipt-list">' + rows.join('') + '</div>' + detailHtml + checkHtml + cpWarnHtml +
     '</div>' +
   '</div>';
 }
@@ -1684,7 +2214,7 @@ function renderOrders() {
       });
     })(toggles[i]);
   }
-  // 쿠팡 첫주문 광고 10% 1탭 토글
+  // 쿠팡 광고(2027-01-01~ 전체 5% · 그 전 첫주문 10%) 1탭 토글
   const adBtns = listEl.querySelectorAll('[data-adfirst]');
   for (let i = 0; i < adBtns.length; i++) {
     (function (btn) {
@@ -1693,6 +2223,16 @@ function renderOrders() {
         if (key) toggleFirstAd(key);
       });
     })(adBtns[i]);
+  }
+  // 배민 PG 수수료 2%↔3% 1탭 토글 (기본 2.0%)
+  const bmPgBtns = listEl.querySelectorAll('[data-bmpg]');
+  for (let i = 0; i < bmPgBtns.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-bmpg');
+        if (key) toggleBaeminPg(key);
+      });
+    })(bmPgBtns[i]);
   }
 }
 
@@ -1740,7 +2280,7 @@ function renderStatusAndFooter() {
   const cap = $('footCaption');
   if (cap) {
     const lc = state.lastCheck ? fmtKst(state.lastCheck.toISOString(), true).slice(11) : '-';
-    cap.textContent = '최근 확인 ' + lc + ' · Apps Script 실시간 직통 (사용량 0원 · 20초 자동 갱신)';
+    cap.textContent = '최근 확인 ' + lc + ' · Apps Script 실시간 직통 (사용량 0원 · 15초 자동 갱신)';
   }
   renderSettings();
 }
@@ -1846,6 +2386,7 @@ function onDateChange(d) {
   state.dateManual = true;
   writeSession(DATE_KEY, d);
   state.orderFilter = 'all';
+  state.hourlySel = null;
   renderDateBar();
   renderHeader();
   renderHome();
@@ -1862,9 +2403,40 @@ function stepDate(delta) {
 }
 
 /* ---------- Service Worker ---------- */
+let swReg = null;
+let lastSwUpdateAt = 0;
+let bootAt = 0;
 function registerSW() {
   /* 미리보기 채널: 서비스워커 등록 안 함 (루트 sw.js 가 preview/ 를 캐시에서 제외 → 항상 최신본) */
   return;
+}
+
+/* v2.8.18: 깨어날 때 5분에 한 번 서비스워커 새 버전을 확인 — 새 배포가 있으면 skipWaiting+clients.claim → controllerchange 1회 리로드 */
+function maybeUpdateSW() {
+  if (!swReg || typeof swReg.update !== 'function') return;
+  const now = Date.now();
+  if (lastSwUpdateAt && (now - lastSwUpdateAt) < SW_UPDATE_EVERY_MS) return;
+  lastSwUpdateAt = now;
+  try {
+    const p = swReg.update();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
+
+/* v2.8.18: 화면이 다시 보일 때(탭 전환 · bfcache 복귀 · 창 포커스 · 온라인 복구) 자동 갱신 — 1.5초 디바운스로 중복 이벤트를 합친다 */
+let wakeTimer = null;
+function onWake() {
+  if (!state.token) return;
+  if (wakeTimer) clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(() => {
+    wakeTimer = null;
+    if (document.visibilityState === 'hidden') return;
+    maybeUpdateSW();
+    if (state.view === 'boot') setBootMsg('실시간 상황실 연결 중…');
+    const lastFullMs = state.lastFull ? state.lastFull.getTime() : 0;
+    const stale = !lastFullMs || (Date.now() - lastFullMs > WAKE_FORCE_AFTER_MS) || state.conn !== 'ok';
+    refresh(stale);
+  }, WAKE_DEBOUNCE_MS);
 }
 
 /* ---------- 이벤트 바인딩 ---------- */
@@ -1899,6 +2471,8 @@ function bindEvents() {
   on('setApiInput', 'input', (e) => { const el = e && e.target ? e.target : $('setApiInput'); if (el) el._dirty = true; });
 
   on('dateSel', 'change', (e) => onDateChange(e && e.target ? e.target.value : ''));
+  on('hsViewCombo', 'click', () => setHourlyView('combo'));
+  on('hsViewChannel', 'click', () => setHourlyView('channel'));
   on('datePrev', 'click', () => stepDate(1));   // ◀ 이전(더 오래된) 날짜
   on('dateNext', 'click', () => stepDate(-1));  // ▶ 다음(더 최근) 날짜
 
@@ -1913,13 +2487,19 @@ function bindEvents() {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.token) refresh(false);
+    if (document.visibilityState === 'visible') onWake();
   });
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('online', () => {
       if (state.view === 'boot') setBootMsg('실시간 상황실 연결 중…');
-      if (state.token) refresh(false);
+      onWake();
     });
+    window.addEventListener('pageshow', (e) => {
+      // 최초 로드의 pageshow(1회)는 boot() 가 이미 refresh(true) 를 하므로 건너뛴다 — bfcache 복귀(persisted)는 항상 웨이크
+      if (!(e && e.persisted) && bootAt && (Date.now() - bootAt) < 2000) return;
+      onWake();
+    });
+    window.addEventListener('focus', () => onWake());
     window.addEventListener('offline', () => {
       if (state.view === 'boot') setBootMsg('인터넷 연결 없음 — 연결되면 자동으로 불러와요');
     });
@@ -1928,10 +2508,14 @@ function bindEvents() {
 
 /* ---------- 시작 ---------- */
 function boot() {
+  bootAt = Date.now();
   state.token = readStore(TOK_KEY) || '';
   state.apiUrl = loadApiUrl();
   state.dateManual = !!readSession(DATE_KEY);
   try { const rawAd = readStore(FIRST_AD_KEY); const parsedAd = rawAd ? JSON.parse(rawAd) : {}; state.firstAdMap = (parsedAd && typeof parsedAd === 'object' && !Array.isArray(parsedAd)) ? parsedAd : {}; } catch (_) { state.firstAdMap = {}; }
+  try { const rawBm = readStore(BAEMIN_PG_KEY); const parsedBm = rawBm ? JSON.parse(rawBm) : {}; state.baeminPgMap = (parsedBm && typeof parsedBm === 'object' && !Array.isArray(parsedBm)) ? parsedBm : {}; } catch (_) { state.baeminPgMap = {}; }
+  state.hourlyView = (readStore(HOURLY_VIEW_KEY) === 'channel') ? 'channel' : 'combo';
+  state.hourlyMetric = (readStore(HOURLY_METRIC_KEY) === 'count') ? 'count' : 'amt';
   const ai = $('apiInput'); if (ai) ai.value = state.apiUrl;
   const si = $('setApiInput'); if (si) si.value = state.apiUrl;
   state.conn = 'idle';
