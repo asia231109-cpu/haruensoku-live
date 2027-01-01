@@ -6,15 +6,16 @@
  *    절대 가로채지도, 캐시하지도 않는다 → 항상 브라우저가 네트워크로 직통 조회한다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.2.0';
+const SW_VERSION = '1.3.0';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'haruensoku-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 
 const INDEX_URL = new URL('./index.html', self.location.href).href;
-const HUB_URL = new URL('./app/', self.location.href).href; // 통합 앱(탭 화면)
+const HUB_URL = new URL('./app/', self.location.href).href; // 통합 앱
 const SHELL_URLS = [
   HUB_URL,
+  new URL('./app/engine.js', self.location.href).href,
   new URL('./', self.location.href).href,
   INDEX_URL,
   new URL('./manifest.json', self.location.href).href,
@@ -70,9 +71,10 @@ async function handleAppShell(req, url) {
   const cache = await caches.open(CACHE_NAME);
   const path = url.pathname;
   const isNavigation = req.mode === 'navigate' || path.endsWith('/') || path.endsWith('/index.html');
+  const isEngine = path === BASE_PATH + 'app/engine.js'; // 화면과 계산 엔진의 버전이 어긋나지 않게 같이 network-first
 
-  if (isNavigation) {
-    const shellUrl = path.startsWith(BASE_PATH + 'app/') ? HUB_URL : INDEX_URL; // 두 화면의 캐시가 섞이지 않게 분리
+  if (isNavigation || isEngine) {
+    const shellUrl = isEngine ? url.origin + path : path.startsWith(BASE_PATH + 'app/') ? HUB_URL : INDEX_URL; // 두 화면의 캐시가 섞이지 않게 분리
     // network-first: 새 버전 index.html 이 배포되면 즉시 반영, 오프라인이면 캐시된 셸
     try {
       const fresh = await fetch(req, { cache: 'no-store' });

@@ -10,144 +10,347 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="하루엔소쿠">
 <title>하루엔소쿠</title>
-<!-- 루트 manifest 를 같이 쓴다 → 이미 설치된 '하루엔소쿠' 아이콘이 그대로 통합 앱이 된다 -->
+<!-- 루트 manifest 를 같이 쓴다 → 이미 설치된 '하루엔소쿠' 아이콘이 그대로 이 앱을 연다 -->
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../icons/icon-512.png">
-<link rel="shortcut icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <style>
-:root { --accent: #c81e32; }
+:root { --red: #c81e32; --ink: #1c1917; --sub: #6b6560; --line: #e7e2dc; --bg: #f7f4f0; --card: #fff; --good: #15803d; --warn: #b45309; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; }
-body { height: 100dvh; display: flex; flex-direction: column; background: #f4f5f7; color: #111214; padding-top: env(safe-area-inset-top);
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
-main { position: relative; flex: 1; min-height: 0; }
-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #f4f5f7; }
-iframe[hidden] { display: none; }
-nav { flex: none; display: flex; background: #fff; border-top: 1px solid #e6e8ec; padding-bottom: env(safe-area-inset-bottom); }
-nav button { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 6px 0 5px; border: 0; background: none; color: #6b7280; font: inherit; font-size: 11.5px; font-weight: 600;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-nav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-nav button[aria-current="page"] { color: var(--accent); font-weight: 800; }
-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; font-variant-numeric: tabular-nums; word-break: keep-all; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 84px); }
+h1 { font-size: 22px; margin: 6px 0 14px; letter-spacing: -.02em; }
+h2 { font-size: 15px; margin: 26px 0 8px; }
+.note { color: var(--sub); font-size: 13.5px; margin: 8px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 0; width: 100%; text-align: left; color: inherit; text-decoration: none; }
+.row + .row, .row + details { border-top: 1px solid var(--line); }
+.row .grow { flex: 1; min-width: 0; }
+.row small { display: block; color: var(--sub); font-size: 13px; }
+.row .amt { text-align: right; font-weight: 700; white-space: nowrap; }
+.row .amt small { font-weight: 400; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.days { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px; }
+.days button { width: 44px; height: 44px; font-size: 24px; color: var(--sub); }
+.days button:disabled { opacity: .25; cursor: default; }
+.days strong { font-size: 17px; }
+.hero { text-align: center; padding: 12px 0 18px; }
+.hero .net { font-size: clamp(36px, 12vw, 50px); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; }
+.hero .net span { font-size: .5em; font-weight: 700; margin-left: 2px; letter-spacing: 0; }
+.hero p { margin: 4px 0 0; color: var(--sub); }
+.up { color: var(--good); font-weight: 700; } .down { color: var(--red); font-weight: 700; }
+.ask { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border-radius: 14px; background: var(--red); color: #fff; font-weight: 700; text-align: left; text-decoration: none; }
+.ask span { flex: 1; }
+.hours { display: flex; align-items: flex-end; gap: 4px; height: 128px; padding: 12px 0 8px; }
+.hours div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 12px; color: var(--sub); }
+.hours i { display: block; width: 100%; max-width: 30px; border-radius: 4px 4px 0 0; background: #e3aab1; }
+.hours .peak i { background: var(--red); } .hours .peak { color: var(--ink); font-weight: 700; }
+.bar { height: 6px; border-radius: 3px; background: var(--red); margin-top: 5px; min-width: 2px; }
+summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.q { padding: 14px 0; } .q + .q { border-top: 1px solid var(--line); } .q p { margin: 2px 0 12px; color: var(--sub); font-size: 14px; }
+.btns { display: flex; gap: 8px; }
+.btn { flex: 1; min-height: 48px; border-radius: 11px; border: 1px solid var(--line); background: #fff; font-weight: 700; padding: 0 14px; }
+.btn.main { background: var(--red); border-color: var(--red); color: #fff; }
+.link { color: var(--red); font-weight: 700; min-height: 44px; padding: 0 4px; }
+.seg { display: flex; background: #ebe5de; border-radius: 11px; padding: 3px; margin-bottom: 10px; }
+.seg button { flex: 1; min-height: 42px; border-radius: 9px; color: var(--sub); font-weight: 600; }
+.seg button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.sw { flex: none; width: 50px; height: 30px; border-radius: 15px; background: #b5aea7; position: relative; transition: background .15s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+[aria-checked=true] .sw { background: var(--good); } [aria-checked=true] .sw::after { transform: translateX(20px); }
+.empty { text-align: center; padding: 44px 16px; color: var(--sub); } .empty b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
+input { width: 100%; min-height: 50px; border: 1px solid #b5aea7; border-radius: 11px; padding: 0 14px; background: #fff; font-size: 16px; margin-bottom: 10px; }
+nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav a { flex: 1; max-width: 140px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--sub); text-decoration: none; position: relative; }
+nav a[aria-current] { color: var(--red); font-weight: 800; }
+nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+nav b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 19px; text-align: center; padding: 0 5px; }
+#tool { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff; padding-top: env(safe-area-inset-top); }
+#tool header { display: flex; align-items: center; border-bottom: 1px solid var(--line); min-height: 48px; }
+#tool header button { min-height: 48px; padding: 0 16px; color: var(--red); font-weight: 700; } #tool iframe { flex: 1; width: 100%; border: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<main id="frames"></main>
-<nav id="tabs" aria-label="앱 전환"></nav>
+<main id="view"></main>
+<nav id="nav" aria-label="화면"></nav>
+<div id="tool" hidden><header><button type="button" id="back">‹ 돌아가기</button><strong id="toolName"></strong></header></div>
+<script src="engine.js"></script>
 <script>
 'use strict';
-/* 하루엔소쿠 통합 앱 — 기존 앱 6개를 고치지 않고 탭으로 묶는 껍데기.
- * 각 앱은 처음 누를 때 열리고, 이후에는 입력·스크롤 상태 그대로 남는다. 저장 데이터는 같은 출처라 그대로 공유된다. */
-const ROOT = new URL('../', location.href);
-const APPS = [
-  { id: 'sales',     path: '',           label: '매출',     full: '종합상황실',         color: '#c81e32', icon: '<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>' },
-  { id: 'cost',      path: 'cost/',      label: '원가',     full: '메뉴 원가율 레시피', color: '#15803d', icon: '<path d="M6 18 18 6"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>' },
-  { id: 'marketing', path: 'marketing/', label: '마케팅',   full: '마케팅실',           color: '#7c3aed', icon: '<path d="M4 10v4h3l9 4V6l-9 4zM8 14l1 5h2l-1-4M19 10v4"/>' },
-  { id: 'todo',      path: 'todo/',      label: '할 일',    full: '할 일 · 자동화 보드', color: '#0d9488', icon: '<path d="m4 7 2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/>' },
-  { id: 'trading',   path: 'trading/',   label: '지수',     full: '지수 선물 모의투자', color: '#1d4ed8', icon: '<path d="m4 17 5-5 4 3 7-8M15 7h5v5"/>' },
-  { id: 'preview',   path: 'preview/',   label: '미리보기', full: '미리보기 허브',      color: '#b45309', icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>' }
+const API = 'https://script.google.com/macros/s/AKfycbyUpmKUB1PI9z4ABCTkXS71iZ_fuYEqDWVXPUo3Nfe_uRJRd1FV1g0CVDjjjY4VL7vOkg/exec';
+const KEY = { token: 'hs_pwa_token', url: 'hs_pwa_api_url', cache: 'hq_cache_v1', queue: 'hq_queue_v1' }; // 앞의 둘은 기존 앱과 공유
+const POLL_MS = 30000, KEEP_DAYS = 120;
+const TABS = [
+  ['today', '오늘', '<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'],
+  ['confirm', '컨펌', '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'],
+  ['log', '기록', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'],
+  ['auto', '자동운영', '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>']
 ];
-const HOME = APPS[0].id;
-const byId = (id) => APPS.find((a) => a.id === id);
-const urlOf = (app) => new URL(app.path, ROOT).href;
-let active = null;
+const TOOLS = [
+  ['cost', '메뉴 원가', '../cost/'], ['marketing', '마케팅실', '../marketing/'], ['todo', '할 일', '../todo/'],
+  ['trading', '지수 모의투자', '../trading/'], ['preview', '미리보기', '../preview/'], ['old', '예전 종합상황실', '../?solo']
+];
+const JOBS = [
+  ['close', '마감 보고', '영업이 끝나면 그날 결과를 텔레그램으로'],
+  ['week', '주간 보고', '일요일 마감 뒤 한 주 결과를 텔레그램으로'],
+  ['ports', '주문 연결 감시', '영업 중 주문 연결이 막히면 바로 알림'],
+  ['quiet', '주문 끊김 감시', '영업 중 2시간 30분 넘게 배달 주문이 없으면 알림']
+];
 
-/* 주소 → 담당 앱. 하위 폴더 앱이 아니면 루트(/ 또는 /index.html)만 종합상황실로 본다 */
-function appForUrl(u) {
-  if (u.origin !== ROOT.origin || !u.pathname.startsWith(ROOT.pathname)) return null;
-  const rest = u.pathname.slice(ROOT.pathname.length);
-  return APPS.find((a) => a.path && (rest + '/').startsWith(a.path)) || (rest === '' || rest === 'index.html' ? APPS[0] : null);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const won = (n) => Math.round(n).toLocaleString('ko-KR');
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  raw(k) { try { return (localStorage.getItem(k) || '').trim(); } catch { return ''; } },
+  set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* 저장 공간이 없어도 화면은 계속 쓴다 */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* 무시 */ } }
+};
+const kstDate = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+const dayName = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 ${'일월화수목금토'[new Date(d).getUTCDay()]}`;
+const ago = (iso) => {
+  const m = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
+};
+
+/* ---------- 상태 ---------- */
+const saved = store.get(KEY.cache, {});
+const app = { days: saved.days || {}, marks: saved.marks || {}, pilot: saved.pilot || {}, syncedAt: saved.syncedAt || 0,
+  queue: store.get(KEY.queue, {}), day: '', print: '', offline: false, saveError: false, badToken: false, period: 7 };
+const marks = () => ({ ...app.marks, ...Object.fromEntries(Object.entries(app.queue).map(([k, v]) => [k, v.value])) });
+const sum = (d) => Engine.summarize(app.days[d], marks());
+const dates = () => Object.keys(app.days).filter((d) => d <= kstDate() && sum(d).count).sort();
+const pendingAll = () => dates().reverse().flatMap((d) => sum(d).pending);
+
+/* ---------- 통신 ---------- */
+async function call(mode, post) {
+  const base = store.raw(KEY.url) || API, token = store.raw(KEY.token);
+  const res = post
+    ? await fetch(base, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, mode, ...post }), credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(25000) })
+    : await fetch(`${base}${base.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}&mode=${mode}&_t=${Date.now()}`, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(25000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.error === 'forbidden') { app.badToken = true; throw new Error('forbidden'); }
+  if (!json.ok) throw new Error(json.error || 'server');
+  return json;
 }
 
-for (const app of APPS) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.title = app.full;
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + app.icon + '</svg><span>' + app.label + '</span>';
-  b.addEventListener('click', () => {
-    if (active === app.id) backToStart(app); else go(app.id);
-  });
-  app.button = b;
-  document.getElementById('tabs').appendChild(b);
+function take(payload) {
+  for (const f of payload.files || []) {
+    const m = /^baemin_orders_(\d{4}-\d\d-\d\d)\.csv$/i.exec(f.name);
+    if (m && f.content) (app.days[m[1]] ||= {}).orders = Engine.parseOrders(f.content).filter((o) => o.date === m[1]);
+    if (/^autopilot_status\.csv$/i.test(f.name) && f.content) app.pilot = Object.fromEntries(Engine.parseCsv(f.content).map((r) => [r.key, r]));
+  }
+  for (const [d, h] of Object.entries(Engine.parseHall(payload.hall?.data))) {
+    const old = app.days[d]?.hall;
+    (app.days[d] ||= {}).hall = old && !h.menus && old.gross === h.gross ? { ...h, hours: old.hours, menus: old.menus } : h;
+  }
+  for (const d of Object.keys(app.days).sort().slice(0, -KEEP_DAYS)) delete app.days[d];
 }
 
-/* 현재 탭을 다시 누르면: 하위 화면이면 그 앱의 첫 화면으로, 첫 화면이면 맨 위로 */
-function backToStart(app) {
-  const w = app.frame.contentWindow;
-  const here = new URL(w.location.href);
-  const base = new URL(urlOf(app));
-  if (here.pathname.replace(/index\.html$/, '') !== base.pathname) w.location.replace(base.href);
-  else w.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function onFrameLoad(app) {
-  const win = app.frame.contentWindow;
-  let doc;
-  try { doc = win.document; if (win.location.href === 'about:blank') return; } catch (_) { return; }
-  /* 가려진 탭은 '숨김' 으로 알려 20초 자동 조회가 겹쳐 돌지 않게 한다 */
-  const visible = () => active === app.id && !document.hidden;
-  Object.defineProperty(doc, 'visibilityState', { configurable: true, get: () => visible() ? 'visible' : 'hidden' });
-  Object.defineProperty(doc, 'hidden', { configurable: true, get: () => !visible() });
-  /* 앱 안의 '다른 앱 열기' 링크는 탭 전환으로, 외부 링크는 새 창으로 */
-  doc.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
-    const u = new URL(a.href, doc.baseURI);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
-    if (u.origin !== ROOT.origin) { e.preventDefault(); window.open(u.href, '_blank', 'noopener'); return; }
-    const target = appForUrl(u);
-    if (!target || target.id === app.id) return;
-    e.preventDefault();
-    go(target.id, u.href);
-  });
-}
-
-function notifyVisibility(app) {
+let syncing = false;
+async function sync() {
+  if (syncing || !store.raw(KEY.token)) return;
+  syncing = true;
   try {
-    const d = app && app.frame && app.frame.contentDocument;
-    if (d) d.dispatchEvent(new Event('visibilitychange'));
-  } catch (_) {}
+    const list = await call('list');
+    const print = JSON.stringify([...(list.files || []), list.hall].map((f) => f && [f.name, f.modifiedTime, f.size]));
+    if (print !== app.print) {
+      const [all, todo] = await Promise.all([call('all'), call('todo_get')]);
+      take(all);
+      app.marks = onlyMine(todo.state?.done);
+      app.print = print;
+    }
+    app.offline = app.badToken = false;
+    app.syncedAt = Date.now();
+    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, syncedAt: app.syncedAt });
+  } catch { app.offline = !app.badToken; } finally { syncing = false; }
+  render();
+  flush();
+}
+const onlyMine = (done) => Object.fromEntries(Object.entries(done || {}).filter(([k]) => k.startsWith('hq:')));
+
+/* 컨펌 저장: 먼저 폰에 적어 두고, 최신 상태를 받아 내 것만 얹어 올린다 → 할 일 앱의 내용은 그대로 남는다 */
+let saving = false;
+async function flush() {
+  const mine = { ...app.queue };
+  if (saving || !Object.keys(mine).length || !store.raw(KEY.token)) return;
+  saving = true;
+  let ok = false;
+  try {
+    const now = new Date().toISOString();
+    const s = { schema: 1, client_id: 'hq', starred: {}, starred_at: {}, custom_todos: [], notes: [], deleted_ids: {}, ...(await call('todo_get')).state };
+    s.done = { ...s.done }; s.done_at = { ...s.done_at };
+    for (const [k, v] of Object.entries(mine)) { s.done[k] = v.value; s.done_at[k] = v.at; }
+    s.updated_at = now;
+    await call('todo_save', { state: s });
+    app.marks = onlyMine(s.done);
+    for (const k of Object.keys(mine)) if (app.queue[k]?.at === mine[k].at) delete app.queue[k];
+    store.set(KEY.queue, app.queue);
+    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, syncedAt: app.syncedAt });
+    ok = true;
+  } catch { /* 다음 동기화 때 다시 보낸다 */ } finally { saving = false; }
+  if (app.saveError === ok) { app.saveError = !ok; render(); }
+  if (ok && Object.keys(app.queue).length) flush();
+}
+function mark(key, value) {
+  app.queue[key] = { value, at: new Date().toISOString() };
+  store.set(KEY.queue, app.queue);
+  render();
+  flush();
 }
 
-function show(id, href) {
-  const app = byId(id) || APPS[0];
-  const prev = active && active !== app.id ? byId(active) : null;
-  active = app.id;
-  if (!app.frame) {
+/* ---------- 화면 ---------- */
+const delta = (a, b, label) => b ? `${label}보다 <span class="${a >= b ? 'up' : 'down'}">${a >= b ? '▲' : '▼'} ${Math.abs(Math.round((a - b) * 100 / b))}%</span>` : '';
+const trouble = () => app.saveError ? '<p class="note">컨펌은 폰에 저장했어요. 연결되면 자동으로 올려요.</p>' : '';
+const freshness = () => `<p class="note">${app.offline ? '지금은 연결이 안 돼서 마지막 내용을 보여드려요. ' : ''}${app.syncedAt ? `${ago(app.syncedAt && new Date(app.syncedAt).toISOString())} 확인` : ''}</p>`;
+const empty = (title, text) => `<div class="empty"><b>${title}</b>${text}</div>`;
+
+function viewToday() {
+  const all = dates();
+  if (!all.length) return `<h1>오늘</h1>${empty(app.offline ? '연결하지 못했어요' : '불러오는 중이에요', app.offline ? '인터넷이 연결되면 자동으로 다시 불러와요.' : '처음에는 몇 초 걸려요.')}`;
+  const d = all.includes(app.day) ? app.day : all.at(-1), i = all.indexOf(d), s = sum(d), today = kstDate();
+  const week = all.includes(addDays(d, -7)) ? delta(s.net, sum(addDays(d, -7)).net, '지난주 같은 요일') : '';
+  const wait = pendingAll().length;
+  const hs = Object.keys(s.hours).map(Number), peak = Math.max(...Object.values(s.hours));
+  const bars = hs.length ? Array.from({ length: Math.max(...hs) - Math.min(...hs) + 1 }, (_, k) => Math.min(...hs) + k) : [];
+  const chans = Object.entries(s.by).sort((a, b) => b[1].gross - a[1].gross);
+  const orders = (app.days[d].orders || []).slice().sort((a, b) => b.time.localeCompare(a.time)), m = marks();
+  return `
+  <div class="days"><button type="button" data-day="${all[i - 1] || ''}" ${i ? '' : 'disabled'} aria-label="이전 영업일">‹</button>
+    <strong>${dayName(d)}${d === today ? ' · 오늘' : ''}</strong>
+    <button type="button" data-day="${all[i + 1] || ''}" ${all[i + 1] ? '' : 'disabled'} aria-label="다음 영업일">›</button></div>
+  <div class="hero"><p>예상 입금</p><div class="net">${won(s.net)}<span>원</span></div>
+    <p>매출 ${won(s.gross)}원 · ${s.count}건</p>${d !== today && week ? `<p>${week}</p>` : ''}</div>
+  ${wait ? `<a class="ask" href="#confirm"><span>컨펌할 주문 ${wait}건</span>›</a>` : ''}
+  <h2>어디서 들어왔나</h2>
+  <div class="card">${chans.map(([ch, b]) => `<div class="row"><span class="dot" style="background:${Engine.CHANNELS[ch].color}"></span>
+    <span class="grow">${Engine.CHANNELS[ch].name}<small>${b.count}건 · 매출 ${won(b.gross)}</small></span>
+    <span class="amt">${won(b.net)}<small>매출의 ${b.gross ? Math.round(b.net * 100 / b.gross) : 0}%</small></span></div>`).join('')}</div>
+  <p class="note">예상 입금은 수수료·광고비·배달비를 뺀 계산값이에요.${chans.some(([c]) => Engine.CHANNELS[c].est) ? ` ${chans.filter(([c]) => Engine.CHANNELS[c].est).map(([c]) => Engine.CHANNELS[c].name).join('·')} 수수료는 정산서로 확인하지 못한 추정치예요.` : ''}</p>
+  ${bars.length ? `<h2>시간대별 주문</h2><div class="card"><div class="hours" role="img" aria-label="가장 바쁜 시간 ${hs.find((h) => s.hours[h] === peak)}시, ${peak}건">${bars.map((h) => `<div class="${s.hours[h] === peak ? 'peak' : ''}">${s.hours[h] || ''}<i style="height:${Math.round((s.hours[h] || 0) * 76 / peak)}px"></i>${h}</div>`).join('')}</div></div>` : ''}
+  ${orders.length ? `<h2>배달 주문</h2><div class="card"><details><summary>${orders.length}건 모두 보기</summary>${orders.map((o) => `<div class="row"><span class="grow">${esc(o.items.trim()) || '메뉴 정보 없음'}<small>${esc(o.time)} · ${Engine.CHANNELS[o.ch].name}${m[Engine.orderKey(o)] === false ? ' · 뺀 주문' : ''}</small></span><span class="amt">${won(o.gross)}<small>→ ${won(Engine.settle(o).net)}</small></span></div>`).join('')}</details></div>` : ''}
+  ${freshness()}`;
+}
+
+function viewConfirm() {
+  const wait = pendingAll(), m = marks();
+  const done = dates().reverse().slice(0, 14).flatMap((d) => (app.days[d].orders || []).filter((o) => o.check && m[Engine.orderKey(o)] !== undefined));
+  return `<h1>컨펌</h1>
+  ${wait.length ? `<div class="card">${wait.map((o) => `<div class="q"><strong>${Engine.CHANNELS[o.ch].name} ${won(o.gross)}원, 실제 주문이 맞나요?</strong>
+    <p>${dayName(o.date)} ${esc(o.time)} · ${esc(o.items.trim()) || '메뉴를 읽지 못했어요'}</p>
+    <div class="btns"><button type="button" class="btn" data-mark="${esc(Engine.orderKey(o))}" data-value="0">빼기</button><button type="button" class="btn main" data-mark="${esc(Engine.orderKey(o))}" data-value="1">맞아요</button></div></div>`).join('')}</div>
+    <p class="note">영수증 숫자가 서로 맞지 않아 확인이 필요한 주문이에요. 컨펌 전에는 매출에 넣어 두고, ‘빼기’를 누르면 뺍니다.</p>`
+    : empty('컨펌할 게 없어요', '확인이 필요한 주문이 생기면 여기에 올라와요.')}
+  ${trouble()}
+  ${done.length ? `<h2>최근 컨펌</h2><div class="card">${done.map((o) => { const k = Engine.orderKey(o), v = m[k]; return `<div class="row"><span class="grow">${Engine.CHANNELS[o.ch].name} ${won(o.gross)}원<small>${dayName(o.date)} ${esc(o.time)} · ${v ? '맞음' : '뺌'}</small></span><button type="button" class="link" data-mark="${esc(k)}" data-value="${v ? 0 : 1}">${v ? '빼기' : '다시 넣기'}</button></div>`; }).join('')}</div>` : ''}`;
+}
+
+function viewLog() {
+  const all = dates();
+  if (!all.length) return `<h1>기록</h1>${empty('아직 기록이 없어요', '영업한 날이 쌓이면 여기에 보여요.')}`;
+  const from = addDays(kstDate(), 1 - app.period), list = all.filter((d) => d >= from).reverse();
+  const rows = list.map((d) => [d, sum(d)]), max = Math.max(1, ...rows.map(([, s]) => s.net)), total = rows.reduce((a, [, s]) => a + s.net, 0);
+  const full = rows.filter(([d]) => app.days[d].orders); // 홀 자료만 있는 날은 평균에서 뺀다
+  const menus = {};
+  const m = marks();
+  for (const d of list) {
+    const day = app.days[d];
+    for (const o of day.orders || []) if (m[Engine.orderKey(o)] !== false) for (const x of Engine.parseItems(o.items)) {
+      const n = x.name.split(' - ')[0].trim();
+      if (n) menus[n] = (menus[n] || 0) + x.qty;
+    }
+  }
+  const top = Object.entries(menus).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  return `<h1>기록</h1>
+  <div class="seg">${[[7, '7일'], [30, '30일'], [KEEP_DAYS, '전체']].map(([n, t]) => `<button type="button" data-period="${n}" aria-pressed="${n === app.period}">${t}</button>`).join('')}</div>
+  <div class="hero"><p>영업 ${list.length}일 예상 입금</p><div class="net">${won(total)}<span>원</span></div>${full.length ? `<p>하루 평균 ${won(full.reduce((a, [, s]) => a + s.net, 0) / full.length)}원${full.length < rows.length ? ' (홀만 기록된 날 제외)' : ''}</p>` : ''}</div>
+  <div class="card">${rows.map(([d, s]) => `<button type="button" class="row" data-open="${d}"><span class="grow">${dayName(d)}<small>${s.count}건${app.days[d].orders ? '' : ' · 홀만 기록됨'}</small><div class="bar" style="width:${Math.round(Math.max(0, s.net) * 100 / max)}%"></div></span><span class="amt">${won(s.net)}<small>매출 ${won(s.gross)}</small></span></button>`).join('')}</div>
+  ${top.length ? `<h2>배달에서 많이 나간 메뉴</h2><div class="card">${top.map(([n, q]) => `<div class="row"><span class="grow">${esc(n)}</span><span class="amt">${q}개</span></div>`).join('')}</div>` : ''}`;
+}
+
+function viewAuto() {
+  const p = app.pilot, e = p.engine, late = e && Date.now() - Date.parse(e.at) > 25 * 60000, m = marks();
+  const state = !e ? ['매장 PC 대기 중', '매장 PC에 자동운영이 설치되면 여기에 표시돼요.']
+    : late ? ['매장 PC가 꺼져 있어요', `마지막 신호 ${ago(e.at)}`]
+    : p.link?.value === 'bad' ? ['주문 연결이 막혀 있어요', `${esc(p.link.note)} · 자동으로 다시 연결하는 중`]
+    : p.telegram?.value === 'bad' ? ['텔레그램 전송이 안 되고 있어요', '보고를 5분마다 다시 보내는 중']
+    : ['정상 작동 중', `${esc(e.note)} · ${ago(e.at)} 신호`];
+  const color = !e || late ? '#b5aea7' : p.link?.value === 'bad' || p.telegram?.value === 'bad' ? 'var(--warn)' : 'var(--good)';
+  return `<h1>자동운영</h1>
+  <div class="card"><div class="row"><span class="dot" style="background:${color}"></span><span class="grow"><strong>${state[0]}</strong><small>${state[1]}</small></span></div></div>
+  <h2>자동으로 하는 일</h2>
+  <div class="card">${JOBS.map(([id, name, text]) => { const k = `hq:job:${id}`, on = m[k] ?? true; return `<button type="button" class="row" role="switch" aria-checked="${on}" data-mark="${k}" data-value="${on ? 0 : 1}"><span class="grow">${name}<small>${text}${p[id]?.at ? ` · 마지막 ${ago(p[id].at)}` : ''}</small></span><span class="sw"></span></button>`; }).join('')}</div>
+  ${trouble()}
+  <h2>도구</h2>
+  <div class="card">${TOOLS.map(([id, name]) => `<a class="row" href="#tool/${id}"><span class="grow">${name}</span>›</a>`).join('')}</div>`;
+}
+
+const viewToken = () => `<h1>하루엔소쿠</h1><div class="card" style="padding:18px 16px"><form id="tok"><label for="tokIn"><strong>접속 토큰</strong></label>
+  <p class="note" style="margin:0 0 10px">${app.badToken ? '저장된 토큰이 맞지 않아요. 다시 넣어 주세요.' : '이 폰에서 한 번만 넣으면 돼요.'}</p>
+  <input id="tokIn" type="password" autocomplete="off" required><button class="btn main" style="width:100%">열기</button></form></div>`;
+
+const VIEWS = { today: viewToday, confirm: viewConfirm, log: viewLog, auto: viewAuto };
+let shown = '', lastHtml = '';
+function render() {
+  const [name, arg] = location.hash.slice(1).split('/');
+  const tool = name === 'tool' && TOOLS.find((t) => t[0] === arg);
+  $('tool').hidden = !tool;
+  const frame = $('tool').querySelector('iframe');
+  if (!tool) frame?.remove();
+  else if (frame?.dataset.id !== arg) {
+    frame?.remove();
     const f = document.createElement('iframe');
-    f.title = app.full;
-    f.allow = 'clipboard-read; clipboard-write; fullscreen; web-share';
-    f.addEventListener('load', () => onFrameLoad(app));
-    f.src = href || urlOf(app);
-    app.frame = f;
-    document.getElementById('frames').appendChild(f);
-  } else if (href && href !== urlOf(app)) {
-    app.frame.contentWindow.location.replace(href);
+    f.dataset.id = arg; f.title = $('toolName').textContent = tool[1]; f.src = tool[2];
+    $('tool').append(f);
   }
-  for (const a of APPS) {
-    if (a.frame) a.frame.hidden = a !== app;
-    if (a === app) a.button.setAttribute('aria-current', 'page'); else a.button.removeAttribute('aria-current');
+  if (tool) return;
+  const needToken = !store.raw(KEY.token) || app.badToken, view = VIEWS[name] ? name : 'today';
+  if (needToken && $('tok')) return; // 입력 중인 값을 지우지 않는다
+  const html = needToken ? viewToken() : VIEWS[view](), key = needToken ? 'token' : view;
+  if (html !== lastHtml) {
+    const open = key === shown && $('view').querySelector('details')?.open, focus = document.activeElement?.dataset?.mark;
+    $('view').innerHTML = lastHtml = html;
+    if (open) $('view').querySelector('details')?.setAttribute('open', '');
+    if (focus) [...$('view').querySelectorAll('[data-mark]')].find((x) => x.dataset.mark === focus)?.focus();
   }
-  document.documentElement.style.setProperty('--accent', app.color);
-  document.querySelector('meta[name="theme-color"]').content = app.color;
-  document.title = app.full + ' · 하루엔소쿠';
-  if (prev) { notifyVisibility(prev); notifyVisibility(app); }
+  if (key !== shown) scrollTo(0, 0);
+  shown = key;
+  const wait = needToken ? 0 : pendingAll().length;
+  $('nav').hidden = needToken;
+  $('nav').innerHTML = TABS.map(([id, label, icon]) => `<a href="#${id}" ${id === view ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}${id === 'confirm' && wait ? `<b>${wait}</b>` : ''}</a>`).join('');
 }
 
-/* 뒤로 가기: 다른 탭 → 매출 탭 → 앱 종료. 기록은 한 칸만 쌓는다 */
-function go(id, href) {
-  if (id !== active) {
-    const url = id === HOME ? location.pathname : '#' + id;
-    if (active === HOME) history.pushState(null, '', url); else history.replaceState(null, '', url);
-  }
-  show(id, href);
-}
-const fromHash = () => (byId(location.hash.slice(1)) || APPS[0]).id;
-window.addEventListener('popstate', () => show(fromHash()));
-show(fromHash());
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.id === 'back') location.hash = 'auto';
+  else if (b.dataset.mark) mark(b.dataset.mark, b.dataset.value === '1');
+  else if (b.dataset.day) { app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
+  else if (b.dataset.open) { app.day = b.dataset.open; location.hash = 'today'; }
+  else if (b.dataset.period) { app.period = Number(b.dataset.period); render(); }
+});
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  store.set(KEY.token, $('tokIn').value.trim());
+  app.badToken = false; app.print = '';
+  $('view').innerHTML = lastHtml = '';
+  render(); sync();
+});
+addEventListener('hashchange', render);
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+setInterval(() => { if (!document.hidden) { render(); sync(); } }, POLL_MS);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+render();
+sync();
 </script>
 </body>
 </html>
