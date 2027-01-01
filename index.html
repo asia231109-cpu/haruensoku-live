@@ -447,7 +447,7 @@ button, input, select { font: inherit; }
           · 배민 가게: 중개 6.8% · PG 3% · 대행비 3,000원 · VAT 10%<br>
           · 쿠팡이츠: 중개 = 주문금액(할인 전) 7.8% · PG = (주문금액−할인) 3% · 배달비 3,300원 · 광고 = 2027-01-01부터 전체 주문 5% / 그 전은 첫주문 고객 10%(VAT 별도 · 건별 1탭) · VAT 10%(사사오입, Math.round)<br>
           · 요기요 12.5%+PG 3%+대행 3,000원 · 땡겨요 2%+대행 3,000원 · 홀 카드 1.5% (정산서·약정 확인 전 임시값)<br>
-          · <b>쿠팡이츠 정산 공식은 정산명세서 13건(12/31) 실측 0원 일치예요.</b> 단 고객용 영수증에 쿠팡부담/상점부담 할인 구분 표기가 없어, 쿠팡(플랫폼)부담 할인이 섞인 주문은 할인이 과대 차감될 수 있어요(12/31 13건 중 2건: 0A1M2Y 1,000원 · 2C5UAE 2,000원). 광고는 2027-01-01부터 전체 5% 자동 ON, 그 전은 첫주문 10% 건별 1탭.
+          · <b>쿠팡이츠 정산 공식은 정산명세서 16건(12/31 전수) 실측 0원 일치예요.</b> 단 고객용 영수증에 쿠팡부담/상점부담 할인 구분 표기가 없어, 쿠팡(플랫폼)부담 할인이 섞인 주문은 할인이 과대 차감될 수 있어요(12/31 16건 중 2건: 0A1M2Y 1,000원 · 2C5UAE 2,000원). 또 2HRTFK는 고객용 영수증이 아직 없어 매장용만으로 반영했으니, 이 3건 때문에 12/31 쿠팡 합계는 실제 정산서(161,337원)보다 967원 낮게(160,370원) 계산돼요. 광고는 2027-01-01부터 전체 5% 자동 ON, 그 전은 첫주문 10% 건별 1탭.
         </div>
       </details>
       <p class="card-sub">화면이 켜져 있을 때만 15초마다 자동으로 갱신해요. 토큰과 API 주소는 이 기기 브라우저에만 저장되고, 어디에도 표시·기록되지 않습니다.</p>
@@ -494,7 +494,7 @@ const CH_ALL_ORDER = ['baemin_od', 'baemin_store', 'baemin_pick', 'coupang', 'yo
  * 어느 날짜든 사용자가 건별 내역에서 1탭으로 언제든 켜고 끌 수 있고 선택은 localStorage 에 저장된다. */
 const CP_ALL_AD_START_DATE = '2027-01-01';
 const CP_ALL_AD_PCT = 5;
-const DEFAULT_FIRST_AD_KEYS = ['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y'];
+const DEFAULT_FIRST_AD_KEYS = ['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y', '097387', '0RM8W7', '1VN22W'];
 const FIRST_AD_PCT = 10;
 const LEDGER_CH_MAP = { baemin: 'baemin_od', baemin_store: 'baemin_store', baemin_pick: 'baemin_pick', coupang: 'coupang', yogiyo: 'yogiyo', yogiyo_od: 'yogiyo_od', ddangyo: 'ddangyo', hall: 'hall', direct: 'direct', other: 'direct' };
 
