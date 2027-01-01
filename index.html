@@ -139,6 +139,53 @@ button, input, select { font: inherit; }
 .chart-wrap { width: 100%; min-height: 148px; display: flex; align-items: center; justify-content: center; }
 .chart-wrap svg { width: 100%; height: auto; display: block; }
 .chart-empty { font-size: 12px; color: var(--quiet); text-align: center; padding: 26px 8px; line-height: 1.5; }
+
+/* ===== 시간대별 매출 · 건수 (v1.1.0) ===== */
+.hs-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-top: 1px solid var(--hair); margin-top: 2px; padding-top: 10px; }
+.hs-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hs-seg { display: inline-flex; background: var(--fill); border: 1px solid var(--line); border-radius: 9px; padding: 2px; gap: 2px; flex: none; }
+.hs-seg-btn { appearance: none; border: 0; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 800; padding: 0 10px; min-height: 30px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.hs-seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.hs-seg-sm .hs-seg-btn { font-size: 11px; min-height: 26px; padding: 0 9px; }
+.hs-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11px; color: var(--quiet); font-weight: 600; }
+.hs-sum b { color: var(--text); font-weight: 800; font-size: 12px; white-space: nowrap; }
+.hs-peaks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.hs-peak { background: var(--fill); border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; min-width: 0; }
+.hs-peak .k { font-size: 10.5px; color: var(--quiet); font-weight: 700; white-space: nowrap; }
+.hs-peak .v { font-size: 12px; font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-peak .s { font-size: 10px; color: var(--quiet); font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-peak.amt .v { color: var(--crimson); }
+.hs-peak.cnt .v { color: var(--blue); }
+.hs-chart svg { width: 100%; height: auto; display: block; }
+.hs-chart svg [data-hh], .hs-stack [data-hh] { cursor: pointer; }
+.hs-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 10px; color: var(--quiet); font-weight: 600; line-height: 1.5; }
+.hs-legend .dot, .hs-share-legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.hs-legend b { color: var(--text); font-weight: 800; }
+.hs-toolrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hs-sub { font-size: 10px; color: var(--quiet); font-weight: 600; }
+.hs-stack { display: flex; align-items: flex-end; gap: 4px; min-width: 0; padding: 2px 0 0; }
+.hs-col { appearance: none; border: 0; background: transparent; padding: 0; margin: 0; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; cursor: pointer; font: inherit; color: inherit; }
+.hs-col.sel { background: rgba(37, 99, 235, .08); border-radius: 6px; }
+.hs-col-total { font-size: 9.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.hs-col.peak .hs-col-total { color: var(--crimson); }
+.hs-stack-bar { display: flex; flex-direction: column-reverse; width: 100%; max-width: 24px; height: 92px; border-radius: 3px; overflow: hidden; }
+.hs-seg-part { display: block; width: 100%; }
+.hs-col.sel .hs-stack-bar { outline: 2px solid #2563eb; outline-offset: 1px; }
+.hs-col-h { font-size: 9.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+.hs-col.peak .hs-col-h { color: var(--crimson); font-weight: 800; }
+.hs-tip { background: #111214; color: #fff; border-radius: 9px; padding: 7px 9px; font-size: 11px; line-height: 1.45; font-weight: 600; }
+.hs-tip b { font-weight: 800; }
+.hs-tip .muted { color: #cbd5e1; font-weight: 600; }
+.hs-hint { font-size: 10.5px; color: var(--quiet); font-weight: 600; padding: 0 1px; }
+.hs-share { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.hs-share-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 800; }
+.hs-share-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--hair); }
+.hs-share-bar span { display: block; height: 100%; }
+.hs-share-legend { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--quiet); font-weight: 600; line-height: 1.45; }
+.hs-share-legend b { color: var(--text); font-weight: 800; }
+.hs-note { font-size: 10.5px; color: var(--quiet); font-weight: 600; line-height: 1.45; padding: 0 1px; }
+.hs-note.warn { color: var(--warn-fg); background: var(--warn-bg); border-radius: 7px; padding: 5px 8px; font-weight: 700; }
+.hs-empty { font-size: 12px; color: var(--quiet); text-align: center; padding: 16px 8px; line-height: 1.5; }
 .recent-list { display: flex; flex-direction: column; min-width: 0; }
 .recent-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--hair); min-width: 0; }
 .recent-row:first-child { border-top: 0; padding-top: 0; }
@@ -378,6 +425,18 @@ button, input, select { font: inherit; }
       <div class="ops-col chart-col">
         <div class="col-head"><span>시간별 누적 매출</span><span class="col-sub" id="hourlySub"></span></div>
         <div id="hourlyChart" class="chart-wrap"></div>
+
+        <!-- v1.1.0: 기존 시간별 누적 매출은 그대로 두고 그 바로 아래에 '시간대별 매출 · 건수' -->
+        <div class="hs-block" id="hourlyStatsBlock">
+          <div class="col-head">
+            <span>시간대별 매출 · 건수</span>
+            <div class="hs-seg" role="tablist" aria-label="시간대별 보기 전환">
+              <button type="button" class="hs-seg-btn active" id="hsViewCombo" data-hv="combo" role="tab" aria-selected="true">복합</button>
+              <button type="button" class="hs-seg-btn" id="hsViewChannel" data-hv="channel" role="tab" aria-selected="false">채널별</button>
+            </div>
+          </div>
+          <div id="hourlyStats" class="hs-body"></div>
+        </div>
       </div>
 
       <div class="ops-col recent-col">
@@ -1190,6 +1249,192 @@ function buildHourlySVG(calcs) {
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="시간별 누적 실입금 차트">' + grid +
     '<path d="' + area + '" fill="rgba(217,48,79,0.12)"/>' + linePath + marks + labels + '</svg>';
 }
+
+/* ---------- 시간대별 매출 · 건수 (복합 차트 · 채널별 누적 막대) ---------- */
+function buildHourlyStatsComboSVG(st) {
+  const list = st.hours;
+  const W = 360, H = 152, padL = 14, padR = 10, yTop = 18, yBot = 108;
+  const plotW = W - padL - padR;
+  const n = list.length;
+  const slotW = plotW / n;
+  const barW = Math.max(10, Math.min(26, slotW * 0.56));
+  const maxAmt = Math.max.apply(null, list.map(function (b) { return b.amt; }).concat([1]));
+  const maxN = Math.max.apply(null, list.map(function (b) { return b.n; }).concat([1]));
+  const barArea = (yBot - yTop) * 0.88;
+  const cntArea = (yBot - yTop) * 0.96;
+  const cx = function (i) { return padL + slotW * (i + 0.5); };
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="시간대별 주문금액 막대와 건수 선 복합 차트">';
+  s += '<line x1="' + padL + '" y1="' + yBot + '" x2="' + (W - padR) + '" y2="' + yBot + '" stroke="#e6e8ec" stroke-width="1"/>';
+  list.forEach(function (b, i) {
+    if (st.sel !== b.h) return;
+    s += '<rect x="' + (cx(i) - slotW / 2 + 1).toFixed(1) + '" y="' + (yTop - 4) + '" width="' + (slotW - 2).toFixed(1) + '" height="' + (yBot - yTop + 8) + '" rx="6" fill="rgba(37,99,235,0.10)"/>';
+  });
+  list.forEach(function (b, i) {
+    if (!(b.amt > 0)) return;
+    const h = Math.max(2, b.amt / maxAmt * barArea);
+    const peak = !!(st.peakAmt && b.amt === st.peakAmt.amt);
+    s += '<rect x="' + (cx(i) - barW / 2).toFixed(1) + '" y="' + (yBot - h).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (peak ? '#c8233c' : '#f0a6b0') + '"/>';
+  });
+  const pts = list.map(function (b, i) { return cx(i).toFixed(1) + ',' + (yBot - (b.n / maxN) * cntArea).toFixed(1); });
+  if (pts.length > 1) s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+  list.forEach(function (b, i) {
+    if (!(b.n > 0)) return;
+    const py = yBot - (b.n / maxN) * cntArea;
+    const peak = !!(st.peakN && b.n === st.peakN.n);
+    s += '<circle cx="' + cx(i).toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (peak ? 3.6 : 3) + '" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>';
+    s += '<text x="' + cx(i).toFixed(1) + '" y="' + Math.max(10, py - 6).toFixed(1) + '" font-size="9.5" font-weight="800" fill="#2563eb" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="2.4">' + b.n + '건</text>';
+  });
+  list.forEach(function (b, i) {
+    const peak = !!(st.peakAmt && b.amt === st.peakAmt.amt && b.amt > 0);
+    s += '<text x="' + cx(i).toFixed(1) + '" y="' + (yBot + 14) + '" font-size="9.5" font-weight="' + (peak ? '800' : '600') + '" fill="' + (peak ? '#c8233c' : '#6b7280') + '" text-anchor="middle">' + b.h + '시</text>';
+    s += '<text x="' + cx(i).toFixed(1) + '" y="' + (yBot + 26) + '" font-size="8.5" font-weight="700" fill="' + (peak ? '#c8233c' : '#9ca3af') + '" text-anchor="middle">' + hourAmountShort(b.amt) + '</text>';
+  });
+  list.forEach(function (b, i) {
+    s += '<rect x="' + (cx(i) - slotW / 2).toFixed(1) + '" y="0" width="' + slotW.toFixed(1) + '" height="' + H + '" fill="transparent" data-hh="' + b.h + '" role="button" aria-label="' + b.h + '시 ' + b.n + '건 ' + numFmt(b.amt) + '원"/>';
+  });
+  return s + '</svg>';
+}
+function buildHourlyStatsChannelHTML(st, metric) {
+  const list = st.hours;
+  const isCount = metric === 'count';
+  const maxV = Math.max.apply(null, list.map(function (b) { return isCount ? b.n : b.amt; }).concat([1]));
+  const BAR_H = 92;
+  const cols = list.map(function (b) {
+    const peak = isCount
+      ? !!(st.peakN && b.n === st.peakN.n && b.n > 0)
+      : !!(st.peakAmt && b.amt === st.peakAmt.amt && b.amt > 0);
+    let segs = '';
+    HOUR_GROUPS.forEach(function (g) {
+      const gv = b.ch[g.id] ? (isCount ? b.ch[g.id].n : b.ch[g.id].amt) : 0;
+      if (!(gv > 0)) return;
+      const hp = Math.max(2, gv / maxV * BAR_H);
+      segs += '<span class="hs-seg-part" style="height:' + hp.toFixed(1) + 'px;background:' + g.color + '"></span>';
+    });
+    return '<button type="button" class="hs-col' + (st.sel === b.h ? ' sel' : '') + (peak ? ' peak' : '') + '" data-hh="' + b.h + '" aria-label="' + b.h + '시 ' + b.n + '건 ' + numFmt(b.amt) + '원">' +
+      '<span class="hs-col-total">' + (isCount ? (b.n + '건') : hourAmountShort(b.amt)) + '</span>' +
+      '<span class="hs-stack-bar">' + (segs || '<span class="hs-seg-part" style="height:2px;background:#e6e8ec"></span>') + '</span>' +
+      '<span class="hs-col-h">' + b.h + '시</span></button>';
+  }).join('');
+  return '<div class="hs-stack" role="group" aria-label="시간대별 채널 누적 막대">' + cols + '</div>';
+}
+function hourlyStatsLegendHTML(st) {
+  let html = '';
+  HOUR_GROUPS.forEach(function (g) {
+    const t = st.chTotals[g.id];
+    if (!t) return;
+    html += '<span><i class="dot" style="background:' + g.color + '"></i>' + esc(g.label) + ' <b>' + t.n + '건</b> · ' + won(t.amt) + '</span>';
+  });
+  return html ? ('<div class="hs-legend">' + html + '</div>') : '';
+}
+function hourlyStatsShareHTML(st) {
+  if (!(st.totalAmt > 0)) return '';
+  let bar = '', leg = '';
+  st.periods.forEach(function (p) {
+    if (!(p.amt > 0)) return;
+    const pct = p.amt / st.totalAmt * 100;
+    bar += '<span style="width:' + pct.toFixed(2) + '%;background:' + p.color + '"></span>';
+    leg += '<span><i class="dot" style="background:' + p.color + '"></i>' + esc(p.label) + ' <b>' + p.n + '건 · ' + won(p.amt) + ' · ' + pct.toFixed(1) + '%</b></span>';
+  });
+  return '<div class="hs-share"><div class="hs-share-head"><span>시간대 비중</span><span class="hs-sub">주문금액 기준</span></div>' +
+    '<div class="hs-share-bar" role="img" aria-label="점심·오후·그 외 시간대 비중 막대">' + bar + '</div>' +
+    '<div class="hs-share-legend">' + leg + '</div></div>';
+}
+function hourlyStatsNoteHTML(st) {
+  let html = '';
+  if (st.hallMissing > 0) html += '<div class="hs-note warn">홀 ' + st.hallMissing + '건은 시간별 영수증 미수집으로 배달 기준</div>';
+  else if (st.hallIncluded > 0) html += '<div class="hs-note">홀 ' + st.hallIncluded + '건 포함 · 이지포스 영수증 시간 기준</div>';
+  if (st.noTime > 0) html += '<div class="hs-note">시간 정보 없는 주문 ' + st.noTime + '건은 시간대 집계에서 제외</div>';
+  return html;
+}
+function hourlyStatsDetailHTML(b, st) {
+  const bits = [];
+  HOUR_GROUPS.forEach(function (g) {
+    const c = b.ch[g.id];
+    if (c && c.n > 0) bits.push(esc(g.label) + ' ' + c.n);
+  });
+  return '<b>' + b.h + '시</b> · 총 ' + b.n + '건 · ' + won(b.amt) + ' <span class="muted">(' + (bits.join(' · ') || '주문 없음') + ')</span>';
+}
+function renderHourlyStats() {
+  const root = $('hourlyStats');
+  const day = getDay();
+  if (!root || !day) return;
+  const st = hourlyStats(day);
+  const view = state.hourlyView === 'channel' ? 'channel' : 'combo';
+  const bCombo = $('hsViewCombo'), bChan = $('hsViewChannel');
+  if (bCombo) { bCombo.classList.toggle('active', view === 'combo'); bCombo.setAttribute('aria-selected', view === 'combo' ? 'true' : 'false'); }
+  if (bChan) { bChan.classList.toggle('active', view === 'channel'); bChan.setAttribute('aria-selected', view === 'channel' ? 'true' : 'false'); }
+  if (!st.hours.length) {
+    root.innerHTML = '<div class="hs-empty">' + esc(day.date || '') + ' 에는 시간별 주문 기록이 없어요.</div>' + hourlyStatsNoteHTML(st);
+    return;
+  }
+  const selHour = (typeof state.hourlySel === 'number') ? state.hourlySel : null;
+  st.sel = st.hours.some(function (b) { return b.h === selHour; }) ? selHour : null;
+  if (state.hourlySel !== st.sel) state.hourlySel = st.sel;
+  let html = '';
+  html += '<div class="hs-sum"><span>' + esc(hourRangeText(st.firstH, st.lastH)) + ' · ' + (st.hallIncluded > 0 ? '홀 포함' : '배달 기준') + '</span><b>' + st.totalN + '건 · ' + won(st.totalAmt) + '</b></div>';
+  if (st.peakAmt || st.peakN) {
+    const amtSub = st.peakAmt ? (st.peakAmt.n + '건' + (st.peakAmtHs.length > 1 ? ' · 공동 ' + st.peakAmtHs.length + '개 시간' : '')) : '-';
+    const nSub = st.peakN ? ((st.peakNHs.length > 1) ? ('공동 ' + st.peakNHs.length + '개 시간') : ('매출 ' + won(st.peakN.amt))) : '-';
+    html += '<div class="hs-peaks">' +
+      '<div class="hs-peak amt"><div class="k">🔥 매출 피크</div><div class="v">' + (st.peakAmt ? (esc(hourListText(st.peakAmtHs)) + ' · ' + won(st.peakAmt.amt)) : '-') + '</div><div class="s">' + esc(amtSub) + '</div></div>' +
+      '<div class="hs-peak cnt"><div class="k">🧾 건수 피크</div><div class="v">' + (st.peakN ? (esc(hourListText(st.peakNHs)) + ' · ' + st.peakN.n + '건') : '-') + '</div><div class="s">' + esc(nSub) + '</div></div>' +
+      '</div>';
+  }
+  if (view === 'channel') {
+    const metric = state.hourlyMetric === 'count' ? 'count' : 'amt';
+    html += '<div class="hs-toolrow"><div class="hs-seg hs-seg-sm" role="group" aria-label="채널별 누적 막대 기준">' +
+      '<button type="button" class="hs-seg-btn' + (metric === 'amt' ? ' active' : '') + '" data-hm="amt" aria-pressed="' + (metric === 'amt' ? 'true' : 'false') + '">매출</button>' +
+      '<button type="button" class="hs-seg-btn' + (metric === 'count' ? ' active' : '') + '" data-hm="count" aria-pressed="' + (metric === 'count' ? 'true' : 'false') + '">건수</button>' +
+      '</div><span class="hs-sub">배민 · 쿠팡이츠 · 요기요 · 땡겨요 · 홀 누적</span></div>';
+    html += buildHourlyStatsChannelHTML(st, metric);
+    html += hourlyStatsLegendHTML(st);
+  } else {
+    html += '<div class="hs-chart">' + buildHourlyStatsComboSVG(st) + '</div>';
+    html += '<div class="hs-legend"><span><i class="dot" style="background:#f0a6b0"></i>막대 주문금액(만원)</span><span><i class="dot" style="background:#c8233c"></i>피크 시간</span><span><i class="dot" style="background:#2563eb"></i>선·점 건수</span></div>';
+  }
+  const selB = st.hours.filter(function (b) { return b.h === st.sel; })[0];
+  if (selB) html += '<div class="hs-tip" role="status">' + hourlyStatsDetailHTML(selB, st) + '</div>';
+  else html += '<div class="hs-hint">막대를 누르면 그 시간대 상세 숫자가 보여요</div>';
+  html += hourlyStatsShareHTML(st);
+  html += hourlyStatsNoteHTML(st);
+  root.innerHTML = html;
+  bindHourlyStatsEvents();
+}
+function bindHourlyStatsEvents() {
+  const root = $('hourlyStats');
+  if (!root) return;
+  const hourEls = root.querySelectorAll('[data-hh]');
+  for (let i = 0; i < hourEls.length; i++) {
+    (function (el) {
+      el.addEventListener('click', function () {
+        const h = Number(el.getAttribute('data-hh'));
+        state.hourlySel = (state.hourlySel === h) ? null : h;
+        renderHourlyStats();
+      });
+    })(hourEls[i]);
+  }
+  const mEls = root.querySelectorAll('[data-hm]');
+  for (let i = 0; i < mEls.length; i++) {
+    (function (el) {
+      el.addEventListener('click', function () { setHourlyMetric(el.getAttribute('data-hm')); });
+    })(mEls[i]);
+  }
+}
+function setHourlyView(v) {
+  const next = (v === 'channel') ? 'channel' : 'combo';
+  if (state.hourlyView === next) return;
+  state.hourlyView = next;
+  writeStore(HOURLY_VIEW_KEY, next);
+  renderHourlyStats();
+  toast(next === 'channel' ? '시간대별 보기: 채널별 누적 막대' : '시간대별 보기: 복합 (막대 매출 + 선 건수)');
+}
+function setHourlyMetric(m) {
+  const next = (m === 'count') ? 'count' : 'amt';
+  if (state.hourlyMetric === next) return;
+  state.hourlyMetric = next;
+  writeStore(HOURLY_METRIC_KEY, next);
+  renderHourlyStats();
+}
 /* ---------- v1.0.9: 쿠팡이츠 자동 검증 배지 (사장님이 16건을 일일이 대조하지 않게) ----------
  * ① 고객용 미수신 (⚠️ 고객용 누락 · 할인 확인)
  *    쿠팡 주문인데 CSV '결제방식' 칸이 공백이거나(2HRTFK 패턴: 매장용 1통만 들어와 결제방식 ''·할인 0),
@@ -1245,6 +1490,100 @@ function verifyCoupangOrders(calcs) {
   out.flagged = out.missing.length + out.suspect.length;
   return out;
 }
+/* ================= 시간대별 매출 · 건수 (v1.1.0) =================
+ * 실시간 day.calcs 로 시간대별 주문금액(매출) · 건수를 만든다(외부 라이브러리 0).
+ *  - 날짜를 바꾸면 renderHome 이 다시 그려 늘 그 날짜 기준이다.
+ *  - 홀: 영수증(receipts_by_date[date])이 있으면 hallReceipt 행(시간 있음)이 그대로 시간대에 포함되고,
+ *    합계 행(hallSummary)만 있는 날은 주문 시각이 없으므로 시간대에서 빼고 '미수집 안내'에만 센다.
+ *    → 수집기가 홀 시간별 영수증을 채우면 자동으로 홀 시간대 건수·매출도 포함된다. */
+const HOUR_GROUPS = [
+  { id: 'baemin',  label: '배민',     color: '#0d9488' },
+  { id: 'coupang', label: '쿠팡이츠', color: '#2563eb' },
+  { id: 'yogiyo',  label: '요기요',   color: '#d97706' },
+  { id: 'ddangyo', label: '땡겨요',   color: '#9333ea' },
+  { id: 'hall',    label: '홀',       color: '#475569' },
+  { id: 'etc',     label: '기타',     color: '#9ca3af' }
+];
+function hourGroupOf(ch) {
+  if (ch === 'baemin_od' || ch === 'baemin_store' || ch === 'baemin_pick') return 'baemin';
+  if (ch === 'coupang') return 'coupang';
+  if (ch === 'yogiyo' || ch === 'yogiyo_od') return 'yogiyo';
+  if (ch === 'ddangyo') return 'ddangyo';
+  if (ch === 'hall') return 'hall';
+  return 'etc';
+}
+function hourRangeText(a, b) { return a === b ? (a + '시') : (a + '~' + b + '시'); }
+function hourListText(hs) {
+  if (!hs || !hs.length) return '-';
+  if (hs.length === 1) return hs[0] + '시';
+  const contiguous = hs.every(function (h, i) { return i === 0 || h === hs[i - 1] + 1; });
+  return contiguous ? (hs[0] + '·' + hs[hs.length - 1] + '시') : (hs.join('·') + '시');
+}
+function hourAmountShort(amt) {
+  const v = Number(amt) || 0;
+  if (v <= 0) return '-';
+  if (v >= 10000) {
+    const m = v / 10000;
+    return (m >= 100 ? String(Math.round(m)) : m.toFixed(1).replace(/\.0$/, '')) + '만';
+  }
+  return numFmt(v);
+}
+function hourlyStats(day) {
+  const calcs = (day && day.calcs) || [];
+  const map = {};
+  const chTotals = {};
+  let hallMissing = 0, hallIncluded = 0, noTime = 0, totalN = 0, totalAmt = 0;
+  calcs.forEach((x) => {
+    const o = (x && x.o) || {};
+    const n = countOf(o);
+    if (o.ch === 'hall') {
+      if (o.hallSummary) { hallMissing += n; return; }
+      hallIncluded += n;
+    }
+    const m = /^(\d{1,2}):/.exec(String(o.time || ''));
+    if (!m) { noTime += n; return; }
+    const h = Number(m[1]);
+    if (!(h >= 0 && h <= 23)) { noTime += n; return; }
+    const amt = Number(o.gross) || 0;
+    const b = map[h] || (map[h] = { h: h, n: 0, amt: 0, ch: {} });
+    b.n += n; b.amt += amt;
+    const g = hourGroupOf(o.ch);
+    const cb = b.ch[g] || (b.ch[g] = { n: 0, amt: 0 });
+    cb.n += n; cb.amt += amt;
+    const ct = chTotals[g] || (chTotals[g] = { n: 0, amt: 0 });
+    ct.n += n; ct.amt += amt;
+    totalN += n; totalAmt += amt;
+  });
+  const present = Object.keys(map).map(Number).sort(function (a, b) { return a - b; });
+  const hours = [];
+  if (present.length) {
+    for (let h = present[0]; h <= present[present.length - 1]; h++) hours.push(map[h] || { h: h, n: 0, amt: 0, ch: {} });
+  }
+  let peakAmt = null, peakN = null;
+  hours.forEach((b) => {
+    if (b.amt > 0 && (!peakAmt || b.amt > peakAmt.amt)) peakAmt = b;
+    if (b.n > 0 && (!peakN || b.n > peakN.n)) peakN = b;
+  });
+  const peakAmtHs = peakAmt ? hours.filter(function (b) { return b.amt === peakAmt.amt; }).map(function (b) { return b.h; }) : [];
+  const peakNHs = peakN ? hours.filter(function (b) { return b.n === peakN.n; }).map(function (b) { return b.h; }) : [];
+  /* 구간 비중: 점심 11~14시(11·12·13·14시) / 오후 15~17시(15·16·17시) / 그 외(그 밖 시간) — 겹치지 않게 100% */
+  const periods = [
+    { id: 'lunch', label: '점심 11~14시', color: '#c8233c', n: 0, amt: 0 },
+    { id: 'pm',    label: '오후 15~17시', color: '#2563eb', n: 0, amt: 0 },
+    { id: 'other', label: '그 외 시간',   color: '#9ca3af', n: 0, amt: 0 }
+  ];
+  hours.forEach(function (b) {
+    const p = (b.h >= 11 && b.h <= 14) ? periods[0] : ((b.h >= 15 && b.h <= 17) ? periods[1] : periods[2]);
+    p.n += b.n; p.amt += b.amt;
+  });
+  return {
+    date: (day && day.date) || '', hours: hours, totalN: totalN, totalAmt: totalAmt,
+    firstH: hours.length ? hours[0].h : null, lastH: hours.length ? hours[hours.length - 1].h : null,
+    peakAmt: peakAmt, peakN: peakN, peakAmtHs: peakAmtHs, peakNHs: peakNHs,
+    periods: periods, chTotals: chTotals,
+    hallMissing: hallMissing, hallIncluded: hallIncluded, noTime: noTime
+  };
+}
 /* ===== HS_CORE_END ===== */
 
 /* ================= 앱 상태 · 화면 ================= */
@@ -1253,6 +1592,8 @@ const API_KEY = 'hs_pwa_api_url';
 const DATE_KEY = 'hs_pwa_sel_date';
 const FIRST_AD_KEY = 'hs_pwa_first_ad';
 const BAEMIN_PG_KEY = 'hs_pwa_baemin_pg';
+const HOURLY_VIEW_KEY = 'hs_pwa_hourly_view';
+const HOURLY_METRIC_KEY = 'hs_pwa_hourly_metric';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1260,6 +1601,7 @@ const state = {
   payload: null, fingerprint: '', all: null, allFor: '', dayCache: {},
   date: '', conn: 'idle', refreshing: false, dateManual: false,
   orderFilter: 'all', orderView: 'list', openIds: new Set(), firstAdMap: {}, baeminPgMap: {},
+  hourlyView: 'combo', hourlyMetric: 'amt', hourlySel: null,
   lastCheck: null, lastFull: null, lastError: '', busy: false,
   refreshStarted: 0, refreshRun: 0
 };
@@ -1606,6 +1948,7 @@ function renderHome() {
   $('hourlyChart').innerHTML = buildHourlySVG(day.calcs);
   const hs = day.calcs.filter((x) => x.o.time).map((x) => Number(String(x.o.time).slice(0, 2))).filter((h) => h >= 9 && h <= 22);
   $('hourlySub').textContent = hs.length ? ('누적 실입금 · ' + Math.min.apply(null, hs) + '시~' + Math.max.apply(null, hs) + '시') : '';
+  renderHourlyStats();
 
   // 방금 들어온 주문 (최근 7건)
   const withTime = day.calcs.filter((x) => x.o.time);
@@ -2038,6 +2381,7 @@ function onDateChange(d) {
   state.dateManual = true;
   writeSession(DATE_KEY, d);
   state.orderFilter = 'all';
+  state.hourlySel = null;
   renderDateBar();
   renderHeader();
   renderHome();
@@ -2134,6 +2478,8 @@ function bindEvents() {
   on('setApiInput', 'input', (e) => { const el = e && e.target ? e.target : $('setApiInput'); if (el) el._dirty = true; });
 
   on('dateSel', 'change', (e) => onDateChange(e && e.target ? e.target.value : ''));
+  on('hsViewCombo', 'click', () => setHourlyView('combo'));
+  on('hsViewChannel', 'click', () => setHourlyView('channel'));
   on('datePrev', 'click', () => stepDate(1));   // ◀ 이전(더 오래된) 날짜
   on('dateNext', 'click', () => stepDate(-1));  // ▶ 다음(더 최근) 날짜
 
@@ -2175,6 +2521,8 @@ function boot() {
   state.dateManual = !!readSession(DATE_KEY);
   try { const rawAd = readStore(FIRST_AD_KEY); const parsedAd = rawAd ? JSON.parse(rawAd) : {}; state.firstAdMap = (parsedAd && typeof parsedAd === 'object' && !Array.isArray(parsedAd)) ? parsedAd : {}; } catch (_) { state.firstAdMap = {}; }
   try { const rawBm = readStore(BAEMIN_PG_KEY); const parsedBm = rawBm ? JSON.parse(rawBm) : {}; state.baeminPgMap = (parsedBm && typeof parsedBm === 'object' && !Array.isArray(parsedBm)) ? parsedBm : {}; } catch (_) { state.baeminPgMap = {}; }
+  state.hourlyView = (readStore(HOURLY_VIEW_KEY) === 'channel') ? 'channel' : 'combo';
+  state.hourlyMetric = (readStore(HOURLY_METRIC_KEY) === 'count') ? 'count' : 'amt';
   const ai = $('apiInput'); if (ai) ai.value = state.apiUrl;
   const si = $('setApiInput'); if (si) si.value = state.apiUrl;
   state.conn = 'idle';
