@@ -320,6 +320,9 @@ const Engine = (() => {
     return tipDisc == null ? left : Math.min(left, Math.abs(tipDisc));
   }
 
+  /** 매출로 잡는 금액(사장님 장부 기준): 쿠팡은 할인 전 주문금액, 나머지는 가게 할인을 뺀 결제금액. 12/31·1/1·1/2 장부와 1원까지 일치 */
+  const salesOf = (o) => o.ch === 'coupang' ? o.gross : o.paid;
+
   const orderKey = (o) => `hq:order:${o.date}|${o.no}`;
 
   /** 폰에서 직접 넣은 현금·계좌이체·자체배달 → 주문과 같은 모양. 지우면 값이 false 가 된다. */
@@ -362,7 +365,7 @@ const Engine = (() => {
       if (o.check && mark === undefined) s.pending.push(o);
       const t = settle(o, s.fits[orderKey(o)]), tot = s.totals[groupOf(o.ch)];
       if (tot) { const raw = settle(o); tot.calc = (tot.calc || 0) + t.net; tot.lo = (tot.lo || 0) + raw.lo; tot.hi = (tot.hi || 0) + raw.hi; }
-      add(o.ch, 1, o.gross, t.net);
+      add(o.ch, 1, salesOf(o), t.net);
       s.lo += t.lo; s.hi += t.hi;
       if (groupOf(o.ch)) s[t.sure ? 'sure' : 'open']++;
       const h = Number(o.time.slice(0, 2));
@@ -380,6 +383,6 @@ const Engine = (() => {
     return s;
   }
 
-  return { CHANNELS, GROUPS, HAND, handOrders, handKey, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits, parseAdReports, checkAds };
+  return { CHANNELS, GROUPS, HAND, salesOf, handOrders, handKey, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits, parseAdReports, checkAds };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
