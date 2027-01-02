@@ -50,6 +50,10 @@ h2 { font-size: 15px; margin: 26px 0 8px; }
 .hours i { display: block; width: 100%; max-width: 30px; border-radius: 4px 4px 0 0; background: #e3aab1; }
 .hours .peak i { background: var(--red); } .hours .peak { color: var(--ink); font-weight: 700; }
 .bar { height: 6px; border-radius: 3px; background: var(--red); margin-top: 5px; min-width: 2px; }
+details.order > summary { list-style: none; padding: 0; min-height: 0; font-weight: 400; } details.order > summary::-webkit-details-marker { display: none; }
+details.order + details.order, .row + details.order { border-top: 1px solid var(--line); }
+.lines { background: var(--bg); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; } .lines div { display: flex; justify-content: space-between; padding: 2px 0; } .lines .total { font-weight: 700; border-top: 1px solid var(--line); margin-top: 5px; padding-top: 6px; }
+.ok { color: var(--good); font-weight: 700; }
 summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .q { padding: 14px 0; } .q + .q { border-top: 1px solid var(--line); } .q p { margin: 2px 0 12px; color: var(--sub); font-size: 14px; }
 .btns { display: flex; gap: 8px; }
@@ -84,7 +88,7 @@ nav b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 19px; he
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbyUpmKUB1PI9z4ABCTkXS71iZ_fuYEqDWVXPUo3Nfe_uRJRd1FV1g0CVDjjjY4VL7vOkg/exec';
-const KEY = { token: 'hs_pwa_token', url: 'hs_pwa_api_url', cache: 'hq_cache_v1', queue: 'hq_queue_v1' }; // 앞의 둘은 기존 앱과 공유
+const KEY = { token: 'hs_pwa_token', url: 'hs_pwa_api_url', cache: 'hq_cache_v2', queue: 'hq_queue_v1' }; // 앞의 둘은 기존 앱과 공유
 const POLL_MS = 30000, KEEP_DAYS = 120;
 const TABS = [
   ['today', '오늘', '<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>'],
@@ -143,11 +147,14 @@ async function call(mode, post) {
 }
 
 function take(payload) {
+  let stm = {};
   for (const f of payload.files || []) {
     const m = /^baemin_orders_(\d{4}-\d\d-\d\d)\.csv$/i.exec(f.name);
     if (m && f.content) (app.days[m[1]] ||= {}).orders = Engine.parseOrders(f.content).filter((o) => o.date === m[1]);
+    if (/^settlements\.csv$/i.test(f.name) && f.content) stm = Engine.parseStatements(f.content);
     if (/^autopilot_status\.csv$/i.test(f.name) && f.content) app.pilot = Object.fromEntries(Engine.parseCsv(f.content).map((r) => [r.key, r]));
   }
+  for (const day of Object.values(app.days)) for (const o of day.orders || []) if (stm[o.full]) o.actual = stm[o.full];
   for (const [d, h] of Object.entries(Engine.parseHall(payload.hall?.data))) {
     const old = app.days[d]?.hall;
     (app.days[d] ||= {}).hall = old && !h.menus && old.gross === h.gross ? { ...h, hours: old.hours, menus: old.menus } : h;
@@ -213,6 +220,15 @@ const trouble = () => app.saveError ? '<p class="note">컨펌은 폰에 저장�
 const freshness = () => `<p class="note">${app.offline ? '지금은 연결이 안 돼서 마지막 내용을 보여드려요. ' : ''}${app.syncedAt ? `${ago(app.syncedAt && new Date(app.syncedAt).toISOString())} 확인` : ''}</p>`;
 const empty = (title, text) => `<div class="empty"><b>${title}</b>${text}</div>`;
 
+function orderRow(o, m) {
+  const t = Engine.settle(o), out = m[Engine.orderKey(o)] === false, C = Engine.CHANNELS[o.ch];
+  return `<details class="order" data-key="${esc(Engine.orderKey(o))}"><summary><span class="row"><span class="dot" style="background:${C.color}"></span><span class="grow">${esc(o.items.trim()) || '메뉴 정보 없음'}<small>${esc(o.time)} · ${C.name}${out ? ' · 뺀 주문' : ''}</small></span>
+    <span class="amt">${won(t.net)}<small>${t.sure ? '<span class="ok">확정</span>' : '계산'}</small></span></span></summary>
+    <div class="lines"><div><span>주문금액</span><span>${won(o.gross)}</span></div>${t.lines.map(([n, v]) => `<div><span>${n}</span><span>${won(v)}</span></div>`).join('')}
+    <div class="total"><span>입금</span><span>${won(t.net)}원</span></div>${t.sure ? (t.payday ? `<div><span>입금일</span><span>${esc(t.payday)}</span></div>` : '') : t.lo < t.hi ? `<p class="note">${rangeNote(o.ch)} ${won(t.lo)}~${won(t.hi)}원 사이에서 달라질 수 있어요.</p>` : ''}</div></details>`;
+}
+const rangeNote = (ch) => ch === 'coupang' ? '광고로 들어온 주문이면' : ch.startsWith('yogiyo') ? '추천광고로 들어온 주문인지에 따라' : '손님 결제수단에 따라';
+
 function viewToday() {
   const all = dates();
   if (!all.length) return `<h1>오늘</h1>${empty(app.offline ? '연결하지 못했어요' : '불러오는 중이에요', app.offline ? '인터넷이 연결되면 자동으로 다시 불러와요.' : '처음에는 몇 초 걸려요.')}`;
@@ -227,16 +243,16 @@ function viewToday() {
   <div class="days"><button type="button" data-day="${all[i - 1] || ''}" ${i ? '' : 'disabled'} aria-label="이전 영업일">‹</button>
     <strong>${dayName(d)}${d === today ? ' · 오늘' : ''}</strong>
     <button type="button" data-day="${all[i + 1] || ''}" ${all[i + 1] ? '' : 'disabled'} aria-label="다음 영업일">›</button></div>
-  <div class="hero"><p>예상 입금</p><div class="net">${won(s.net)}<span>원</span></div>
-    <p>매출 ${won(s.gross)}원 · ${s.count}건</p>${d !== today && week ? `<p>${week}</p>` : ''}</div>
+  <div class="hero"><p>${s.open ? '받을 돈' : '받을 돈 · 확정'}</p><div class="net">${won(s.net)}<span>원</span></div>
+    <p>매출 ${won(s.gross)}원 · ${s.count}건</p>${s.sure ? `<p><span class="ok">정산서로 확정 ${s.sure}건</span>${s.open ? ` · 계산 ${s.open}건` : ''}</p>` : ''}${d !== today && week ? `<p>${week}</p>` : ''}</div>
   ${wait ? `<a class="ask" href="#confirm"><span>컨펌할 주문 ${wait}건</span>›</a>` : ''}
+  ${orders.length ? `<h2>주문별 정산</h2><div class="card">${orders.slice(0, app.allOrders ? undefined : 5).map((o) => orderRow(o, m)).join('')}${orders.length > 5 && !app.allOrders ? `<button type="button" class="row link" data-all="1">${orders.length}건 모두 보기</button>` : ''}</div>` : ''}
   <h2>어디서 들어왔나</h2>
   <div class="card">${chans.map(([ch, b]) => `<div class="row"><span class="dot" style="background:${Engine.CHANNELS[ch].color}"></span>
     <span class="grow">${Engine.CHANNELS[ch].name}<small>${b.count}건 · 매출 ${won(b.gross)}</small></span>
     <span class="amt">${won(b.net)}<small>매출의 ${b.gross ? Math.round(b.net * 100 / b.gross) : 0}%</small></span></div>`).join('')}</div>
-  <p class="note">예상 입금은 수수료·광고비·배달비를 뺀 계산값이에요.${chans.some(([c]) => Engine.CHANNELS[c].est) ? ` ${chans.filter(([c]) => Engine.CHANNELS[c].est).map(([c]) => Engine.CHANNELS[c].name).join('·')} 수수료는 정산서로 확인하지 못한 추정치예요.` : ''}</p>
+  <p class="note">플랫폼이 입금하는 금액이에요. 직접 부른 배달대행비는 빼지 않았어요.${chans.some(([c]) => Engine.CHANNELS[c].est) ? ` ${chans.filter(([c]) => Engine.CHANNELS[c].est).map(([c]) => Engine.CHANNELS[c].name).join('·')} 수수료는 정산서로 확인하지 못한 추정치예요.` : ''}</p>
   ${bars.length ? `<h2>시간대별 주문</h2><div class="card"><div class="hours" role="img" aria-label="가장 바쁜 시간 ${hs.find((h) => s.hours[h] === peak)}시, ${peak}건">${bars.map((h) => `<div class="${s.hours[h] === peak ? 'peak' : ''}">${s.hours[h] || ''}<i style="height:${Math.round((s.hours[h] || 0) * 76 / peak)}px"></i>${h}</div>`).join('')}</div></div>` : ''}
-  ${orders.length ? `<h2>배달 주문</h2><div class="card"><details><summary>${orders.length}건 모두 보기</summary>${orders.map((o) => `<div class="row"><span class="grow">${esc(o.items.trim()) || '메뉴 정보 없음'}<small>${esc(o.time)} · ${Engine.CHANNELS[o.ch].name}${m[Engine.orderKey(o)] === false ? ' · 뺀 주문' : ''}</small></span><span class="amt">${won(o.gross)}<small>→ ${won(Engine.settle(o).net)}</small></span></div>`).join('')}</details></div>` : ''}
   ${freshness()}`;
 }
 
@@ -316,9 +332,9 @@ function render() {
   if (needToken && $('tok')) return; // 입력 중인 값을 지우지 않는다
   const html = needToken ? viewToken() : VIEWS[view](), key = needToken ? 'token' : view;
   if (html !== lastHtml) {
-    const open = key === shown && $('view').querySelector('details')?.open, focus = document.activeElement?.dataset?.mark;
+    const open = key === shown ? [...$('view').querySelectorAll('details[open]')].map((x) => x.dataset.key) : [], focus = document.activeElement?.dataset?.mark;
     $('view').innerHTML = lastHtml = html;
-    if (open) $('view').querySelector('details')?.setAttribute('open', '');
+    for (const x of $('view').querySelectorAll('details')) if (open.includes(x.dataset.key)) x.open = true;
     if (focus) [...$('view').querySelectorAll('[data-mark]')].find((x) => x.dataset.mark === focus)?.focus();
   }
   if (key !== shown) scrollTo(0, 0);
@@ -333,7 +349,8 @@ document.addEventListener('click', (ev) => {
   if (!b) return;
   if (b.id === 'back') location.hash = 'auto';
   else if (b.dataset.mark) mark(b.dataset.mark, b.dataset.value === '1');
-  else if (b.dataset.day) { app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
+  else if (b.dataset.all) { app.allOrders = true; render(); }
+  else if (b.dataset.day) { app.allOrders = false; app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
   else if (b.dataset.open) { app.day = b.dataset.open; location.hash = 'today'; }
   else if (b.dataset.period) { app.period = Number(b.dataset.period); render(); }
 });

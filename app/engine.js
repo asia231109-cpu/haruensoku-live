@@ -1,20 +1,22 @@
 'use strict';
 /* 하루엔소쿠 계산 엔진 — 화면과 무관한 순수 함수만 둔다.
+ * 금액은 플랫폼이 가게에 입금하는 돈이다(직접 부른 배달대행비는 포함하지 않는다).
  * 수수료 표와 규칙은 매장 PC 의 autopilot.py 와 같다. 한쪽을 고치면 다른 쪽도 함께 고친다. */
 const Engine = (() => {
-  // 중개%, 결제%, 배달비, 대행비, 부가세%, parts: 부가세를 항목별로 반올림(배민 정산서 방식), est: 정산서로 확인하지 못한 추정
+  // 요율은 전부 부가세 별도. alt: 영수증만으로는 알 수 없어 달라질 수 있는 값, est: 정산서로 확인이 덜 된 채널
   const CHANNELS = {
-    baemin:       { name: '배민',          color: '#12a8a0', broker: 7.8,  pg: 2,   dlv: 3300, agency: 0,    vat: 10, parts: true },
-    baemin_store: { name: '배민 가게배달', color: '#0b7d77', broker: 6.8,  pg: 2,   dlv: 0,    agency: 3000, vat: 10, parts: true, est: true },
-    baemin_pick:  { name: '배민 포장',     color: '#6cc9c4', broker: 6.8,  pg: 3,   dlv: 0,    agency: 0,    vat: 10, est: true },
-    coupang:      { name: '쿠팡이츠',      color: '#2563eb', broker: 7.8,  pg: 3,   dlv: 3300, agency: 0,    vat: 10 },
-    yogiyo:       { name: '요기요',        color: '#db2777', broker: 12.5, pg: 3,   dlv: 0,    agency: 3000, vat: 10, est: true },
-    yogiyo_od:    { name: '요기배달',      color: '#9d174d', broker: 9.7,  pg: 3,   dlv: 2900, agency: 0,    vat: 10, est: true },
-    ddangyo:      { name: '땡겨요',        color: '#ea580c', broker: 2,    pg: 0,   dlv: 0,    agency: 3000, vat: 0,  est: true },
-    hall:         { name: '홀',            color: '#78716c', broker: 0,    pg: 1.5, dlv: 0,    agency: 0,    vat: 0,  est: true },
-    direct:       { name: '기타',          color: '#a8a29e', broker: 0,    pg: 0,   dlv: 0,    agency: 0,    vat: 0 }
+    baemin:       { name: '배민',          color: '#12a8a0', broker: 7.8, pg: 2 },
+    baemin_store: { name: '배민 가게배달', color: '#0b7d77', broker: 6.8, pg: 2, est: true },
+    baemin_pick:  { name: '배민 포장',     color: '#6cc9c4', broker: 6.8, pg: 3, est: true },
+    coupang:      { name: '쿠팡이츠',      color: '#2563eb', broker: 7.8, pg: 3, dlv: 3300 },
+    yogiyo:       { name: '요기요',        color: '#db2777', pg: 3, dlv: 0 },
+    yogiyo_od:    { name: '요기배달',      color: '#9d174d', pg: 2.1, dlv: 2900 },
+    ddangyo:      { name: '땡겨요',        color: '#ea580c', broker: 2, pg: 3, est: true },
+    hall:         { name: '홀',            color: '#78716c', pg: 1.5, est: true },
+    direct:       { name: '기타',          color: '#a8a29e' }
   };
-  const COUPANG_ALL_AD_FROM = '2027-01-01';
+  const YOGIYO = { adBroker: 10.9, ad: 10, plainBroker: 9.7, storeDisc: 2000, odDiscPct: 20 }; // 추천광고 주문 / 일반 주문, 영수증에 안 찍히는 가게부담 할인
+  const baeminDlv = (date) => date >= '2027-01-01' ? 3400 : 3300;
   const COUPANG_FIRST = new Set(['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y', '097387', '0RM8W7', '1VN22W']);
 
   /** 정수 금액 × 퍼센트(소수 첫째 자리까지), 반올림 */
@@ -36,24 +38,58 @@ const Engine = (() => {
     return t.includes('배민') ? 'baemin' : 'direct';
   }
 
-  /** 주문 1건의 예상 입금과 빠진 내역 */
+  /** 부가세를 더한 수수료(요기요는 부가세 포함 금액으로 정산한다), 반올림 */
+  const pctVat = (amount, percent) => Math.floor((amount * Math.round(percent * 10) * 11 + 5000) / 10000);
+
+  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 주문 / 요기요 추천광고 주문 */
+  function formula(o, opt) {
+    const c = CHANNELS[o.ch], lines = [];
+    const take = (name, n) => { if (n) lines.push([name, -n]); return n; };
+    let net;
+    if (o.ch.startsWith('baemin')) {
+      const tipIn = Math.max(0, o.tipStore || 0), base = Math.max(0, o.paid - tipIn), od = o.ch === 'baemin';
+      const fees = [take('중개이용료', pct(base, c.broker)), take('결제정산수수료', pct(base, opt.pg ? 3 : c.pg)),
+        take('배달비', od ? baeminDlv(o.date) : 0), take('배달팁 할인비용', Math.floor(tipIn * 10 / 11))];
+      net = o.paid - fees.reduce((a, x) => a + x, 0) - take('부가세', fees.reduce((a, x) => a + pct(x, 10), 0));
+      if (o.gross > o.paid) lines.unshift(['고객할인비용', o.paid - o.gross]);
+    } else if (o.ch === 'coupang') {
+      const first = o.date < '2027-01-01' && COUPANG_FIRST.has(o.no);
+      const fees = [take('중개이용료', pct(o.gross, c.broker)), take('결제대행사 수수료', pct(Math.max(0, o.gross - o.disc), c.pg)),
+        take('배달비', c.dlv), take('광고비', first ? pct(o.gross, 10) : opt.ad ? pct(o.gross, 5) : 0)].reduce((a, x) => a + x, 0);
+      net = o.paid - fees - take('부가세', pct(fees, 10));
+      if (o.disc) lines.unshift(['쿠폰·즉시할인', -o.disc]);
+    } else if (o.ch.startsWith('yogiyo')) {
+      const od = o.ch === 'yogiyo_od', tip = od ? 0 : o.tip || 0;
+      const disc = take('가게부담 할인', o.disc || (od ? pct(o.gross - (o.options || 0), YOGIYO.odDiscPct) : Math.min(YOGIYO.storeDisc, o.gross)));
+      const base = o.gross - disc;
+      net = base + tip - take('주문중개 이용료', pctVat(base, opt.ad ? YOGIYO.adBroker : YOGIYO.plainBroker)) - take('외부결제 이용료', pctVat(base + tip, c.pg))
+        - take('추천광고 이용료', opt.ad ? pctVat(base, YOGIYO.ad) : 0) - take('배달대행 이용료', pctVat(c.dlv, 100));
+      if (tip) lines.unshift(['받은 배달요금', tip]);
+    } else if (o.ch === 'ddangyo') {
+      const floorVat = (n, p) => { const x = Math.floor(n * p / 100); return x + Math.floor(x / 10); };
+      const base = o.gross - o.disc, tip = o.tip || 0;
+      net = base + tip - take('주문중개 이용료', floorVat(base, c.broker)) - take('결제정산 이용료', floorVat(base + tip, c.pg));
+      if (tip) lines.unshift(['받은 배달비', tip]);
+      if (o.disc) lines.unshift(['할인', -o.disc]);
+    } else net = o.paid - take('결제수수료', c.pg ? pct(o.paid, c.pg) : 0);
+    return { net, lines };
+  }
+
+  /** 주문 1건의 입금액. 플랫폼 정산서가 있으면 그 값이 확정이고, 없으면 계산값과 달라질 수 있는 범위(lo~hi)를 준다. */
   function settle(o) {
-    const c = CHANNELS[o.ch];
-    if (o.payout != null) return { net: o.payout - c.agency, agency: c.agency };
-    const tip = Math.floor(Math.max(0, o.tipStore || 0) * 10 / 11);
-    let broker, pg, ad = 0;
-    if (o.ch === 'coupang') {
-      broker = pct(o.gross, c.broker);
-      pg = pct(Math.max(0, o.gross - o.disc), c.pg);
-      if (o.date >= COUPANG_ALL_AD_FROM) ad = pct(o.gross, 5);
-      else if (COUPANG_FIRST.has(o.no)) ad = pct(o.gross, 10);
-    } else {
-      const base = Math.max(0, o.paid - Math.max(0, o.tipStore || 0));
-      broker = pct(base, c.broker);
-      pg = pct(base, c.pg);
-    }
-    const vat = c.parts ? [broker, pg, c.dlv, tip].reduce((a, x) => a + pct(x, 10), 0) : pct(broker + pg + c.dlv + ad, c.vat);
-    return { broker, pg, dlv: c.dlv, ad, vat, tip, agency: c.agency, net: o.paid - broker - pg - c.dlv - ad - vat - tip - c.agency };
+    if (o.actual) return { ...o.actual, lo: o.actual.net, hi: o.actual.net, sure: true };
+    const yo = o.ch.startsWith('yogiyo'), main = formula(o, { ad: yo });
+    const alts = [main.net];
+    if (o.ch.startsWith('baemin')) alts.push(formula(o, { pg: true }).net);
+    if (yo) alts.push(formula(o, { ad: false }).net);
+    if (o.ch === 'coupang') alts.push(formula(o, { ad: true }).net);
+    return { ...main, lo: Math.min(...alts), hi: Math.max(...alts), sure: false };
+  }
+
+  /** settlements.csv: 플랫폼 정산서에서 온 확정 금액. 주문번호(전체)로 짝을 맞춘다. */
+  function parseStatements(text) {
+    return Object.fromEntries(parseCsv(text).filter((r) => r.no && num(r.net) != null).map((r) => [r.no,
+      { net: num(r.net), lines: [['할인', 'disc'], ['받은 배달비', 'tip'], ['중개 수수료', 'broker'], ['결제 수수료', 'pg'], ['배달비', 'dlv'], ['배달팁 할인', 'tipdisc'], ['광고비', 'ad'], ['부가세', 'vat']].map(([n, k]) => [n, num(r[k]) || 0]).filter((x) => x[1]), payday: r.payday || '' }]));
   }
 
   function parseCsv(text) {
@@ -94,7 +130,8 @@ const Engine = (() => {
       paid ??= Math.max(0, gross - disc);
       gross ??= paid + disc;
       const o = { date: dt.slice(0, 10), time: dt.slice(11, 16), ch: channelOf(r['채널']), no: (r['주문번호'] || '').trim(), gross, paid, disc,
-        payout: num(r['실입금']), tipStore: num(r['사장님부담배달팁할인']) || 0, items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
+        full: (r['전체주문번호'] || '').trim(), tip: num(r['배달팁']) || 0,
+        options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
       if (o.ch === 'coupang') {
         const tip = num(r['배달팁']) || 0, due = gross - disc;
         if (paid % 100 && (tip > 0 && due === paid - tip || tip <= 0 && due >= 0 && due % 100 === 0 && paid > due && paid - due < 10000)) o.paid = due;
@@ -136,7 +173,7 @@ const Engine = (() => {
 
   /** 하루 합계. marks[key] === false 인 주문은 사장님이 '빼기'로 컨펌한 것이라 제외한다. */
   function summarize(day, marks = {}) {
-    const s = { count: 0, gross: 0, net: 0, by: {}, hours: {}, pending: [] };
+    const s = { count: 0, gross: 0, net: 0, sure: 0, open: 0, lo: 0, hi: 0, by: {}, hours: {}, pending: [] };
     const add = (ch, n, gross, net) => {
       const b = s.by[ch] ||= { count: 0, gross: 0, net: 0 };
       for (const t of [b, s]) { t.count += n; t.gross += gross; t.net += net; }
@@ -145,17 +182,21 @@ const Engine = (() => {
       const mark = marks[orderKey(o)];
       if (mark === false) continue;
       if (o.check && mark === undefined) s.pending.push(o);
-      add(o.ch, 1, o.gross, settle(o).net);
+      const t = settle(o);
+      add(o.ch, 1, o.gross, t.net);
+      s.lo += t.lo; s.hi += t.hi;
+      s[t.sure ? 'sure' : 'open']++;
       const h = Number(o.time.slice(0, 2));
       if (h) s.hours[h] = (s.hours[h] || 0) + 1;
     }
     if (day?.hall && (day.hall.count || day.hall.gross)) {
       add('hall', day.hall.count, day.hall.gross, day.hall.net);
+      s.lo += day.hall.net; s.hi += day.hall.net;
       for (const [h, n] of Object.entries(day.hall.hours || {})) s.hours[h] = (s.hours[h] || 0) + n;
     }
     return s;
   }
 
-  return { CHANNELS, pct, settle, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
+  return { CHANNELS, pct, formula, settle, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
