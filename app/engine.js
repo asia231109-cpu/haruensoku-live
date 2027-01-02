@@ -17,7 +17,10 @@ const Engine = (() => {
   };
   const YOGIYO = { adBroker: 10.9, ad: 10, plainBroker: 9.7, storeDisc: 2000, odDiscPct: 20 }; // 추천광고 주문 / 일반 주문, 영수증에 안 찍히는 가게부담 할인
   const baeminDlv = (date) => date >= '2027-01-01' ? 3400 : 3300;
-  const COUPANG_FIRST = new Set(['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y', '097387', '0RM8W7', '1VN22W']);
+  // 쿠팡 광고로 확인된 주문, 그리고 하루치 광고 주문을 모두 가려낸 날(쿠팡 광고 관리의 주문수·매출과 1원까지 일치)
+  const COUPANG_DONE = new Set(['2026-12-31', '2027-01-01']);
+  const COUPANG_AD = new Set(['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y', '097387', '0RM8W7', '1VN22W', '18A93N']);
+  const adRate = (date) => date < '2027-01-01' ? 10 : 5; // 2026년 신규 고객 10%, 2027년 전체 5%
 
   /* 쿠팡 영수증의 할인에는 쿠팡이 내는 몫이 섞인다. 가게가 걸어 둔 할인(즉시 1,000 + 15,000원 이상 첫 주문 쿠폰 1,000 + 딱 1인분)보다
    * 큰 부분은 쿠팡 몫이라 입금에서 빠지지 않는다. 할인 설정을 바꾸면 이 표도 바꾼다. */
@@ -52,7 +55,7 @@ const Engine = (() => {
   /** 부가세를 더한 수수료(요기요는 부가세 포함 금액으로 정산한다), 반올림 */
   const pctVat = (amount, percent) => Math.floor((amount * Math.round(percent * 10) * 11 + 5000) / 10000);
 
-  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 요율(2026년 신규 고객 10, 2027년 전체 5) / 요기요 추천광고 여부 */
+  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 / 요기요 추천광고로 들어온 주문인지 */
   function formula(o, opt) {
     const c = CHANNELS[o.ch], lines = [];
     const take = (name, n) => { if (n) lines.push([name, -n]); return n; };
@@ -66,9 +69,8 @@ const Engine = (() => {
       if (o.gross > o.paid) lines.unshift(['고객할인비용', o.paid - o.gross]);
     } else if (o.ch === 'coupang') {
       const disc = coupangStoreDisc(o);
-      const first = o.date < '2027-01-01' && COUPANG_FIRST.has(o.no);
       const fees = [take('중개이용료', pct(o.gross, c.broker)), take('결제대행사 수수료', pct(Math.max(0, o.gross - disc), c.pg)),
-        take('배달비', c.dlv), take('광고비', first ? pct(o.gross, 10) : pct(o.gross, opt.ad === true ? 5 : opt.ad || 0))].reduce((a, x) => a + x, 0);
+        take('배달비', c.dlv), take('광고비', pct(o.gross, COUPANG_AD.has(o.no) || opt.ad ? adRate(o.date) : 0))].reduce((a, x) => a + x, 0);
       net = o.gross - disc - fees - take('부가세', pct(fees, 10));
       if (disc) lines.unshift(['쿠폰·즉시할인', -disc]);
     } else if (o.ch.startsWith('yogiyo')) {
@@ -91,7 +93,7 @@ const Engine = (() => {
   /** 영수증만으로 가릴 수 없는 경우의 수. 첫 번째가 화면에 보이는 계산값이다. */
   function variants(o) {
     const opts = o.ch.startsWith('baemin') ? [{}, { pg: true }] : o.ch.startsWith('yogiyo') ? (o.tip > 0 ? [{ ad: true }, { ad: false }] : [{ ad: false }, { ad: true }]) // 요기패스 주문(배달료가 찍힘)은 추천광고 요율, 아니면 일반 요율: 정산서 4건 모두 일치
-      : o.ch === 'coupang' ? [{}, { ad: o.date < '2027-01-01' ? 10 : 5 }] : [{}];
+      : o.ch === 'coupang' ? (COUPANG_AD.has(o.no) || COUPANG_DONE.has(o.date) ? [{}] : [{}, { ad: true }]) : [{}];
     return opts.map((x) => formula(o, x));
   }
 
@@ -110,9 +112,47 @@ const Engine = (() => {
 
   /** 마감 맞추기: 플랫폼 하루 합계(total)와 1원까지 맞는 조합을 찾는다.
    *  모든 조합에서 값이 같은 주문만 nets 에 넣는다. 맞는 조합이 없으면 found=false(합계만 쓴다). */
+  /* 쿠팡 광고 찾기: 쿠팡 '광고 관리'에 나온 그날의 광고 주문수·광고 매출(누적)로 어느 주문이 광고였는지 가린다.
+   * 쿠팡 숫자는 한 시간마다 바뀌므로 LAG 분 안에 들어온 주문은 '광고 아님'으로 단정하지 않는다. */
+  const AD_PREFIX = 'hq:ad:', AD_UNIT = 1e8, LAG = 75;
+  const adKey = (date, time) => `${AD_PREFIX}${date}|${time}`;
+  const adValue = (count, sales) => count * AD_UNIT + sales;
+  const adReadings = (marks, date) => Object.entries(marks).filter(([k, v]) => k.startsWith(adKey(date, '')) && typeof v === 'number')
+    .map(([k, v]) => ({ key: k, time: k.slice(-5), count: Math.floor(v / AD_UNIT), sales: v % AD_UNIT })).sort((a, b) => a.time.localeCompare(b.time));
+  const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const adOf = (o) => COUPANG_AD.has(o.no) ? true : o.actual ? o.actual.lines.some(([n, v]) => n === '광고비' && v) : COUPANG_DONE.has(o.date) ? false : null;
+  /** → {found, ads: {주문키: true|false}}. 맞는 조합이 여럿이면 모든 조합에서 같은 주문만 넣는다. */
+  function findAds(orders, readings) {
+    const list = orders.slice().sort((a, b) => a.time.localeCompare(b.time)), at = readings.map((r) => minutes(r.time)), ads = {};
+    const goal = readings.map((r, k) => [r.count - (readings[k - 1]?.count || 0), r.sales - (readings[k - 1]?.sales || 0)]);
+    if (goal.some(([n, w]) => n < 0 || w < 0)) return { found: false, ads };
+    // 상태 = 확인 회차마다 아직 못 채운 [건수, 매출]. 회차 k 의 광고 주문은 그 시각 이전, 직전 확인의 LAG 분 전 이후에 들어온 것
+    const steps = list.map((o) => {
+      const t = minutes(o.time), known = adOf(o), ks = at.flatMap((x, k) => t <= x && (!k || t > at[k - 1] - LAG) ? [k] : []);
+      const recent = t > at.at(-1) - LAG;
+      return { o, known, recent, next: (s) => [...(known && !recent && ks.length ? [] : [[s, false]]), ...(known === false ? [] : ks.flatMap((k) => s[k][0] >= 1 && s[k][1] >= o.gross ? [[s.map((x, j) => j === k ? [x[0] - 1, x[1] - o.gross] : x), true]] : []))] };
+    });
+    const ahead = [new Map([[JSON.stringify(goal), goal]])];
+    for (const st of steps) {
+      const m = new Map();
+      for (const s of ahead.at(-1).values()) for (const [n] of st.next(s)) m.set(JSON.stringify(n), n);
+      if (m.size > 60000) return { found: true, ads };
+      ahead.push(m);
+    }
+    let good = new Set([JSON.stringify(goal.map(() => [0, 0]))].filter((k) => ahead.at(-1).has(k)));
+    if (!good.size) return { found: false, ads };
+    for (let i = steps.length - 1; i >= 0; i--) {
+      const st = steps[i], can = new Set(), prev = new Set();
+      for (const [k, s] of ahead[i]) for (const [n, ad] of st.next(s)) if (good.has(JSON.stringify(n))) { can.add(ad); prev.add(k); }
+      if (can.size === 1 && (can.has(true) || !st.recent)) ads[orderKey(st.o)] = can.has(true);
+      good = prev;
+    }
+    return { found: true, ads };
+  }
+
   const memo = new Map(); // 화면을 그릴 때마다 다시 풀지 않게
-  function reconcile(orders, total) {
-    const opts = orders.map((o) => o.actual ? [o.actual.net] : [...new Set(variants(o).map((v) => v.net))]);
+  function reconcile(orders, total, fits = {}) {
+    const opts = orders.map((o) => o.actual ? [o.actual.net] : fits[orderKey(o)] != null ? [fits[orderKey(o)]] : [...new Set(variants(o).map((v) => v.net))]);
     const id = JSON.stringify([total, orders.map(orderKey), opts]);
     if (!memo.has(id)) memo.set(id, solve(orders, opts, total));
     return memo.get(id);
@@ -238,10 +278,16 @@ const Engine = (() => {
     const groups = {};
     for (const o of day?.orders || []) if (marks[orderKey(o)] !== false && groupOf(o.ch)) (groups[groupOf(o.ch)] ||= []).push(o);
     s.fits = {}; s.totals = {};
+    const day1 = groups.coupang?.[0].date, seen = day1 ? adReadings(marks, day1) : [];
+    if (seen.length) {
+      const r = findAds(groups.coupang, seen);
+      for (const o of groups.coupang) if (!o.actual && r.ads[orderKey(o)] != null) s.fits[orderKey(o)] = formula(o, { ad: r.ads[orderKey(o)] }).net;
+      s.ads = { found: r.found, fixed: groups.coupang.filter((o) => adOf(o) != null || r.ads[orderKey(o)] != null).length, count: groups.coupang.length, last: seen.at(-1) };
+    }
     for (const [g, list] of Object.entries(groups)) {
       const total = marks[totalKey(list[0].date, g)];
       if (typeof total !== 'number' || total <= 0) continue;
-      const r = reconcile(list, total);
+      const r = reconcile(list, total, s.fits);
       Object.assign(s.fits, r.nets);
       s.totals[g] = { total, found: r.found, fixed: Object.keys(r.nets).length, count: list.length };
     }
@@ -269,6 +315,6 @@ const Engine = (() => {
     return s;
   }
 
-  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
+  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
