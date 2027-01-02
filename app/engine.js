@@ -152,6 +152,8 @@ const Engine = (() => {
 
   const memo = new Map(); // 화면을 그릴 때마다 다시 풀지 않게
   function reconcile(orders, total, fits = {}) {
+    // 가게부담 배달팁 할인이 기록되지 않은 배민 주문이 있으면, 합계가 우연히 맞아도 틀린 조합이다. 주문별로 단정하지 않는다.
+    if (orders.some((o) => o.ch === 'baemin' && !o.actual && !o.tipKnown)) return { found: false, nets: {} };
     const opts = orders.map((o) => o.actual ? [o.actual.net] : fits[orderKey(o)] != null ? [fits[orderKey(o)]] : [...new Set(variants(o).map((v) => v.net))]);
     const id = JSON.stringify([total, orders.map(orderKey), opts]);
     if (!memo.has(id)) memo.set(id, solve(orders, opts, total));
@@ -228,7 +230,7 @@ const Engine = (() => {
       gross ??= paid + disc;
       const o = { date: dt.slice(0, 10), time: dt.slice(11, 16), ch: channelOf(r['채널']), no: (r['주문번호'] || '').trim(), gross, paid, disc,
         full: (r['전체주문번호'] || '').trim(), tip: num(r['배달팁']) || 0,
-        options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
+        options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, tipKnown: !!(r['기본배달팁'] || '').trim(), items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
       if (o.ch === 'coupang') {
         const tip = num(r['배달팁']) || 0, due = gross - disc;
         if (paid % 100 && (tip > 0 && due === paid - tip || tip <= 0 && due >= 0 && due % 100 === 0 && paid > due && paid - due < 10000)) o.paid = due;
