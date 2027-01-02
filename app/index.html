@@ -251,16 +251,58 @@ function handForm(d) {
 function appCard() {
   if (!/Android/.test(navigator.userAgent) || /HaruensokuApp/.test(navigator.userAgent)) return '';
   return `<div class="card" id="getApp" style="padding:14px 16px"><strong>전용 앱으로 바꿔 주세요</strong>
-  <p class="note" style="margin:2px 0 12px">인터넷 창과 따로 열려서 다른 일을 해도 그대로 있어요. 1번을 설치한 다음 2번을 누르면 로그인까지 옮겨져요.</p>
-  <div class="btns"><a class="btn main" href="../download/haruensoku.apk" download>1. 앱 받기</a><button type="button" class="btn" id="moveApp">2. 새 앱 열기</button></div></div>`;
+  <p class="note" style="margin:2px 0 12px">인터넷 창과 따로 열려서 다른 일을 해도 그대로 있어요. 1번을 설치한 다음 2번을 누르면 로그인까지 옮겨져요.${pack.n ? ` 3번을 누르고 <b>하루엔소쿠</b>를 고르면 메뉴 사진 ${pack.n}장이 화질 그대로 옮겨져요.` : ''}</p>
+  <div class="btns"><a class="btn main" href="../download/haruensoku.apk" download>1. 앱 받기</a><button type="button" class="btn" id="moveApp">2. 새 앱 열기</button></div>${pack.n || pack.rest ? `<div class="btns" style="margin-top:8px"><button type="button" class="btn" id="movePhotos">3. ${pack.n ? `사진 ${pack.n}장` : '나머지'} 옮기기</button></div>` : ''}</div>`;
 }
-function moveToApp() {
+/* 메뉴 사진(원가 앱의 IndexedDB)은 커서 주소에 못 싣는다 → 파일로 묶어 공유한다. 사진은 다시 압축하지 않는다 */
+const pack = { n: 0, rest: 0, file: null };
+const photoStore = (mode, work) => new Promise((ok, no) => {
+  const rq = indexedDB.open('recipe_cost_db', 1);
+  rq.onupgradeneeded = () => rq.result.createObjectStore('photos');
+  rq.onerror = () => no(rq.error);
+  rq.onsuccess = () => { const db = rq.result, tx = db.transaction('photos', mode), out = work(tx.objectStore('photos')); tx.oncomplete = () => { db.close(); ok(out); }; tx.onerror = tx.onabort = () => { db.close(); no(tx.error); }; };
+});
+const readPhotos = () => photoStore('readonly', (s) => { const out = {}; s.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } }; return out; });
+async function makePack() {
+  const photos = await readPhotos(), ls = {}, sent = moveData();
+  for (const k of Object.keys(localStorage)) if (!k.startsWith('hs_') && k !== KEY.cache && !(k in sent)) ls[k] = localStorage.getItem(k);
+  const text = JSON.stringify({ app: 'haruensoku-move', photos, ls }).replace(/[\u0080-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  pack.file = new File([text], 'haruensoku-photos.txt', { type: 'text/plain' });
+  pack.n = Object.keys(photos).length; pack.rest = Object.keys(ls).length;
+  if (pack.n || pack.rest) render();
+}
+async function sharePack() {
+  if (navigator.canShare?.({ files: [pack.file] })) {
+    try { await navigator.share({ files: [pack.file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(pack.file); a.download = pack.file.name; a.click();
+  alert('사진 파일을 내려받았어요. 내 파일 앱의 다운로드에서 haruensoku-photos.txt 를 길게 누르고 공유 → 하루엔소쿠를 골라 주세요.');
+}
+/* 전용 앱 쪽: 받은 파일에서 이 앱에 없는 것만 채운다 */
+async function receivePack() {
+  history.replaceState(null, '', location.pathname + location.hash);
+  try {
+    let text = ''; for (let s; (s = window.HaruApp.next());) text += s;
+    if (!text) return;
+    const d = JSON.parse(text); if (d.app !== 'haruensoku-move') throw 0;
+    for (const [k, v] of Object.entries(d.ls || {})) if (!k.startsWith('hs_') && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v);
+    const have = await readPhotos(), all = Object.entries(d.photos || {}).filter(([, v]) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
+    await photoStore('readwrite', (s) => { for (const [k, v] of all) if (!have[k]) s.put(v, k); });
+    const now = await readPhotos(), ok = all.filter(([k]) => now[k]).length;
+    alert(`메뉴 사진 ${ok}장을 화질 그대로 옮겼어요.`);
+  } catch { alert('사진을 옮기지 못했어요. 인터넷 창에서 3번을 한 번 더 눌러 주세요.'); }
+}
+function moveData() {
   const data = {}; let size = 0;
   for (const k of Object.keys(localStorage).sort((a, b) => b.startsWith('hs_') - a.startsWith('hs_'))) { // 로그인 먼저, 너무 크면 나머지는 뺀다
     const v = localStorage.getItem(k), n = encodeURIComponent(k + v).length;
     if (k === KEY.cache || size + n > 200000) continue;
     data[k] = v; size += n;
   }
+  return data;
+}
+function moveToApp() {
+  const data = moveData();
   location.href = `intent://open#Intent;scheme=haruensoku;package=kr.haruensoku.live;S.data=${encodeURIComponent(JSON.stringify(data))};end`;
 }
 
@@ -410,6 +452,7 @@ document.addEventListener('click', (ev) => {
   if (!b) return;
   if (b.id === 'back') location.hash = 'auto';
   else if (b.id === 'moveApp') moveToApp();
+  else if (b.id === 'movePhotos') sharePack();
   else if (b.dataset.mark) mark(b.dataset.mark, b.dataset.value === '1');
   else if (b.dataset.day) { $('hand')?.reset(); app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
   else if (b.dataset.open) { app.day = b.dataset.open; location.hash = 'today'; }
@@ -430,6 +473,8 @@ document.addEventListener('submit', (ev) => {
   render(); sync();
 });
 addEventListener('hashchange', render);
+if (window.HaruApp?.next && /[?&]receive\b/.test(location.search)) receivePack();
+else if (appCard()) makePack().catch(() => {});
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 setInterval(() => { if (!document.hidden) { render(); sync(); } }, POLL_MS);

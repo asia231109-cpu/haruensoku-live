@@ -1805,6 +1805,7 @@ main{padding:10px 12px 0; max-width:640px; margin:0 auto}
     var payload = C.buildBackup(state);
     var json = JSON.stringify(payload, null, 2);
     var name = 'haruensoku-todo-backup-' + C.todayKST().replace(/-/g, '') + '-' + C.formatClock(Date.now()).replace(/:/g, '') + '.json';
+    if (window.HaruApp && window.HaruApp.save) { window.HaruApp.save(name, json); return; } // 전용 앱
     try {
       var blob = new Blob([json], { type: 'application/json' });
       var url = URL.createObjectURL(blob);

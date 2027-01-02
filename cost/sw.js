@@ -1,4 +1,4 @@
-const SW_VERSION = '1.1.0';
+const SW_VERSION = '1.1.1';
 const CACHE_PREFIX = 'haruensoku-cost-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 const INDEX_URL = new URL('./index.html', self.location.href).href;

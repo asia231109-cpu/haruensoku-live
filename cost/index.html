@@ -1537,12 +1537,16 @@ var RC_CORE = (function () {
     var photos = {};
     Object.keys(state.photos).forEach(function (id) { photos[id] = state.photos[id]; });
     var backup = CORE.buildBackup(state, photos, lsData, now.toISOString());
-    var blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
+    var json = JSON.stringify(backup, null, 1), name = 'recipe-cost-backup-' + dateStamp(now) + '.json';
+    if (window.HaruApp && window.HaruApp.save) window.HaruApp.save(name, json); // 전용 앱
+    else {
+    var blob = new Blob([json], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = url; a.download = 'recipe-cost-backup-' + dateStamp(now) + '.json';
+    a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 15000);
+    }
     var iso = now.toISOString();
     state.lastBackupAt = iso;
     try { localStorage.setItem('rc_last_backup_at', iso); touchMeta(); } catch (e) {}
@@ -1944,7 +1948,7 @@ var RC_CORE = (function () {
     if (!D) return;
     var f = t.files && t.files[0]; t.value = '';
     if (!f) return;
-    compressImage(f, 800, 0.78).then(function (url) {
+    compressImage(f, 2000, 0.92).then(function (url) {
       D.draft.photoData = url; D.draft.photoAction = 'set'; D.dirty = true;
       renderDetail();
       toast('사진을 줄여서 준비했어요 · 저장을 눌러야 반영돼요');
