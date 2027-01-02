@@ -73,7 +73,7 @@ nav a { flex: 1; max-width: 140px; min-height: 58px; display: flex; flex-directi
 nav a[aria-current] { color: var(--red); font-weight: 800; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 nav b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 19px; text-align: center; padding: 0 5px; }
-#close input { width: 128px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; text-align: right; background: #fff; color: inherit; }
+:is(#close, #ads) input { width: 128px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; text-align: right; background: #fff; color: inherit; }
 #tool { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff; padding-top: env(safe-area-inset-top); }
 #tool header { display: flex; align-items: center; border-bottom: 1px solid var(--line); min-height: 48px; }
 #tool header button { min-height: 48px; padding: 0 16px; color: var(--red); font-weight: 700; } #tool iframe { flex: 1; width: 100%; border: 0; }
@@ -250,7 +250,7 @@ function adFinder(d, s) {
   <label class="row"><span class="grow">광고 매출</span><input name="w" inputmode="numeric" autocomplete="off" placeholder="금액" value="${a && old ? won(a.last.sales) : ''}"></label>
   <p class="note" style="margin:10px 0 0">${!a ? '쿠팡이츠 스토어 → 광고 관리에서 기간을 이날 하루로 맞추면 나와요. 영업 중에 몇 번 나눠 넣으면 더 정확해요.</p>'
     : `${a.found ? `${a.count}건 중 ${a.fixed}건 가려냄${a.fixed < a.count ? '. 나머지는 아직 하나로 정해지지 않아요' : ''}` : '<span class="down">맞는 조합이 없어요. 숫자와 기간을 확인해 주세요</span>'} · ${old ? '' : `${a.last.time}에 넣은 `}${a.last.count}건 ${won(a.last.sales)}원</p>`}
-  <div class="btns" style="padding:12px 0">${a ? '<button type="button" class="btn" data-adundo="1">마지막 입력 지우기</button>' : ''}<button class="btn main">찾기</button></div></form>`;
+  <div class="btns" style="padding:12px 0">${a ? '<button type="button" class="btn" data-adundo="1">입력 지우기</button>' : ''}<button class="btn main">찾기</button></div></form>`;
 }
 
 function viewToday() {
