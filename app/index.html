@@ -128,7 +128,7 @@ const ago = (iso) => {
 
 /* ---------- 상태 ---------- */
 const saved = store.get(KEY.cache, {});
-const app = { days: saved.days || {}, marks: saved.marks || {}, pilot: saved.pilot || {}, syncedAt: saved.syncedAt || 0,
+const app = { days: saved.days || {}, marks: saved.marks || {}, pilot: saved.pilot || {}, deposits: saved.deposits || [], syncedAt: saved.syncedAt || 0,
   queue: store.get(KEY.queue, {}), day: '', print: '', offline: false, saveError: false, badToken: false, period: 7 };
 const marks = () => ({ ...app.marks, ...Object.fromEntries(Object.entries(app.queue).map(([k, v]) => [k, v.value])) });
 const sum = (d) => Engine.summarize(app.days[d], marks());
@@ -154,6 +154,7 @@ function take(payload) {
     const m = /^baemin_orders_(\d{4}-\d\d-\d\d)\.csv$/i.exec(f.name);
     if (m && f.content) (app.days[m[1]] ||= {}).orders = Engine.parseOrders(f.content).filter((o) => o.date === m[1]);
     if (/^settlements\.csv$/i.test(f.name) && f.content) stm = Engine.parseStatements(f.content);
+    if (/^bank_deposits\.csv$/i.test(f.name) && f.content) app.deposits = Engine.parseDeposits(f.content);
     if (/^autopilot_status\.csv$/i.test(f.name) && f.content) app.pilot = Object.fromEntries(Engine.parseCsv(f.content).map((r) => [r.key, r]));
   }
   for (const day of Object.values(app.days)) for (const o of day.orders || []) if (stm[o.full]) o.actual = stm[o.full];
@@ -179,7 +180,7 @@ async function sync() {
     }
     app.offline = app.badToken = false;
     app.syncedAt = Date.now();
-    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, syncedAt: app.syncedAt });
+    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, deposits: app.deposits, syncedAt: app.syncedAt });
   } catch { app.offline = !app.badToken; } finally { syncing = false; }
   render();
   flush();
@@ -203,7 +204,7 @@ async function flush() {
     app.marks = onlyMine(s.done);
     for (const k of Object.keys(mine)) if (app.queue[k]?.at === mine[k].at) delete app.queue[k];
     store.set(KEY.queue, app.queue);
-    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, syncedAt: app.syncedAt });
+    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, deposits: app.deposits, syncedAt: app.syncedAt });
     ok = true;
   } catch { /* 다음 동기화 때 다시 보낸다 */ } finally { saving = false; }
   if (app.saveError === ok) { app.saveError = !ok; render(); }
@@ -295,6 +296,19 @@ function viewConfirm() {
   ${done.length ? `<h2>최근 컨펌</h2><div class="card">${done.map((o) => { const k = Engine.orderKey(o), v = m[k]; return `<div class="row"><span class="grow">${Engine.CHANNELS[o.ch].name} ${won(o.gross)}원<small>${dayName(o.date)} ${esc(o.time)} · ${v ? '맞음' : '뺌'}</small></span><button type="button" class="link" data-mark="${esc(k)}" data-value="${v ? 0 : 1}">${v ? '빼기' : '다시 넣기'}</button></div>`; }).join('')}</div>` : ''}`;
 }
 
+/* 통장 입금 대조: 은행 입금 알림(bank_deposits.csv)과 계산값을 자동으로 맞춰 본다. 알림 연결 전에는 보이지 않는다 */
+function deposits() {
+  const list = Engine.checkDeposits(app.deposits, app.days, marks()).slice(0, 10);
+  if (!list.length) return '';
+  return `<h2>통장 입금 대조</h2><div class="card">${list.map((x) => { const c = x.calc, less = -x.gap;
+    const say = !c ? (x.group === 'ddangyo' ? '입금 기록만 남겨요' : '이날 들어올 주문 기록이 없어 비교하지 못했어요')
+      : !x.gap ? '<span class="ok">계산과 1원까지 맞음</span>'
+      : x.group === 'baemin' && less > 0 ? `계산보다 ${won(less)}원 적음 · 우리가게클릭과 선불 수수료 등`
+      : x.amount >= c.lo && x.amount <= c.hi ? `계산보다 ${won(Math.abs(x.gap))}원 ${less > 0 ? '적음' : '많음'} · 예상 범위 안`
+      : `<span class="down">계산과 ${won(Math.abs(x.gap))}원 다름</span>`;
+    return `<div class="row"><span class="grow">${Engine.GROUPS[x.group]}<small>${dayName(x.date)} 입금${x.from.length ? ` · ${x.from.map(dayName).join(', ')} 주문` : ''}</small><small>${say}</small></span><span class="amt">${won(x.amount)}${c ? `<small>계산 ${won(c.net)}</small>` : ''}</span></div>`; }).join('')}</div>`;
+}
+
 function viewLog() {
   const all = dates();
   if (!all.length) return `<h1>기록</h1>${empty('아직 기록이 없어요', '영업한 날이 쌓이면 여기에 보여요.')}`;
@@ -312,6 +326,7 @@ function viewLog() {
   }
   const top = Object.entries(menus).sort((a, b) => b[1] - a[1]).slice(0, 10);
   return `<h1>기록</h1>
+  ${deposits()}
   <div class="seg">${[[7, '7일'], [30, '30일'], [KEEP_DAYS, '전체']].map(([n, t]) => `<button type="button" data-period="${n}" aria-pressed="${n === app.period}">${t}</button>`).join('')}</div>
   <div class="hero"><p>영업 ${list.length}일 예상 입금</p><div class="net">${won(total)}<span>원</span></div>${full.length ? `<p>하루 평균 ${won(full.reduce((a, [, s]) => a + s.net, 0) / full.length)}원${full.length < rows.length ? ' (홀만 기록된 날 제외)' : ''}</p>` : ''}</div>
   <div class="card">${rows.map(([d, s]) => `<button type="button" class="row" data-open="${d}"><span class="grow">${dayName(d)}<small>${s.count}건${app.days[d].orders ? '' : ' · 홀만 기록됨'}</small><div class="bar" style="width:${Math.round(Math.max(0, s.net) * 100 / max)}%"></div></span><span class="amt">${won(s.net)}<small>매출 ${won(s.gross)}</small></span></button>`).join('')}</div>

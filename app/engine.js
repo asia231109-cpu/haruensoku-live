@@ -189,6 +189,28 @@ const Engine = (() => {
       { net: num(r.net), lines: [['할인', 'disc'], ['받은 배달비', 'tip'], ['중개 수수료', 'broker'], ['결제 수수료', 'pg'], ['배달비', 'dlv'], ['배달팁 할인', 'tipdisc'], ['광고비', 'ad'], ['부가세', 'vat']].map(([n, k]) => [n, num(r[k]) || 0]).filter((x) => x[1]), payday: r.payday || '' }]));
   }
 
+  /* 입금일: 배민은 영업일 3일 뒤(1/1 → 1/6), 요기요는 5일 뒤(12/30 → 1/7, 1/1 → 1/8). 정산서로 확인한 것만 둔다. */
+  const PAY_DAYS = { baemin: 3, yogiyo: 5 };
+  const HOLIDAYS = new Set(['2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13']);
+  function payday(group, date) {
+    let left = PAY_DAYS[group];
+    if (!left) return null;
+    const d = new Date(`${date}T00:00:00Z`);
+    while (left) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6 && !HOLIDAYS.has(d.toISOString().slice(0, 10))) left--; }
+    return d.toISOString().slice(0, 10);
+  }
+  const parseDeposits = (text) => parseCsv(text).filter((r) => GROUPS[r.source] && num(r.amount) > 0).map((r) => ({ date: r.received_at.slice(0, 10), group: r.source, amount: num(r.amount) }));
+  /** 그날 통장에 들어온 돈과, 그날 들어올 주문들의 계산값(lo~hi). 기록이 없는 날은 비교하지 않는다(calc=null). */
+  function checkDeposits(deposits, days, marks = {}) {
+    const by = {};
+    for (const x of deposits) { const k = `${x.date}|${x.group}`; (by[k] ||= { ...x, amount: 0 }).amount += x.amount; }
+    return Object.values(by).map((x) => {
+      const from = Object.keys(days).filter((d) => payday(x.group, d) === x.date).sort(), t = { lo: 0, hi: 0, net: 0, n: 0 };
+      for (const d of from) for (const o of days[d].orders || []) if (groupOf(o.ch) === x.group && marks[orderKey(o)] !== false) { const s = settle(o); t.lo += s.lo; t.hi += s.hi; t.net += s.net; t.n++; }
+      return { ...x, from, calc: t.n ? t : null, gap: t.n ? x.amount - t.net : null };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+  }
+
   function parseCsv(text) {
     const src = String(text || '').replace(/^\uFEFF/, '');
     const rows = [];
@@ -325,6 +347,6 @@ const Engine = (() => {
     return s;
   }
 
-  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
+  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
