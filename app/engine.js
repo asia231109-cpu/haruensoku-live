@@ -41,7 +41,7 @@ const Engine = (() => {
   /** 부가세를 더한 수수료(요기요는 부가세 포함 금액으로 정산한다), 반올림 */
   const pctVat = (amount, percent) => Math.floor((amount * Math.round(percent * 10) * 11 + 5000) / 10000);
 
-  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 주문 / 요기요 추천광고 주문 */
+  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 요율(재주문 5, 신규 10) / 요기요 추천광고 여부 */
   function formula(o, opt) {
     const c = CHANNELS[o.ch], lines = [];
     const take = (name, n) => { if (n) lines.push([name, -n]); return n; };
@@ -55,7 +55,7 @@ const Engine = (() => {
     } else if (o.ch === 'coupang') {
       const first = o.date < '2027-01-01' && COUPANG_FIRST.has(o.no);
       const fees = [take('중개이용료', pct(o.gross, c.broker)), take('결제대행사 수수료', pct(Math.max(0, o.gross - o.disc), c.pg)),
-        take('배달비', c.dlv), take('광고비', first ? pct(o.gross, 10) : opt.ad ? pct(o.gross, 5) : 0)].reduce((a, x) => a + x, 0);
+        take('배달비', c.dlv), take('광고비', first ? pct(o.gross, 10) : pct(o.gross, opt.ad === true ? 5 : opt.ad || 0))].reduce((a, x) => a + x, 0);
       net = o.paid - fees - take('부가세', pct(fees, 10));
       if (o.disc) lines.unshift(['쿠폰·즉시할인', -o.disc]);
     } else if (o.ch.startsWith('yogiyo')) {
@@ -75,16 +75,60 @@ const Engine = (() => {
     return { net, lines };
   }
 
-  /** 주문 1건의 입금액. 플랫폼 정산서가 있으면 그 값이 확정이고, 없으면 계산값과 달라질 수 있는 범위(lo~hi)를 준다. */
-  function settle(o) {
-    if (o.actual) return { ...o.actual, lo: o.actual.net, hi: o.actual.net, sure: true };
-    const yo = o.ch.startsWith('yogiyo'), main = formula(o, { ad: yo });
-    const alts = [main.net];
-    if (o.ch.startsWith('baemin')) alts.push(formula(o, { pg: true }).net);
-    if (yo) alts.push(formula(o, { ad: false }).net);
-    if (o.ch === 'coupang') alts.push(formula(o, { ad: true }).net);
-    return { ...main, lo: Math.min(...alts), hi: Math.max(...alts), sure: false };
+  /** 영수증만으로 가릴 수 없는 경우의 수. 첫 번째가 화면에 보이는 계산값이다. */
+  function variants(o) {
+    const opts = o.ch.startsWith('baemin') ? [{}, { pg: true }] : o.ch.startsWith('yogiyo') ? [{ ad: true }, { ad: false }]
+      : o.ch === 'coupang' ? [{}, { ad: 5 }, { ad: 10 }] : [{}];
+    return opts.map((x) => formula(o, x));
   }
+
+  /** 주문 1건의 입금액. 플랫폼 정산서(actual)가 있으면 확정, 마감 합계로 좁혀졌으면(fit) 그 값, 아니면 계산값과 범위(lo~hi). */
+  function settle(o, fit) {
+    if (o.actual) return { ...o.actual, lo: o.actual.net, hi: o.actual.net, sure: true };
+    const all = variants(o), pick = fit == null ? null : all.find((v) => v.net === fit);
+    if (pick) return { ...pick, lo: fit, hi: fit, sure: false, fit: true };
+    const nets = all.map((v) => v.net);
+    return { ...all[0], lo: Math.min(...nets), hi: Math.max(...nets), sure: false };
+  }
+
+  const GROUPS = { baemin: '배민', coupang: '쿠팡이츠', yogiyo: '요기요', ddangyo: '땡겨요' };
+  const groupOf = (ch) => Object.keys(GROUPS).find((g) => ch.startsWith(g));
+  const totalKey = (date, group) => `hq:day:${date}|${group}`;
+
+  /** 마감 맞추기: 플랫폼 하루 합계(total)와 1원까지 맞는 조합을 찾는다.
+   *  모든 조합에서 값이 같은 주문만 nets 에 넣는다. 맞는 조합이 없으면 found=false(합계만 쓴다). */
+  const memo = new Map(); // 화면을 그릴 때마다 다시 풀지 않게
+  function reconcile(orders, total) {
+    const opts = orders.map((o) => o.actual ? [o.actual.net] : [...new Set(variants(o).map((v) => v.net))]);
+    const id = JSON.stringify([total, orders.map(orderKey), opts]);
+    if (!memo.has(id)) memo.set(id, solve(orders, opts, total));
+    return memo.get(id);
+  }
+  function solve(orders, opts, total) {
+    const spread = (sets, list) => { for (const ns of list) sets.push(new Set([...sets.at(-1)].flatMap((s) => ns.map((n) => s + n)))); return sets; };
+    const front = spread([new Set([0])], opts), back = spread([new Set([0])], opts.slice().reverse()).reverse();
+    const nets = {};
+    orders.forEach((o, i) => {
+      const can = opts[i].filter((n) => [...front[i]].some((s) => back[i + 1].has(total - s - n)));
+      if (can.length === 1) nets[orderKey(o)] = can[0];
+    });
+    return { found: front.at(-1).has(total), nets };
+  }
+
+  /** 메뉴 원가 합계. 원가표에 없는 메뉴가 하나라도 있으면 missing 에 적고 합계는 내지 않는다. 옵션·포장재는 들어 있지 않다. */
+  const COST_ALIAS = { '치즈돈카츠': '치즈카츠', '모듬카츠': '모둠카츠', '카츠동': '돈카츠돈부리', '가라아게동': '치킨가라아게돈부리', '에비텐우동': '새우튀김우동' };
+  function costOf(items, costs) {
+    const list = parseItems(items), missing = [];
+    let cost = 0;
+    for (const x of list) {
+      const base = x.name.split(' - ')[0].replace(/\((?!생선)[^)]*\)/g, '').replace(/\s+/g, '');
+      const c = costs[COST_ALIAS[base] || base];
+      if (c == null) missing.push(x.name); else cost += c * x.qty;
+    }
+    return { cost: list.length && !missing.length ? cost : null, missing };
+  }
+  /** 남는 돈 = 입금액에서 부가세(1/11)와 메뉴 원가를 뺀 값 */
+  const marginOf = (net, cost) => Math.round(net / 1.1 - cost);
 
   /** settlements.csv: 플랫폼 정산서에서 온 확정 금액. 주문번호(전체)로 짝을 맞춘다. */
   function parseStatements(text) {
@@ -178,16 +222,31 @@ const Engine = (() => {
       const b = s.by[ch] ||= { count: 0, gross: 0, net: 0 };
       for (const t of [b, s]) { t.count += n; t.gross += gross; t.net += net; }
     };
+    const groups = {};
+    for (const o of day?.orders || []) if (marks[orderKey(o)] !== false && groupOf(o.ch)) (groups[groupOf(o.ch)] ||= []).push(o);
+    s.fits = {}; s.totals = {};
+    for (const [g, list] of Object.entries(groups)) {
+      const total = marks[totalKey(list[0].date, g)];
+      if (typeof total !== 'number' || total <= 0) continue;
+      const r = reconcile(list, total);
+      Object.assign(s.fits, r.nets);
+      s.totals[g] = { total, found: r.found, fixed: Object.keys(r.nets).length, count: list.length };
+    }
     for (const o of day?.orders || []) {
       const mark = marks[orderKey(o)];
       if (mark === false) continue;
       if (o.check && mark === undefined) s.pending.push(o);
-      const t = settle(o);
+      const t = settle(o, s.fits[orderKey(o)]), tot = s.totals[groupOf(o.ch)];
+      if (tot) { const raw = settle(o); tot.calc = (tot.calc || 0) + t.net; tot.lo = (tot.lo || 0) + raw.lo; tot.hi = (tot.hi || 0) + raw.hi; }
       add(o.ch, 1, o.gross, t.net);
       s.lo += t.lo; s.hi += t.hi;
       s[t.sure ? 'sure' : 'open']++;
       const h = Number(o.time.slice(0, 2));
       if (h) s.hours[h] = (s.hours[h] || 0) + 1;
+    }
+    for (const [g, t] of Object.entries(s.totals)) { // 합계는 플랫폼 금액이 기준이다
+      const gap = t.total - t.calc, main = Object.keys(s.by).find((ch) => groupOf(ch) === g);
+      s.net += gap; s.by[main].net += gap;
     }
     if (day?.hall && (day.hall.count || day.hall.gross)) {
       add('hall', day.hall.count, day.hall.gross, day.hall.net);
@@ -197,6 +256,6 @@ const Engine = (() => {
     return s;
   }
 
-  return { CHANNELS, pct, formula, settle, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
+  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

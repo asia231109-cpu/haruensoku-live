@@ -21,7 +21,7 @@
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 화면 전체(HTML + CSS + JS). 외부 CDN·라이브러리 0개 |
-| `app/index.html`, `app/engine.js` | 통합 앱 화면, 계산 엔진 |
+| `app/index.html`, `app/engine.js`, `app/costs.js` | 통합 앱 화면, 계산 엔진, 메뉴 원가 |
 | `manifest.json` | 앱 이름·아이콘·테마(`#c81e32`)·`display: standalone` |
 | `sw.js` | 오프라인 앱 셸 캐시 전용 Service Worker (`APP_SHELL`만 캐시 · API 미가로채기) |
 | `icons/icon-192.png`, `icons/icon-512.png` | 일반 아이콘(크림슨 둥근 사각형 + 흰색 `하`) |

@@ -73,6 +73,7 @@ nav a { flex: 1; max-width: 140px; min-height: 58px; display: flex; flex-directi
 nav a[aria-current] { color: var(--red); font-weight: 800; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 nav b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 19px; text-align: center; padding: 0 5px; }
+#close input { width: 128px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; text-align: right; background: #fff; color: inherit; }
 #tool { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff; padding-top: env(safe-area-inset-top); }
 #tool header { display: flex; align-items: center; border-bottom: 1px solid var(--line); min-height: 48px; }
 #tool header button { min-height: 48px; padding: 0 16px; color: var(--red); font-weight: 700; } #tool iframe { flex: 1; width: 100%; border: 0; }
@@ -84,6 +85,7 @@ nav b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 19px; he
 <main id="view"></main>
 <nav id="nav" aria-label="화면"></nav>
 <div id="tool" hidden><header><button type="button" id="back">‹ 돌아가기</button><strong id="toolName"></strong></header></div>
+<script src="costs.js"></script>
 <script src="engine.js"></script>
 <script>
 'use strict';
@@ -220,14 +222,24 @@ const trouble = () => app.saveError ? '<p class="note">컨펌은 폰에 저장�
 const freshness = () => `<p class="note">${app.offline ? '지금은 연결이 안 돼서 마지막 내용을 보여드려요. ' : ''}${app.syncedAt ? `${ago(app.syncedAt && new Date(app.syncedAt).toISOString())} 확인` : ''}</p>`;
 const empty = (title, text) => `<div class="empty"><b>${title}</b>${text}</div>`;
 
-function orderRow(o, m) {
-  const t = Engine.settle(o), out = m[Engine.orderKey(o)] === false, C = Engine.CHANNELS[o.ch];
+function orderRow(o, m, fits) {
+  const t = Engine.settle(o, fits[Engine.orderKey(o)]), cost = Engine.costOf(o.items, MENU_COSTS), gain = cost.cost == null ? null : [Engine.marginOf(t.lo, cost.cost), Engine.marginOf(t.hi, cost.cost)], out = m[Engine.orderKey(o)] === false, C = Engine.CHANNELS[o.ch];
   return `<details class="order" data-key="${esc(Engine.orderKey(o))}"><summary><span class="row"><span class="dot" style="background:${C.color}"></span><span class="grow">${esc(o.items.trim()) || '메뉴 정보 없음'}<small>${esc(o.time)} · ${C.name}${out ? ' · 뺀 주문' : ''}</small></span>
-    <span class="amt">${won(t.net)}<small>${t.sure ? '<span class="ok">확정</span>' : '계산'}</small></span></span></summary>
+    <span class="amt">${won(t.net)}<small>${t.sure ? '<span class="ok">확정</span>' : t.fit ? '<span class="ok">마감 맞춤</span>' : '계산'}${gain && gain[1] < 0 ? ' · <span class="down">손해</span>' : gain && gain[0] < 0 ? ' · 손해일 수 있음' : ''}</small></span></span></summary>
     <div class="lines"><div><span>주문금액</span><span>${won(o.gross)}</span></div>${t.lines.map(([n, v]) => `<div><span>${n}</span><span>${won(v)}</span></div>`).join('')}
-    <div class="total"><span>입금</span><span>${won(t.net)}원</span></div>${t.sure ? (t.payday ? `<div><span>입금일</span><span>${esc(t.payday)}</span></div>` : '') : t.lo < t.hi ? `<p class="note">${rangeNote(o.ch)} ${won(t.lo)}~${won(t.hi)}원 사이에서 달라질 수 있어요.</p>` : ''}</div></details>`;
+    <div class="total"><span>입금</span><span>${won(t.net)}원</span></div>${t.sure ? (t.payday ? `<div><span>입금일</span><span>${esc(t.payday)}</span></div>` : '') : t.lo < t.hi ? `<p class="note">${rangeNote(o.ch)} ${won(t.lo)}~${won(t.hi)}원 사이에서 달라질 수 있어요.</p>` : ''}
+    ${gain ? `<div><span>메뉴 원가</span><span>${won(-cost.cost)}</span></div><div class="total"><span>남는 돈</span><span>${gain[0] === gain[1] ? won(gain[0]) : `${won(gain[0])}~${won(gain[1])}`}원</span></div><p class="note">입금액에서 부가세와 메뉴 원가를 뺀 금액이에요. 옵션·리뷰 서비스·포장 용기 값은 아직 빼지 않았어요.</p>`
+      : `<p class="note">${cost.missing.length ? `${esc(cost.missing.join(', '))} 원가가 없어서` : '메뉴를 읽지 못해서'} 남는 돈은 계산하지 못했어요.</p>`}</div></details>`;
 }
 const rangeNote = (ch) => ch === 'coupang' ? '광고로 들어온 주문이면' : ch.startsWith('yogiyo') ? '추천광고로 들어온 주문인지에 따라' : '손님 결제수단에 따라';
+
+/* 마감 맞추기: 사장님이 직접 본 플랫폼별 하루 정산 합계를 넣으면 그 금액에 맞춘다 */
+function closing(d, s) {
+  const gs = Object.keys(Engine.GROUPS).filter((g) => Object.keys(s.by).some((ch) => Engine.groupOf(ch) === g));
+  if (!gs.length) return '';
+  return `<h2>마감 맞추기</h2><form class="card" id="close" data-date="${d}">${gs.map((g) => { const t = s.totals[g]; return `<label class="row"><span class="grow">${Engine.GROUPS[g]}<small>${!t ? '배달앱에 나온 이날 정산 합계' : t.found ? `1원까지 맞음 · ${t.count}건 중 ${t.fixed}건 금액 정해짐` : t.total < t.lo || t.total > t.hi ? `<span class="down">계산 범위(${won(t.lo)}~${won(t.hi)}원)를 벗어나요. 금액을 확인해 주세요</span>` : '주문별로는 맞는 조합이 없어 합계만 맞췄어요'}</small></span><input name="${g}" inputmode="numeric" autocomplete="off" placeholder="금액" value="${t ? won(t.total) : ''}"></label>`; }).join('')}
+  <div class="btns" style="padding:12px 0"><button class="btn main">맞추기</button></div></form>`;
+}
 
 function viewToday() {
   const all = dates();
@@ -246,12 +258,13 @@ function viewToday() {
   <div class="hero"><p>${s.open ? '받을 돈' : '받을 돈 · 확정'}</p><div class="net">${won(s.net)}<span>원</span></div>
     <p>매출 ${won(s.gross)}원 · ${s.count}건</p>${s.sure ? `<p><span class="ok">정산서로 확정 ${s.sure}건</span>${s.open ? ` · 계산 ${s.open}건` : ''}</p>` : ''}${d !== today && week ? `<p>${week}</p>` : ''}</div>
   ${wait ? `<a class="ask" href="#confirm"><span>컨펌할 주문 ${wait}건</span>›</a>` : ''}
-  ${orders.length ? `<h2>주문별 정산</h2><div class="card">${orders.slice(0, app.allOrders ? undefined : 5).map((o) => orderRow(o, m)).join('')}${orders.length > 5 && !app.allOrders ? `<button type="button" class="row link" data-all="1">${orders.length}건 모두 보기</button>` : ''}</div>` : ''}
+  ${orders.length ? `<h2>주문별 정산</h2><div class="card">${orders.slice(0, app.allOrders ? undefined : 5).map((o) => orderRow(o, m, s.fits)).join('')}${orders.length > 5 && !app.allOrders ? `<button type="button" class="row link" data-all="1">${orders.length}건 모두 보기</button>` : ''}</div>` : ''}
   <h2>어디서 들어왔나</h2>
   <div class="card">${chans.map(([ch, b]) => `<div class="row"><span class="dot" style="background:${Engine.CHANNELS[ch].color}"></span>
     <span class="grow">${Engine.CHANNELS[ch].name}<small>${b.count}건 · 매출 ${won(b.gross)}</small></span>
     <span class="amt">${won(b.net)}<small>매출의 ${b.gross ? Math.round(b.net * 100 / b.gross) : 0}%</small></span></div>`).join('')}</div>
   <p class="note">플랫폼이 입금하는 금액이에요. 직접 부른 배달대행비는 빼지 않았어요.${chans.some(([c]) => Engine.CHANNELS[c].est) ? ` ${chans.filter(([c]) => Engine.CHANNELS[c].est).map(([c]) => Engine.CHANNELS[c].name).join('·')} 수수료는 정산서로 확인하지 못한 추정치예요.` : ''}</p>
+  ${closing(d, s)}
   ${bars.length ? `<h2>시간대별 주문</h2><div class="card"><div class="hours" role="img" aria-label="가장 바쁜 시간 ${hs.find((h) => s.hours[h] === peak)}시, ${peak}건">${bars.map((h) => `<div class="${s.hours[h] === peak ? 'peak' : ''}">${s.hours[h] || ''}<i style="height:${Math.round((s.hours[h] || 0) * 76 / peak)}px"></i>${h}</div>`).join('')}</div></div>` : ''}
   ${freshness()}`;
 }
@@ -331,7 +344,8 @@ function render() {
   const needToken = !store.raw(KEY.token) || app.badToken, view = VIEWS[name] ? name : 'today';
   if (needToken && $('tok')) return; // 입력 중인 값을 지우지 않는다
   const html = needToken ? viewToken() : VIEWS[view](), key = needToken ? 'token' : view;
-  if (html !== lastHtml) {
+  const typing = document.activeElement?.closest?.('#close') && key === shown; // 금액을 넣는 중에는 화면을 갈아 끼우지 않는다
+  if (html !== lastHtml && !typing) {
     const open = key === shown ? [...$('view').querySelectorAll('details[open]')].map((x) => x.dataset.key) : [], focus = document.activeElement?.dataset?.mark;
     $('view').innerHTML = lastHtml = html;
     for (const x of $('view').querySelectorAll('details')) if (open.includes(x.dataset.key)) x.open = true;
@@ -356,6 +370,15 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
+  if (ev.target.id === 'close') {
+    const m = marks();
+    for (const i of ev.target.querySelectorAll('input')) {
+      const k = Engine.totalKey(ev.target.dataset.date, i.name), n = Number(i.value.replace(/\D/g, ''));
+      if (n !== (m[k] || 0)) mark(k, n);
+    }
+    document.activeElement?.blur();
+    return render();
+  }
   store.set(KEY.token, $('tokIn').value.trim());
   app.badToken = false; app.print = '';
   $('view').innerHTML = lastHtml = '';

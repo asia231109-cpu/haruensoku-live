@@ -16,6 +16,7 @@ const HUB_URL = new URL('./app/', self.location.href).href; // 통합 앱
 const SHELL_URLS = [
   HUB_URL,
   new URL('./app/engine.js', self.location.href).href,
+  new URL('./app/costs.js', self.location.href).href,
   new URL('./', self.location.href).href,
   INDEX_URL,
   new URL('./manifest.json', self.location.href).href,
@@ -71,7 +72,7 @@ async function handleAppShell(req, url) {
   const cache = await caches.open(CACHE_NAME);
   const path = url.pathname;
   const isNavigation = req.mode === 'navigate' || path.endsWith('/') || path.endsWith('/index.html');
-  const isEngine = path === BASE_PATH + 'app/engine.js'; // 화면과 계산 엔진의 버전이 어긋나지 않게 같이 network-first
+  const isEngine = path === BASE_PATH + 'app/engine.js' || path === BASE_PATH + 'app/costs.js'; // 화면과 계산 엔진의 버전이 어긋나지 않게 같이 network-first
 
   if (isNavigation || isEngine) {
     const shellUrl = isEngine ? url.origin + path : path.startsWith(BASE_PATH + 'app/') ? HUB_URL : INDEX_URL; // 두 화면의 캐시가 섞이지 않게 분리
