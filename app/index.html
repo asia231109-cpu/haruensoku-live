@@ -41,7 +41,10 @@ h2 { font-size: 15px; margin: 26px 0 8px; }
 .hero { text-align: center; padding: 12px 0 18px; }
 .hero .net { font-size: clamp(36px, 12vw, 50px); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; }
 .hero .net span { font-size: .5em; font-weight: 700; margin-left: 2px; letter-spacing: 0; }
-.hero p { margin: 4px 0 0; color: var(--sub); }
+.hero .net { color: var(--red); } .hero p { margin: 4px 0 0; color: var(--sub); } .hero .real strong { color: var(--ink); }
+.chev { color: var(--sub); transition: transform .15s; } details[open] > summary .chev { transform: rotate(90deg); }
+.sub { padding-left: 14px; border-top: 1px solid var(--line); }
+#hand input { width: 150px; min-height: 44px; margin: 0; text-align: right; }
 .up { color: var(--good); font-weight: 700; } .down { color: var(--red); font-weight: 700; }
 .ask { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border-radius: 14px; background: var(--red); color: #fff; font-weight: 700; text-align: left; text-decoration: none; }
 .ask span { flex: 1; }
@@ -130,8 +133,10 @@ const saved = store.get(KEY.cache, {});
 const app = { days: saved.days || {}, marks: saved.marks || {}, pilot: saved.pilot || {}, deposits: saved.deposits || [], ads: saved.ads || [], syncedAt: saved.syncedAt || 0,
   queue: store.get(KEY.queue, {}), day: '', print: '', offline: false, saveError: false, badToken: false, period: 7 };
 const marks = () => ({ ...app.marks, ...Object.fromEntries(Object.entries(app.queue).map(([k, v]) => [k, v.value])) });
-const sum = (d) => Engine.summarize(app.days[d], marks());
-const dates = () => Object.keys(app.days).filter((d) => d <= kstDate() && sum(d).count).sort();
+const sum = (d) => Engine.summarize(app.days[d], marks(), d);
+const dates = () => { const t = kstDate(); return Object.keys(app.days).filter((d) => d <= t && (d === t || sum(d).count)).sort(); };
+const ordersOf = (d, m) => [...(app.days[d]?.orders || []), ...Engine.handOrders(m, d)];
+const groupKey = (ch) => Engine.groupOf(ch) || ch;
 const pendingAll = () => dates().reverse().flatMap((d) => sum(d).pending);
 
 /* ---------- 통신 ---------- */
@@ -224,38 +229,47 @@ const freshness = () => `<p class="note">${app.offline ? '지금은 연결이 �
 const empty = (title, text) => `<div class="empty"><b>${title}</b>${text}</div>`;
 
 function orderRow(o, m, fits) {
-  const t = Engine.settle(o, fits[Engine.orderKey(o)]), cost = Engine.costOf(o.items, MENU_COSTS), gain = cost.cost == null ? null : [Engine.marginOf(t.lo, cost.cost), Engine.marginOf(t.hi, cost.cost)], out = m[Engine.orderKey(o)] === false, C = Engine.CHANNELS[o.ch];
-  return `<details class="order" data-key="${esc(Engine.orderKey(o))}"><summary><span class="row"><span class="dot" style="background:${C.color}"></span><span class="grow">${esc(o.items.trim()) || '메뉴 정보 없음'}<small>${esc(o.time)} · ${C.name}${out ? ' · 뺀 주문' : ''}</small></span>
-    <span class="amt">${won(t.net)}<small>${t.sure ? '<span class="ok">확정</span>' : t.fit ? '<span class="ok">맞춤 확인</span>' : '계산'}${gain && gain[1] < 0 ? ' · <span class="down">손해</span>' : gain && gain[0] < 0 ? ' · 손해일 수 있음' : ''}</small></span></span></summary>
+  const t = Engine.settle(o, fits[Engine.orderKey(o)]), cost = Engine.costOf(o.items, MENU_COSTS), gain = cost.cost == null ? null : [Engine.marginOf(t.lo, cost.cost), Engine.marginOf(t.hi, cost.cost)], out = m[Engine.orderKey(o)] === false, C = Engine.CHANNELS[o.ch], hand = Object.values(Engine.HAND).includes(o.ch);
+  return `<details class="order" data-key="${esc(Engine.orderKey(o))}"><summary><span class="row"><span class="dot" style="background:${C.color}"></span><span class="grow">${esc(o.items.trim()) || (hand ? C.name : '메뉴 정보 없음')}<small>${esc(o.time)} · ${C.name}${out ? ' · 뺀 주문' : ''}</small></span>
+    <span class="amt">${won(t.net)}<small>${t.sure ? '<span class="ok">확정</span>' : t.fit ? '<span class="ok">맞춤 확인</span>' : hand ? '직접 입력' : '계산'}${gain && gain[1] < 0 ? ' · <span class="down">손해</span>' : gain && gain[0] < 0 ? ' · 손해일 수 있음' : ''}</small></span></span></summary>
     <div class="lines"><div><span>주문금액</span><span>${won(o.gross)}</span></div>${t.lines.map(([n, v]) => `<div><span>${n}</span><span>${won(v)}</span></div>`).join('')}
     <div class="total"><span>입금</span><span>${won(t.net)}원</span></div>${t.sure ? (t.payday ? `<div><span>입금일</span><span>${esc(t.payday)}</span></div>` : '') : t.lo < t.hi ? `<p class="note">${rangeNote(o.ch)} ${won(t.lo)}~${won(t.hi)}원 사이에서 달라질 수 있어요.</p>` : ''}
     ${gain ? `<div><span>메뉴 원가</span><span>${won(-cost.cost)}</span></div><div class="total"><span>남는 돈</span><span>${gain[0] === gain[1] ? won(gain[0]) : `${won(gain[0])}~${won(gain[1])}`}원</span></div><p class="note">입금액에서 부가세와 메뉴 원가를 뺀 금액이에요. 옵션·리뷰 서비스·포장 용기 값은 아직 빼지 않았어요.</p>`
-      : `<p class="note">${cost.missing.length ? `${esc(cost.missing.join(', '))} 원가가 없어서` : '메뉴를 읽지 못해서'} 남는 돈은 계산하지 못했어요.</p>`}</div></details>`;
+      : `<p class="note">${cost.missing.length ? `${esc(cost.missing.join(', '))} 원가가 없어서` : '메뉴를 읽지 못해서'} 남는 돈은 계산하지 못했어요.</p>`}${hand ? `<button type="button" class="link" data-mark="${esc(o.hand || Engine.orderKey(o))}" data-value="${out ? 1 : 0}">${out ? '다시 넣기' : '지우기'}</button>` : ''}</div></details>`;
 }
 const rangeNote = (ch) => ch === 'coupang' ? '광고로 들어온 주문이면' : ch.startsWith('yogiyo') ? '추천광고로 들어온 주문인지에 따라' : '손님 결제수단에 따라';
+
+/* 현금·계좌이체·자체배달은 플랫폼이 알려 주지 않아 직접 넣는다. 매장 PC 에도 같이 보인다 */
+function handForm(d) {
+  return `<h2>직접 입력</h2><form class="card" id="hand" data-date="${d}">${Object.entries(Engine.HAND).map(([name, ch]) => `<label class="row"><span class="grow">${name}</span><input name="${ch}" inputmode="numeric" autocomplete="off" placeholder="금액"></label>`).join('')}
+  <div class="btns" style="padding:12px 0"><button class="btn main">저장</button></div></form>
+  <p class="note">포스에 찍은 매출은 홀에 이미 들어 있어요. 안 찍은 금액만 넣어 주세요.</p>${trouble()}`;
+}
 
 function viewToday() {
   const all = dates();
   if (!all.length) return `<h1>오늘</h1>${empty(app.offline ? '연결하지 못했어요' : '불러오는 중이에요', app.offline ? '인터넷이 연결되면 자동으로 다시 불러와요.' : '처음에는 몇 초 걸려요.')}`;
   const d = all.includes(app.day) ? app.day : all.at(-1), i = all.indexOf(d), s = sum(d), today = kstDate();
-  const week = all.includes(addDays(d, -7)) ? delta(s.net, sum(addDays(d, -7)).net, '지난주 같은 요일') : '';
+  const week = all.includes(addDays(d, -7)) ? delta(s.gross, sum(addDays(d, -7)).gross, '지난주 같은 요일') : '';
   const wait = pendingAll().length;
   const hs = Object.keys(s.hours).map(Number), peak = Math.max(...Object.values(s.hours));
   const bars = hs.length ? Array.from({ length: Math.max(...hs) - Math.min(...hs) + 1 }, (_, k) => Math.min(...hs) + k) : [];
   const chans = Object.entries(s.by).sort((a, b) => b[1].gross - a[1].gross);
-  const orders = (app.days[d].orders || []).slice().sort((a, b) => b.time.localeCompare(a.time)), m = marks();
+  const m = marks(), orders = ordersOf(d, m).sort((a, b) => b.time.localeCompare(a.time)), by = {};
+  for (const [ch, b] of chans) { const g = by[groupKey(ch)] ||= { count: 0, gross: 0, net: 0 }; for (const k in g) g[k] += b[k]; }
+  const groups = Object.entries(by).sort((a, b) => b[1].gross - a[1].gross);
   return `
   <div class="days"><button type="button" data-day="${all[i - 1] || ''}" ${i ? '' : 'disabled'} aria-label="이전 영업일">‹</button>
     <strong>${dayName(d)}${d === today ? ' · 오늘' : ''}</strong>
     <button type="button" data-day="${all[i + 1] || ''}" ${all[i + 1] ? '' : 'disabled'} aria-label="다음 영업일">›</button></div>
-  <div class="hero"><p>${s.open ? '받을 돈' : '받을 돈 · 확정'}</p><div class="net">${won(s.net)}<span>원</span></div>
-    <p>매출 ${won(s.gross)}원 · ${s.count}건</p>${s.sure ? `<p><span class="ok">정산서로 확정 ${s.sure}건</span>${s.open ? ` · 계산 ${s.open}건` : ''}</p>` : ''}${d !== today && week ? `<p>${week}</p>` : ''}</div>
+  <div class="hero"><p>총매출</p><div class="net">${won(s.gross)}<span>원</span></div>
+    <p class="real">${s.open ? '예상 실입금' : '실입금'} <strong>${won(s.net)}원</strong> · ${s.count}건</p>${s.sure ? `<p><span class="ok">정산서로 확정 ${s.sure}건</span>${s.open ? ` · 계산 ${s.open}건` : ''}</p>` : ''}${d !== today && week ? `<p>${week}</p>` : ''}</div>
   ${wait ? `<a class="ask" href="#confirm"><span>컨펌할 주문 ${wait}건</span>›</a>` : ''}
-  ${orders.length ? `<h2>주문별 정산</h2><div class="card">${orders.slice(0, app.allOrders ? undefined : 5).map((o) => orderRow(o, m, s.fits)).join('')}${orders.length > 5 && !app.allOrders ? `<button type="button" class="row link" data-all="1">${orders.length}건 모두 보기</button>` : ''}</div>` : ''}
-  <h2>어디서 들어왔나</h2>
-  <div class="card">${chans.map(([ch, b]) => `<div class="row"><span class="dot" style="background:${Engine.CHANNELS[ch].color}"></span>
-    <span class="grow">${Engine.CHANNELS[ch].name}<small>${b.count}건 · 매출 ${won(b.gross)}</small></span>
-    <span class="amt">${won(b.net)}<small>매출의 ${b.gross ? Math.round(b.net * 100 / b.gross) : 0}%</small></span></div>`).join('')}</div>
+  <h2>플랫폼별</h2>
+  <div class="card">${groups.map(([g, b]) => `<details class="order" data-key="g:${g}"><summary><span class="row"><span class="dot" style="background:${Engine.CHANNELS[g].color}"></span>
+    <span class="grow">${Engine.CHANNELS[g].name}<small>${b.count}건</small></span><span class="amt">${won(b.gross)}<small>실입금 ${won(b.net)}</small></span><span class="chev" aria-hidden="true">›</span></span></summary>
+    <div class="sub">${g === 'hall' ? '<p class="note">홀은 포스에서 온 하루 합계예요.</p>' : orders.filter((o) => groupKey(o.ch) === g).map((o) => orderRow(o, m, s.fits)).join('')}</div></details>`).join('')}</div>
+  ${handForm(d)}
   <p class="note">플랫폼이 입금하는 금액이에요. 직접 부른 배달대행비는 빼지 않았어요.${chans.some(([c]) => Engine.CHANNELS[c].est) ? ` ${chans.filter(([c]) => Engine.CHANNELS[c].est).map(([c]) => Engine.CHANNELS[c].name).join('·')} 수수료는 정산서로 확인하지 못한 추정치예요.` : ''}</p>
   ${bars.length ? `<h2>시간대별 주문</h2><div class="card"><div class="hours" role="img" aria-label="가장 바쁜 시간 ${hs.find((h) => s.hours[h] === peak)}시, ${peak}건">${bars.map((h) => `<div class="${s.hours[h] === peak ? 'peak' : ''}">${s.hours[h] || ''}<i style="height:${Math.round((s.hours[h] || 0) * 76 / peak)}px"></i>${h}</div>`).join('')}</div></div>` : ''}
   ${freshness()}`;
@@ -297,8 +311,8 @@ function adReports() {
 function viewLog() {
   const all = dates();
   if (!all.length) return `<h1>기록</h1>${empty('아직 기록이 없어요', '영업한 날이 쌓이면 여기에 보여요.')}`;
-  const from = addDays(kstDate(), 1 - app.period), list = all.filter((d) => d >= from).reverse();
-  const rows = list.map((d) => [d, sum(d)]), max = Math.max(1, ...rows.map(([, s]) => s.net)), total = rows.reduce((a, [, s]) => a + s.net, 0);
+  const from = addDays(kstDate(), 1 - app.period), list = all.filter((d) => d >= from && sum(d).count).reverse();
+  const rows = list.map((d) => [d, sum(d)]), max = Math.max(1, ...rows.map(([, s]) => s.gross)), add = (k, list = rows) => list.reduce((a, [, s]) => a + s[k], 0);
   const full = rows.filter(([d]) => app.days[d].orders); // 홀 자료만 있는 날은 평균에서 뺀다
   const menus = {};
   const m = marks();
@@ -312,8 +326,8 @@ function viewLog() {
   const top = Object.entries(menus).sort((a, b) => b[1] - a[1]).slice(0, 10);
   return `<h1>기록</h1>
   <div class="seg">${[[7, '7일'], [30, '30일'], [KEEP_DAYS, '전체']].map(([n, t]) => `<button type="button" data-period="${n}" aria-pressed="${n === app.period}">${t}</button>`).join('')}</div>
-  <div class="hero"><p>영업 ${list.length}일 예상 입금</p><div class="net">${won(total)}<span>원</span></div>${full.length ? `<p>하루 평균 ${won(full.reduce((a, [, s]) => a + s.net, 0) / full.length)}원${full.length < rows.length ? ' (홀만 기록된 날 제외)' : ''}</p>` : ''}</div>
-  <div class="card">${rows.map(([d, s]) => `<button type="button" class="row" data-open="${d}"><span class="grow">${dayName(d)}<small>${s.count}건${app.days[d].orders ? '' : ' · 홀만 기록됨'}</small><div class="bar" style="width:${Math.round(Math.max(0, s.net) * 100 / max)}%"></div></span><span class="amt">${won(s.net)}<small>매출 ${won(s.gross)}</small></span></button>`).join('')}</div>
+  <div class="hero"><p>영업 ${list.length}일 총매출</p><div class="net">${won(add('gross'))}<span>원</span></div><p class="real">예상 실입금 <strong>${won(add('net'))}원</strong></p>${full.length ? `<p>하루 평균 매출 ${won(add('gross', full) / full.length)}원${full.length < rows.length ? ' (홀만 기록된 날 제외)' : ''}</p>` : ''}</div>
+  <div class="card">${rows.map(([d, s]) => `<button type="button" class="row" data-open="${d}"><span class="grow">${dayName(d)}<small>${s.count}건${app.days[d].orders ? '' : ' · 홀만 기록됨'}</small><div class="bar" style="width:${Math.round(s.gross * 100 / max)}%"></div></span><span class="amt">${won(s.gross)}<small>실입금 ${won(s.net)}</small></span></button>`).join('')}</div>
   ${deposits()}
   ${adReports()}
   ${top.length ? `<h2>배달에서 많이 나간 메뉴</h2><div class="card">${top.map(([n, q]) => `<div class="row"><span class="grow">${esc(n)}</span><span class="amt">${q}개</span></div>`).join('')}</div>` : ''}`;
@@ -358,7 +372,8 @@ function render() {
   const needToken = !store.raw(KEY.token) || app.badToken, view = VIEWS[name] ? name : 'today';
   if (needToken && $('tok')) return; // 입력 중인 값을 지우지 않는다
   const html = needToken ? viewToken() : VIEWS[view](), key = needToken ? 'token' : view;
-  if (html !== lastHtml) {
+  const typing = [...document.querySelectorAll('#hand input')].some((x) => x.value || x === document.activeElement) && key === shown; // 금액을 넣는 중에는 화면을 갈아 끼우지 않는다
+  if (html !== lastHtml && !typing) {
     const open = key === shown ? [...$('view').querySelectorAll('details[open]')].map((x) => x.dataset.key) : [], focus = document.activeElement?.dataset?.mark;
     $('view').innerHTML = lastHtml = html;
     for (const x of $('view').querySelectorAll('details')) if (open.includes(x.dataset.key)) x.open = true;
@@ -376,13 +391,19 @@ document.addEventListener('click', (ev) => {
   if (!b) return;
   if (b.id === 'back') location.hash = 'auto';
   else if (b.dataset.mark) mark(b.dataset.mark, b.dataset.value === '1');
-  else if (b.dataset.all) { app.allOrders = true; render(); }
-  else if (b.dataset.day) { app.allOrders = false; app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
+  else if (b.dataset.day) { $('hand')?.reset(); app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
   else if (b.dataset.open) { app.day = b.dataset.open; location.hash = 'today'; }
   else if (b.dataset.period) { app.period = Number(b.dataset.period); render(); }
 });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
+  if (ev.target.id === 'hand') {
+    const d = ev.target.dataset.date, t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19);
+    const list = [...ev.target.querySelectorAll('input')].map((i) => [i.name, Number(i.value.replace(/\D/g, ''))]).filter(([, n]) => n > 0);
+    ev.target.reset(); document.activeElement?.blur();
+    for (const [ch, n] of list) mark(Engine.handKey(d, t, ch), n);
+    return render();
+  }
   store.set(KEY.token, $('tokIn').value.trim());
   app.badToken = false; app.print = '';
   $('view').innerHTML = lastHtml = '';

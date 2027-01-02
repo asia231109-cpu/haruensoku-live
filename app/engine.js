@@ -13,8 +13,12 @@ const Engine = (() => {
     yogiyo_od:    { name: '요기배달',      color: '#9d174d', pg: 2.1, dlv: 2900 },
     ddangyo:      { name: '땡겨요',        color: '#ea580c', broker: 2, pg: 3, est: true },
     hall:         { name: '홀',            color: '#78716c', pg: 1.5, est: true },
+    cash:         { name: '현금',          color: '#3f7d3a' },
+    bank:         { name: '계좌이체',      color: '#6d5bd0' },
+    own:          { name: '자체배달',      color: '#b7791f' },
     direct:       { name: '기타',          color: '#a8a29e' }
   };
+  const HAND = { 현금: 'cash', 계좌이체: 'bank', 자체배달: 'own' }; // 직접 넣는 매출. 매장 PC 는 상세 CSV 의 결제방식으로, 폰은 hq:in:날짜|시각|종류 로 남긴다
   const YOGIYO = { adBroker: 10.9, ad: 10, plainBroker: 9.7, storeDisc: 2000, odDiscPct: 20 }; // 추천광고 주문 / 일반 주문, 영수증에 안 찍히는 가게부담 할인
   const baeminDlv = (date) => date >= '2027-01-01' ? 3400 : 3300;
   // 쿠팡 광고로 확인된 주문, 그리고 하루치 광고 주문을 모두 가려낸 날(쿠팡 광고 관리의 주문수·매출과 1원까지 일치)
@@ -268,6 +272,7 @@ const Engine = (() => {
       const o = { date: dt.slice(0, 10), time: dt.slice(11, 16), ch: channelOf(r['채널']), no: (r['주문번호'] || '').trim(), gross, paid, disc,
         full: (r['전체주문번호'] || '').trim(), tip: num(r['배달팁']) || 0,
         options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
+      if (o.ch === 'direct') o.ch = HAND[(r['결제방식'] || '').trim()] || 'direct';
       o.tipStore = tipShare(o, o.tipStore, num(r['기본배달팁']) == null ? null : num(r['배달팁할인']) || 0);
       if (o.ch === 'coupang') {
         const tip = num(r['배달팁']) || 0, due = gross - disc;
@@ -317,8 +322,19 @@ const Engine = (() => {
 
   const orderKey = (o) => `hq:order:${o.date}|${o.no}`;
 
+  /** 폰에서 직접 넣은 현금·계좌이체·자체배달 → 주문과 같은 모양. 지우면 값이 false 가 된다. */
+  function handOrders(marks, date) {
+    const out = [];
+    for (const [k, v] of Object.entries(marks)) {
+      const m = /^hq:in:(\d{4}-\d\d-\d\d)\|(\d{6})\|(cash|bank|own)$/.exec(k);
+      if (m && m[1] === date && typeof v === 'number' && v > 0) out.push({ date, time: `${m[2].slice(0, 2)}:${m[2].slice(2, 4)}`, ch: m[3], no: `IN-${m[2]}-${m[3]}`, gross: v, paid: v, disc: 0, full: '', tip: 0, options: 0, tipStore: 0, items: '', check: false, hand: k });
+    }
+    return out;
+  }
+  const handKey = (date, time, ch) => `hq:in:${date}|${time.replace(/:/g, '')}|${ch}`;
+
   /** 하루 합계. marks[key] === false 인 주문은 사장님이 '빼기'로 컨펌한 것이라 제외한다. */
-  function summarize(day, marks = {}) {
+  function summarize(day, marks = {}, date = '') {
     const s = { count: 0, gross: 0, net: 0, sure: 0, open: 0, lo: 0, hi: 0, by: {}, hours: {}, pending: [] };
     const add = (ch, n, gross, net) => {
       const b = s.by[ch] ||= { count: 0, gross: 0, net: 0 };
@@ -340,7 +356,7 @@ const Engine = (() => {
       Object.assign(s.fits, r.nets);
       s.totals[g] = { total, found: r.found, fixed: Object.keys(r.nets).length, count: list.length };
     }
-    for (const o of day?.orders || []) {
+    for (const o of [...(day?.orders || []), ...handOrders(marks, date)]) {
       const mark = marks[orderKey(o)];
       if (mark === false) continue;
       if (o.check && mark === undefined) s.pending.push(o);
@@ -348,7 +364,7 @@ const Engine = (() => {
       if (tot) { const raw = settle(o); tot.calc = (tot.calc || 0) + t.net; tot.lo = (tot.lo || 0) + raw.lo; tot.hi = (tot.hi || 0) + raw.hi; }
       add(o.ch, 1, o.gross, t.net);
       s.lo += t.lo; s.hi += t.hi;
-      s[t.sure ? 'sure' : 'open']++;
+      if (groupOf(o.ch)) s[t.sure ? 'sure' : 'open']++;
       const h = Number(o.time.slice(0, 2));
       if (h) s.hours[h] = (s.hours[h] || 0) + 1;
     }
@@ -364,6 +380,6 @@ const Engine = (() => {
     return s;
   }
 
-  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits, parseAdReports, checkAds };
+  return { CHANNELS, GROUPS, HAND, handOrders, handKey, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits, parseAdReports, checkAds };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
