@@ -92,7 +92,7 @@ const Engine = (() => {
 
   /** 영수증만으로 가릴 수 없는 경우의 수. 첫 번째가 화면에 보이는 계산값이다. */
   function variants(o) {
-    const opts = o.ch.startsWith('baemin') ? (o.prepaid ? [{ pg: true }] : [{}, { pg: true }]) : o.ch.startsWith('yogiyo') ? (o.tip > 0 ? [{ ad: true }, { ad: false }] : [{ ad: false }, { ad: true }]) // 요기패스 주문(배달료가 찍힘)은 추천광고 요율, 아니면 일반 요율: 정산서 4건 모두 일치
+    const opts = o.ch.startsWith('baemin') ? [{}, { pg: true }] : o.ch.startsWith('yogiyo') ? (o.tip > 0 ? [{ ad: true }, { ad: false }] : [{ ad: false }, { ad: true }]) // 요기패스 주문(배달료가 찍힘)은 추천광고 요율, 아니면 일반 요율: 정산서 4건 모두 일치
       : o.ch === 'coupang' ? (COUPANG_AD.has(o.no) || COUPANG_DONE.has(o.date) ? [{}] : [{}, { ad: true }]) : [{}];
     return opts.map((x) => formula(o, x));
   }
@@ -211,11 +211,6 @@ const Engine = (() => {
     }).sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  /* 현금영수증(홈택스 매출내역): 배민 선불 주문은 주문 시각(초)·결제금액이 똑같은 현금영수증이 있다. 12/31 선불 5건 모두 일치, 카드 주문은 0건.
-   * 없다고 카드로 단정하지는 않는다(휴대폰결제나 섞어 낸 주문은 안 나올 수 있다). */
-  const parseReceipts = (text) => new Set(parseCsv(text).filter((r) => /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(r.sold_at) && num(r.amount) > 0).map((r) => `${r.sold_at}|${num(r.amount)}`));
-  const isPrepaid = (o, receipts) => o.ch.startsWith('baemin') && receipts.has(`${o.date} ${o.at}|${o.paid}`);
-
   /* 쿠팡이츠 주간 광고 리포트(카카오톡). 어느 주문인지는 안 나오지만 한 주의 광고비 합계는 정해진다. */
   function parseAdReports(text) {
     const by = {};
@@ -270,7 +265,7 @@ const Engine = (() => {
       if (paid == null && gross == null || !/^\d{4}-\d\d-\d\d/.test(dt)) continue;
       paid ??= Math.max(0, gross - disc);
       gross ??= paid + disc;
-      const o = { date: dt.slice(0, 10), time: dt.slice(11, 16), at: dt.slice(11, 19), ch: channelOf(r['채널']), no: (r['주문번호'] || '').trim(), gross, paid, disc,
+      const o = { date: dt.slice(0, 10), time: dt.slice(11, 16), ch: channelOf(r['채널']), no: (r['주문번호'] || '').trim(), gross, paid, disc,
         full: (r['전체주문번호'] || '').trim(), tip: num(r['배달팁']) || 0,
         options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
       o.tipStore = tipShare(o, o.tipStore, num(r['기본배달팁']) == null ? null : num(r['배달팁할인']) || 0);
@@ -369,6 +364,6 @@ const Engine = (() => {
     return s;
   }
 
-  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits, parseReceipts, isPrepaid, parseAdReports, checkAds };
+  return { CHANNELS, GROUPS, pct, formula, settle, groupOf, totalKey, adKey, adValue, adReadings, findAds, adDone: (date) => COUPANG_DONE.has(date), reconcile, costOf, marginOf, parseStatements, parseCsv, parseItems, parseOrders, parseHall, summarize, orderKey, payday, parseDeposits, checkDeposits, parseAdReports, checkAds };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

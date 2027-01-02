@@ -73,7 +73,6 @@ nav a { flex: 1; max-width: 140px; min-height: 58px; display: flex; flex-directi
 nav a[aria-current] { color: var(--red); font-weight: 800; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 nav b { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 19px; height: 19px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 19px; text-align: center; padding: 0 5px; }
-:is(#close, #ads) input { width: 128px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; text-align: right; background: #fff; color: inherit; }
 #tool { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff; padding-top: env(safe-area-inset-top); }
 #tool header { display: flex; align-items: center; border-bottom: 1px solid var(--line); min-height: 48px; }
 #tool header button { min-height: 48px; padding: 0 16px; color: var(--red); font-weight: 700; } #tool iframe { flex: 1; width: 100%; border: 0; }
@@ -149,17 +148,16 @@ async function call(mode, post) {
 }
 
 function take(payload) {
-  let stm = {}, receipts = new Set();
+  let stm = {};
   for (const f of payload.files || []) {
     const m = /^baemin_orders_(\d{4}-\d\d-\d\d)\.csv$/i.exec(f.name);
     if (m && f.content) (app.days[m[1]] ||= {}).orders = Engine.parseOrders(f.content).filter((o) => o.date === m[1]);
     if (/^settlements\.csv$/i.test(f.name) && f.content) stm = Engine.parseStatements(f.content);
     if (/^bank_deposits\.csv$/i.test(f.name) && f.content) app.deposits = Engine.parseDeposits(f.content);
     if (/^coupang_ads\.csv$/i.test(f.name) && f.content) app.ads = Engine.parseAdReports(f.content);
-    if (/^cash_receipts\.csv$/i.test(f.name) && f.content) receipts = Engine.parseReceipts(f.content);
     if (/^autopilot_status\.csv$/i.test(f.name) && f.content) app.pilot = Object.fromEntries(Engine.parseCsv(f.content).map((r) => [r.key, r]));
   }
-  for (const day of Object.values(app.days)) for (const o of day.orders || []) { if (stm[o.full]) o.actual = stm[o.full]; if (Engine.isPrepaid(o, receipts)) o.prepaid = true; }
+  for (const day of Object.values(app.days)) for (const o of day.orders || []) if (stm[o.full]) o.actual = stm[o.full];
   for (const [d, h] of Object.entries(Engine.parseHall(payload.hall?.data))) {
     const old = app.days[d]?.hall;
     (app.days[d] ||= {}).hall = old && !h.menus && old.gross === h.gross ? { ...h, hours: old.hours, menus: old.menus } : h;
@@ -236,26 +234,6 @@ function orderRow(o, m, fits) {
 }
 const rangeNote = (ch) => ch === 'coupang' ? '광고로 들어온 주문이면' : ch.startsWith('yogiyo') ? '추천광고로 들어온 주문인지에 따라' : '손님 결제수단에 따라';
 
-/* 마감 맞추기: 사장님이 직접 본 플랫폼별 하루 정산 합계를 넣으면 그 금액에 맞춘다 */
-function closing(d, s) {
-  const gs = Object.keys(Engine.GROUPS).filter((g) => Object.keys(s.by).some((ch) => Engine.groupOf(ch) === g));
-  if (!gs.length) return '';
-  return `<h2>마감 맞추기</h2><form class="card" id="close" data-date="${d}">${gs.map((g) => { const t = s.totals[g]; return `<label class="row"><span class="grow">${Engine.GROUPS[g]}<small>${!t ? '배달앱에 나온 이날 정산 합계' : t.found ? `1원까지 맞음 · ${t.count}건 중 ${t.fixed}건 금액 정해짐` : t.total < t.lo || t.total > t.hi ? `<span class="down">계산 범위(${won(t.lo)}~${won(t.hi)}원)를 벗어나요. 금액을 확인해 주세요</span>` : '주문별로는 맞는 조합이 없어 합계만 맞췄어요'}</small></span><input name="${g}" inputmode="numeric" autocomplete="off" placeholder="금액" value="${t ? won(t.total) : ''}"></label>`; }).join('')}
-  <div class="btns" style="padding:12px 0"><button class="btn main">맞추기</button></div></form>`;
-}
-
-/* 쿠팡 광고 찾기: 쿠팡 '광고 관리'에 나온 숫자 두 개로 광고 주문을 가려낸다 */
-function adFinder(d, s) {
-  if (!s.by.coupang || Engine.adDone(d)) return '';
-  const a = s.ads, old = d !== kstDate();
-  return `<h2>쿠팡 광고 찾기</h2><form class="card" id="ads" data-date="${d}">
-  <label class="row"><span class="grow">광고 주문수</span><input name="n" inputmode="numeric" autocomplete="off" placeholder="건" value="${a && old ? a.last.count : ''}"></label>
-  <label class="row"><span class="grow">광고 매출</span><input name="w" inputmode="numeric" autocomplete="off" placeholder="금액" value="${a && old ? won(a.last.sales) : ''}"></label>
-  <p class="note" style="margin:10px 0 0">${!a ? '쿠팡이츠 스토어 → 광고 관리에서 기간을 이날 하루로 맞추면 나와요. 영업 중에 몇 번 나눠 넣으면 더 정확해요.</p>'
-    : `${a.found ? `${a.count}건 중 ${a.fixed}건 가려냄${a.fixed < a.count ? '. 나머지는 아직 하나로 정해지지 않아요' : ''}` : '<span class="down">맞는 조합이 없어요. 숫자와 기간을 확인해 주세요</span>'} · ${old ? '' : `${a.last.time}에 넣은 `}${a.last.count}건 ${won(a.last.sales)}원</p>`}
-  <div class="btns" style="padding:12px 0">${a ? '<button type="button" class="btn" data-adundo="1">입력 지우기</button>' : ''}<button class="btn main">찾기</button></div></form>`;
-}
-
 function viewToday() {
   const all = dates();
   if (!all.length) return `<h1>오늘</h1>${empty(app.offline ? '연결하지 못했어요' : '불러오는 중이에요', app.offline ? '인터넷이 연결되면 자동으로 다시 불러와요.' : '처음에는 몇 초 걸려요.')}`;
@@ -279,8 +257,6 @@ function viewToday() {
     <span class="grow">${Engine.CHANNELS[ch].name}<small>${b.count}건 · 매출 ${won(b.gross)}</small></span>
     <span class="amt">${won(b.net)}<small>매출의 ${b.gross ? Math.round(b.net * 100 / b.gross) : 0}%</small></span></div>`).join('')}</div>
   <p class="note">플랫폼이 입금하는 금액이에요. 직접 부른 배달대행비는 빼지 않았어요.${chans.some(([c]) => Engine.CHANNELS[c].est) ? ` ${chans.filter(([c]) => Engine.CHANNELS[c].est).map(([c]) => Engine.CHANNELS[c].name).join('·')} 수수료는 정산서로 확인하지 못한 추정치예요.` : ''}</p>
-  ${adFinder(d, s)}
-  ${closing(d, s)}
   ${bars.length ? `<h2>시간대별 주문</h2><div class="card"><div class="hours" role="img" aria-label="가장 바쁜 시간 ${hs.find((h) => s.hours[h] === peak)}시, ${peak}건">${bars.map((h) => `<div class="${s.hours[h] === peak ? 'peak' : ''}">${s.hours[h] || ''}<i style="height:${Math.round((s.hours[h] || 0) * 76 / peak)}px"></i>${h}</div>`).join('')}</div></div>` : ''}
   ${freshness()}`;
 }
@@ -382,8 +358,7 @@ function render() {
   const needToken = !store.raw(KEY.token) || app.badToken, view = VIEWS[name] ? name : 'today';
   if (needToken && $('tok')) return; // 입력 중인 값을 지우지 않는다
   const html = needToken ? viewToken() : VIEWS[view](), key = needToken ? 'token' : view;
-  const typing = document.activeElement?.matches?.('#close input, #ads input') && key === shown; // 금액을 넣는 중에는 화면을 갈아 끼우지 않는다
-  if (html !== lastHtml && !typing) {
+  if (html !== lastHtml) {
     const open = key === shown ? [...$('view').querySelectorAll('details[open]')].map((x) => x.dataset.key) : [], focus = document.activeElement?.dataset?.mark;
     $('view').innerHTML = lastHtml = html;
     for (const x of $('view').querySelectorAll('details')) if (open.includes(x.dataset.key)) x.open = true;
@@ -401,7 +376,6 @@ document.addEventListener('click', (ev) => {
   if (!b) return;
   if (b.id === 'back') location.hash = 'auto';
   else if (b.dataset.mark) mark(b.dataset.mark, b.dataset.value === '1');
-  else if (b.dataset.adundo) { const last = Engine.adReadings(marks(), b.form.dataset.date).at(-1); if (last) mark(last.key, false); }
   else if (b.dataset.all) { app.allOrders = true; render(); }
   else if (b.dataset.day) { app.allOrders = false; app.day = b.dataset.day === dates().at(-1) ? '' : b.dataset.day; render(); }
   else if (b.dataset.open) { app.day = b.dataset.open; location.hash = 'today'; }
@@ -409,22 +383,6 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault();
-  if (ev.target.id === 'ads') {
-    const d = ev.target.dataset.date, [n, w] = ['n', 'w'].map((x) => ev.target.elements[x].value.replace(/\D/g, ''));
-    if (n === '' || w === '') return;
-    mark(Engine.adKey(d, d === kstDate() ? new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16) : '24:00'), Engine.adValue(Number(n), Number(w)));
-    document.activeElement?.blur();
-    return render();
-  }
-  if (ev.target.id === 'close') {
-    const m = marks();
-    for (const i of ev.target.querySelectorAll('input')) {
-      const k = Engine.totalKey(ev.target.dataset.date, i.name), n = Number(i.value.replace(/\D/g, ''));
-      if (n !== (m[k] || 0)) mark(k, n);
-    }
-    document.activeElement?.blur();
-    return render();
-  }
   store.set(KEY.token, $('tokIn').value.trim());
   app.badToken = false; app.print = '';
   $('view').innerHTML = lastHtml = '';
