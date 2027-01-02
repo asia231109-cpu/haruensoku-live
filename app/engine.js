@@ -152,8 +152,6 @@ const Engine = (() => {
 
   const memo = new Map(); // 화면을 그릴 때마다 다시 풀지 않게
   function reconcile(orders, total, fits = {}) {
-    // 가게부담 배달팁 할인이 기록되지 않은 배민 주문이 있으면, 합계가 우연히 맞아도 틀린 조합이다. 주문별로 단정하지 않는다.
-    if (orders.some((o) => o.ch === 'baemin' && !o.actual && !o.tipKnown)) return { found: false, nets: {} };
     const opts = orders.map((o) => o.actual ? [o.actual.net] : fits[orderKey(o)] != null ? [fits[orderKey(o)]] : [...new Set(variants(o).map((v) => v.net))]);
     const id = JSON.stringify([total, orders.map(orderKey), opts]);
     if (!memo.has(id)) memo.set(id, solve(orders, opts, total));
@@ -230,7 +228,8 @@ const Engine = (() => {
       gross ??= paid + disc;
       const o = { date: dt.slice(0, 10), time: dt.slice(11, 16), ch: channelOf(r['채널']), no: (r['주문번호'] || '').trim(), gross, paid, disc,
         full: (r['전체주문번호'] || '').trim(), tip: num(r['배달팁']) || 0,
-        options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, tipKnown: !!(r['기본배달팁'] || '').trim(), items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
+        options: [...(r['메뉴상세'] || '').matchAll(/\+\s*([\d,]+)/g)].reduce((a, m) => a + num(m[1]), 0), tipStore: num(r['사장님부담배달팁할인']) || 0, items: r['주문내역'] || '', check: /확인/.test(r['검증'] || '') };
+      o.tipStore = tipShare(o, o.tipStore, num(r['기본배달팁']) == null ? null : num(r['배달팁할인']) || 0);
       if (o.ch === 'coupang') {
         const tip = num(r['배달팁']) || 0, due = gross - disc;
         if (paid % 100 && (tip > 0 && due === paid - tip || tip <= 0 && due >= 0 && due % 100 === 0 && paid > due && paid - due < 10000)) o.paid = due;
@@ -266,6 +265,15 @@ const Engine = (() => {
       if (days[d] && Array.isArray(menus)) days[d].menus = menus.map((m) => ({ name: m.name, qty: m.qty || 0 }));
     }
     return days;
+  }
+
+  /** 배민 통합할인(가게부담 2,000원)은 음식값에서 먼저 쓰고 남으면 배달팁에서 깎는다. 음식 할인이 1,000원 이하면 나머지가 배달팁 할인이다.
+   *  12/30 정산(중개 47,851 · 팁할인 5,363)과 12/31 MX2G·SM7S, 1/1 J95A, 1/2 C0C9 로 확인. 1,700원처럼 어중간한 할인은 남는 돈이 없었다. */
+  const STORE_DISC = 2000;
+  function tipShare(o, printed, tipDisc) {
+    if (printed || o.ch !== 'baemin' || o.disc > 1000) return printed || 0;
+    const left = STORE_DISC - o.disc;
+    return tipDisc == null ? left : Math.min(left, Math.abs(tipDisc));
   }
 
   const orderKey = (o) => `hq:order:${o.date}|${o.no}`;
