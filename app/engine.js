@@ -59,7 +59,8 @@ const Engine = (() => {
     let net;
     if (o.ch.startsWith('baemin')) {
       const tipIn = Math.max(0, o.tipStore || 0), base = Math.max(0, o.paid - tipIn), od = o.ch === 'baemin';
-      const fees = [take('중개이용료', pct(base, c.broker)), take('결제정산수수료', pct(base, opt.pg ? 3 : c.pg)),
+      const fees = [take('중개이용료', pct(base, c.broker)), take('결제정산수수료', opt.pg ? pct(base, 3) : pct(Math.max(0, base - (od ? tipIn >> 1 : 0)), c.pg)), // 가게가 낸 배달팁 할인이 있으면 기준액이 그 절반만큼 더 낮다(정산서 2건 일치, 둘 다 1,900원)
+       
         take('배달비', od ? baeminDlv(o.date) : 0), take('배달팁 할인비용', Math.floor(tipIn * 10 / 11))];
       net = o.paid - fees.reduce((a, x) => a + x, 0) - take('부가세', fees.reduce((a, x) => a + pct(x, 10), 0));
       if (o.gross > o.paid) lines.unshift(['고객할인비용', o.paid - o.gross]);
