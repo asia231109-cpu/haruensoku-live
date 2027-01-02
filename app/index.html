@@ -326,10 +326,10 @@ function viewLog() {
   }
   const top = Object.entries(menus).sort((a, b) => b[1] - a[1]).slice(0, 10);
   return `<h1>기록</h1>
-  ${deposits()}
   <div class="seg">${[[7, '7일'], [30, '30일'], [KEEP_DAYS, '전체']].map(([n, t]) => `<button type="button" data-period="${n}" aria-pressed="${n === app.period}">${t}</button>`).join('')}</div>
   <div class="hero"><p>영업 ${list.length}일 예상 입금</p><div class="net">${won(total)}<span>원</span></div>${full.length ? `<p>하루 평균 ${won(full.reduce((a, [, s]) => a + s.net, 0) / full.length)}원${full.length < rows.length ? ' (홀만 기록된 날 제외)' : ''}</p>` : ''}</div>
   <div class="card">${rows.map(([d, s]) => `<button type="button" class="row" data-open="${d}"><span class="grow">${dayName(d)}<small>${s.count}건${app.days[d].orders ? '' : ' · 홀만 기록됨'}</small><div class="bar" style="width:${Math.round(Math.max(0, s.net) * 100 / max)}%"></div></span><span class="amt">${won(s.net)}<small>매출 ${won(s.gross)}</small></span></button>`).join('')}</div>
+  ${deposits()}
   ${top.length ? `<h2>배달에서 많이 나간 메뉴</h2><div class="card">${top.map(([n, q]) => `<div class="row"><span class="grow">${esc(n)}</span><span class="amt">${q}개</span></div>`).join('')}</div>` : ''}`;
 }
 
