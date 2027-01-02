@@ -19,6 +19,17 @@ const Engine = (() => {
   const baeminDlv = (date) => date >= '2027-01-01' ? 3400 : 3300;
   const COUPANG_FIRST = new Set(['27VVM1', 'CP-133205', '0XJJ7P', '04H9TF', '2HRTFK', '2D4V8M', '0YX5A3', '0A1M2Y', '097387', '0RM8W7', '1VN22W']);
 
+  /* 쿠팡 영수증의 할인에는 쿠팡이 내는 몫이 섞인다. 가게가 걸어 둔 할인(즉시 1,000 + 15,000원 이상 첫 주문 쿠폰 1,000 + 딱 1인분)보다
+   * 큰 부분은 쿠팡 몫이라 입금에서 빠지지 않는다. 할인 설정을 바꾸면 이 표도 바꾼다. */
+  const COUPANG_ONE = [[/냉모밀|알밥|에비텐우동/, 800], [/가라아게동/, 1000], [/로스카츠/, 1500]];
+  const COUPANG_STORE_DISC = { '2C5UAE': 2900, '0A1M2Y': 1000 }; // 2026-12-31 정산서로 확인한 가게 몫
+  function coupangStoreDisc(o) {
+    if (COUPANG_STORE_DISC[o.no]) return COUPANG_STORE_DISC[o.no];
+    if (o.date < '2027-01-01') return o.disc;
+    const one = parseItems(o.items).reduce((a, x) => a + (COUPANG_ONE.find(([re]) => re.test(x.name.replace(/\(.*/, '')))?.[1] || 0) * x.qty, 0);
+    return Math.min(o.disc, 1000 + (o.gross >= 15000 ? 1000 : 0) + one);
+  }
+
   /** 정수 금액 × 퍼센트(소수 첫째 자리까지), 반올림 */
   const pct = (amount, percent) => Math.floor((amount * Math.round(percent * 10) + 500) / 1000);
 
@@ -41,7 +52,7 @@ const Engine = (() => {
   /** 부가세를 더한 수수료(요기요는 부가세 포함 금액으로 정산한다), 반올림 */
   const pctVat = (amount, percent) => Math.floor((amount * Math.round(percent * 10) * 11 + 5000) / 10000);
 
-  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 요율(재주문 5, 신규 10) / 요기요 추천광고 여부 */
+  /** 영수증으로 계산. opt.pg = 배민 결제수수료 3%, opt.ad = 쿠팡 광고 요율(2026년 신규 고객 10, 2027년 전체 5) / 요기요 추천광고 여부 */
   function formula(o, opt) {
     const c = CHANNELS[o.ch], lines = [];
     const take = (name, n) => { if (n) lines.push([name, -n]); return n; };
@@ -53,11 +64,12 @@ const Engine = (() => {
       net = o.paid - fees.reduce((a, x) => a + x, 0) - take('부가세', fees.reduce((a, x) => a + pct(x, 10), 0));
       if (o.gross > o.paid) lines.unshift(['고객할인비용', o.paid - o.gross]);
     } else if (o.ch === 'coupang') {
+      const disc = coupangStoreDisc(o);
       const first = o.date < '2027-01-01' && COUPANG_FIRST.has(o.no);
-      const fees = [take('중개이용료', pct(o.gross, c.broker)), take('결제대행사 수수료', pct(Math.max(0, o.gross - o.disc), c.pg)),
+      const fees = [take('중개이용료', pct(o.gross, c.broker)), take('결제대행사 수수료', pct(Math.max(0, o.gross - disc), c.pg)),
         take('배달비', c.dlv), take('광고비', first ? pct(o.gross, 10) : pct(o.gross, opt.ad === true ? 5 : opt.ad || 0))].reduce((a, x) => a + x, 0);
-      net = o.paid - fees - take('부가세', pct(fees, 10));
-      if (o.disc) lines.unshift(['쿠폰·즉시할인', -o.disc]);
+      net = o.gross - disc - fees - take('부가세', pct(fees, 10));
+      if (disc) lines.unshift(['쿠폰·즉시할인', -disc]);
     } else if (o.ch.startsWith('yogiyo')) {
       const od = o.ch === 'yogiyo_od', tip = od ? 0 : o.tip || 0;
       const disc = take('가게부담 할인', o.disc || (od ? pct(o.gross - (o.options || 0), YOGIYO.odDiscPct) : Math.min(YOGIYO.storeDisc, o.gross)));
@@ -77,8 +89,8 @@ const Engine = (() => {
 
   /** 영수증만으로 가릴 수 없는 경우의 수. 첫 번째가 화면에 보이는 계산값이다. */
   function variants(o) {
-    const opts = o.ch.startsWith('baemin') ? [{}, { pg: true }] : o.ch.startsWith('yogiyo') ? [{ ad: true }, { ad: false }]
-      : o.ch === 'coupang' ? [{}, { ad: 5 }, { ad: 10 }] : [{}];
+    const opts = o.ch.startsWith('baemin') ? [{}, { pg: true }] : o.ch.startsWith('yogiyo') ? (o.tip > 0 ? [{ ad: true }, { ad: false }] : [{ ad: false }, { ad: true }]) // 요기패스 주문(배달료가 찍힘)은 추천광고 요율, 아니면 일반 요율: 정산서 4건 모두 일치
+      : o.ch === 'coupang' ? [{}, { ad: o.date < '2027-01-01' ? 10 : 5 }] : [{}];
     return opts.map((x) => formula(o, x));
   }
 
