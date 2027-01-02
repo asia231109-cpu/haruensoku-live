@@ -106,8 +106,6 @@ const JOBS = [
   ['ports', '주문 연결 감시', '영업 중 주문 연결이 막히면 바로 알림'],
   ['quiet', '주문 끊김 감시', '영업 중 2시간 30분 넘게 배달 주문이 없으면 알림']
 ];
-const SETTLE = 'hq:job:settle'; // 사장님이 직접 켤 때만 돈다
-const SITE_STATE = { ok: '연결됨', login: '로그인 필요', blocked: '접속 제한 · 내일 다시 시도', off: '꺼짐' };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -304,10 +302,6 @@ function viewAuto() {
   const color = !e || late ? '#b5aea7' : p.link?.value === 'bad' || p.telegram?.value === 'bad' ? 'var(--warn)' : 'var(--good)';
   return `<h1>자동운영</h1>
   <div class="card"><div class="row"><span class="dot" style="background:${color}"></span><span class="grow"><strong>${state[0]}</strong><small>${state[1]}</small></span></div></div>
-  <h2>정산서 자동 확인</h2>
-  <div class="card"><button type="button" class="row" role="switch" aria-checked="${!!m[SETTLE]}" data-mark="${SETTLE}" data-value="${m[SETTLE] ? 0 : 1}"><span class="grow">실제 정산 금액으로 확정<small>매장 PC의 정산 창에서 주문별 금액을 읽어 1원까지 맞으면 ‘확정’으로 바꿔요</small></span><span class="sw"></span></button>
-  ${m[SETTLE] ? Object.values(p).filter((r) => r.key.startsWith('site:')).map((r) => `<div class="row"><span class="dot" style="background:${r.value === 'ok' ? 'var(--good)' : r.value === 'off' ? '#b5aea7' : 'var(--warn)'}"></span><span class="grow">${esc(r.key.slice(5))}<small>${SITE_STATE[r.value] || ''}${r.at ? ` · ${ago(r.at)}` : ''}</small></span><span class="amt">${Number(r.note) || 0}건</span></div>`).join('') : ''}</div>
-  <p class="note">비밀번호는 저장하지 않아요. 배달앱 약관은 자동 접속을 금지하고 있어 계정이 제한될 수 있어요. 켜고 끄는 건 사장님이 정해요.</p>
   <h2>자동으로 하는 일</h2>
   <div class="card">${JOBS.map(([id, name, text]) => { const k = `hq:job:${id}`, on = m[k] ?? true; return `<button type="button" class="row" role="switch" aria-checked="${on}" data-mark="${k}" data-value="${on ? 0 : 1}"><span class="grow">${name}<small>${text}${p[id]?.at ? ` · 마지막 ${ago(p[id].at)}` : ''}</small></span><span class="sw"></span></button>`; }).join('')}</div>
   ${trouble()}
