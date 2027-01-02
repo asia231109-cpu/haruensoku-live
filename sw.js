@@ -6,7 +6,7 @@
  *    절대 가로채지도, 캐시하지도 않는다 → 항상 브라우저가 네트워크로 직통 조회한다.
  *  - 새 버전 배포 시 install 에서 skipWaiting(), activate 에서 clients.claim() + 옛 캐시 삭제.
  */
-const SW_VERSION = '1.7.1';
+const SW_VERSION = '1.8.0';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'haruensoku-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
@@ -65,6 +65,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith(BASE_PATH + 'trading/')) return; // 모의투자 본판 서브 PWA 보호 (trading/sw.js 가 자기 스코프만 캐시)
   if (url.pathname.startsWith(BASE_PATH + 'marketing/')) return; // 마케팅실 본판 서브 PWA 보호 (marketing/sw.js 가 자기 스코프만 캐시)
   if (url.pathname.startsWith(BASE_PATH + 'todo/')) return; // 할 일·자동화 보드 서브 PWA 보호 (todo/sw.js 가 자기 스코프만 캐시)
+  if (url.pathname.startsWith(BASE_PATH + 'download/')) return; // 전용 앱 설치 파일
   event.respondWith(handleAppShell(req, url));
 });
 
