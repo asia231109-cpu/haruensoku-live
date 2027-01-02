@@ -128,7 +128,7 @@ const ago = (iso) => {
 
 /* ---------- 상태 ---------- */
 const saved = store.get(KEY.cache, {});
-const app = { days: saved.days || {}, marks: saved.marks || {}, pilot: saved.pilot || {}, deposits: saved.deposits || [], syncedAt: saved.syncedAt || 0,
+const app = { days: saved.days || {}, marks: saved.marks || {}, pilot: saved.pilot || {}, deposits: saved.deposits || [], ads: saved.ads || [], syncedAt: saved.syncedAt || 0,
   queue: store.get(KEY.queue, {}), day: '', print: '', offline: false, saveError: false, badToken: false, period: 7 };
 const marks = () => ({ ...app.marks, ...Object.fromEntries(Object.entries(app.queue).map(([k, v]) => [k, v.value])) });
 const sum = (d) => Engine.summarize(app.days[d], marks());
@@ -149,15 +149,17 @@ async function call(mode, post) {
 }
 
 function take(payload) {
-  let stm = {};
+  let stm = {}, receipts = new Set();
   for (const f of payload.files || []) {
     const m = /^baemin_orders_(\d{4}-\d\d-\d\d)\.csv$/i.exec(f.name);
     if (m && f.content) (app.days[m[1]] ||= {}).orders = Engine.parseOrders(f.content).filter((o) => o.date === m[1]);
     if (/^settlements\.csv$/i.test(f.name) && f.content) stm = Engine.parseStatements(f.content);
     if (/^bank_deposits\.csv$/i.test(f.name) && f.content) app.deposits = Engine.parseDeposits(f.content);
+    if (/^coupang_ads\.csv$/i.test(f.name) && f.content) app.ads = Engine.parseAdReports(f.content);
+    if (/^cash_receipts\.csv$/i.test(f.name) && f.content) receipts = Engine.parseReceipts(f.content);
     if (/^autopilot_status\.csv$/i.test(f.name) && f.content) app.pilot = Object.fromEntries(Engine.parseCsv(f.content).map((r) => [r.key, r]));
   }
-  for (const day of Object.values(app.days)) for (const o of day.orders || []) if (stm[o.full]) o.actual = stm[o.full];
+  for (const day of Object.values(app.days)) for (const o of day.orders || []) { if (stm[o.full]) o.actual = stm[o.full]; if (Engine.isPrepaid(o, receipts)) o.prepaid = true; }
   for (const [d, h] of Object.entries(Engine.parseHall(payload.hall?.data))) {
     const old = app.days[d]?.hall;
     (app.days[d] ||= {}).hall = old && !h.menus && old.gross === h.gross ? { ...h, hours: old.hours, menus: old.menus } : h;
@@ -180,7 +182,7 @@ async function sync() {
     }
     app.offline = app.badToken = false;
     app.syncedAt = Date.now();
-    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, deposits: app.deposits, syncedAt: app.syncedAt });
+    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, deposits: app.deposits, ads: app.ads, syncedAt: app.syncedAt });
   } catch { app.offline = !app.badToken; } finally { syncing = false; }
   render();
   flush();
@@ -204,7 +206,7 @@ async function flush() {
     app.marks = onlyMine(s.done);
     for (const k of Object.keys(mine)) if (app.queue[k]?.at === mine[k].at) delete app.queue[k];
     store.set(KEY.queue, app.queue);
-    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, deposits: app.deposits, syncedAt: app.syncedAt });
+    store.set(KEY.cache, { days: app.days, marks: app.marks, pilot: app.pilot, deposits: app.deposits, ads: app.ads, syncedAt: app.syncedAt });
     ok = true;
   } catch { /* 다음 동기화 때 다시 보낸다 */ } finally { saving = false; }
   if (app.saveError === ok) { app.saveError = !ok; render(); }
@@ -309,6 +311,13 @@ function deposits() {
     return `<div class="row"><span class="grow">${Engine.GROUPS[x.group]}<small>${dayName(x.date)} 입금${x.from.length ? ` · ${x.from.map(dayName).join(', ')} 주문` : ''}</small><small>${say}</small></span><span class="amt">${won(x.amount)}${c ? `<small>계산 ${won(c.net)}</small>` : ''}</span></div>`; }).join('')}</div>`;
 }
 
+/* 쿠팡 주간 광고 리포트(coupang_ads.csv): 카카오톡 알림 연결 전에는 보이지 않는다 */
+function adReports() {
+  const list = Engine.checkAds(app.ads, app.days, marks()).slice(0, 6);
+  if (!list.length) return '';
+  return `<h2>쿠팡 주간 광고비</h2><div class="card">${list.map((x) => `<div class="row"><span class="grow">${dayName(x.from)} ~ ${dayName(x.to)}<small>광고 주문 ${won(x.orders)}건 · 광고 매출 ${won(x.sales)}원</small>${x.net != null ? `<small>이 주 쿠팡 입금 약 ${won(x.net)}원</small>` : ''}</span><span class="amt">${x.fee == null ? '<small>요율이 바뀐 주</small>' : `${won(x.fee)}<small>부가세 포함</small>`}</span></div>`).join('')}</div>`;
+}
+
 function viewLog() {
   const all = dates();
   if (!all.length) return `<h1>기록</h1>${empty('아직 기록이 없어요', '영업한 날이 쌓이면 여기에 보여요.')}`;
@@ -330,6 +339,7 @@ function viewLog() {
   <div class="hero"><p>영업 ${list.length}일 예상 입금</p><div class="net">${won(total)}<span>원</span></div>${full.length ? `<p>하루 평균 ${won(full.reduce((a, [, s]) => a + s.net, 0) / full.length)}원${full.length < rows.length ? ' (홀만 기록된 날 제외)' : ''}</p>` : ''}</div>
   <div class="card">${rows.map(([d, s]) => `<button type="button" class="row" data-open="${d}"><span class="grow">${dayName(d)}<small>${s.count}건${app.days[d].orders ? '' : ' · 홀만 기록됨'}</small><div class="bar" style="width:${Math.round(Math.max(0, s.net) * 100 / max)}%"></div></span><span class="amt">${won(s.net)}<small>매출 ${won(s.gross)}</small></span></button>`).join('')}</div>
   ${deposits()}
+  ${adReports()}
   ${top.length ? `<h2>배달에서 많이 나간 메뉴</h2><div class="card">${top.map(([n, q]) => `<div class="row"><span class="grow">${esc(n)}</span><span class="amt">${q}개</span></div>`).join('')}</div>` : ''}`;
 }
 
